@@ -19,8 +19,8 @@ Counting rules
 Volume margins (parameters, printed with every report)
   MM-A is made for n_tubes + extra reactions (config "premix": {"extra_rxns": N}, default 3, as
   reaction_matrix.generate_excel does; a larger N can make the premix draws land on the 0.1 uL grid); a sub-mix or a
-  cocktail for count x SURPLUS (1.0, i.e. no % overage); every intermediate vessel (working stock, cocktail) gets +DEAD uL
-  (5; config "dead_volume_uL" 7-9 if 5 runs short) on top, and a working stock is made in whole microlitres (ceil). Lab-stock consumption sums the
+  cocktail for count x SURPLUS (1.2: a 20 % overage on every enzyme draw); every intermediate vessel (working stock,
+  cocktail) gets +DEAD uL (8; config "dead_volume_uL") on top, and a working stock is made in whole microlitres (ceil). Lab-stock consumption sums the
   draws from each undiluted lab stock: direct per-tube additions x SURPLUS, plus the draws that build
   premixes, sub-mixes, working stocks and cocktails.
 
@@ -52,8 +52,11 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
-SURPLUS = 1.0          # no percentage overage: the leftover is the dead volume only
-DEAD_UL = 5.0
+# x1.2 on every enzyme draw AND a fixed dead volume that is still in the vessel after the last tube. A large
+# cocktail made with only a small fixed spare can run out near the last tubes although the dispensed total is
+# right; an absolute dead volume does not scale with the number of tubes, a percentage overage does.
+SURPLUS = 1.2
+DEAD_UL = 8.0
 MM_A_EXTRA_RXNS = 3
 EPS_UL = 5e-4          # a residual below this is "nothing to pipette"
 NEAT_TOL = 1.005       # a "dilution" below 0.5 % (under pipetting accuracy) is used neat, no prep step
@@ -104,7 +107,7 @@ def mm_a_extra(cfg: dict) -> int:
 
 
 def dead_ul(cfg: dict, vessel: str = "working") -> float:
-    """Dead volume added to an intermediate vessel: config "dead_volume_uL" (default DEAD_UL = 5) for working
+    """Dead volume added to an intermediate vessel: config "dead_volume_uL" (default DEAD_UL = 8) for working
     stocks, "cocktail_dead_volume_uL" (default = dead_volume_uL) for cocktails,
     "submix_dead_volume_uL" (default = dead_volume_uL; an explicit value keeps the legacy fixed-uL sub-mix rule)
     for substrate sub-mixes.

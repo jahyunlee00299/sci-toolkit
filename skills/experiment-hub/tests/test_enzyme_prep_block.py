@@ -59,7 +59,7 @@ def test_cocktail_dead_volume_is_configurable_and_additive(tmp_path):
     d = {r[0]: r[4] - t[4] for r, t in zip(sorted(base), sorted(ten))}
     assert abs(sum(d.values()) - 5.0) <= 0.35                                            # 15 vs 10 uL dead, +rounding
     assert all(v > 0 for v in d.values())
-    assert abs(sum(r[4] for r in base) - 117.5) <= 0.4                                  # sum of per-tube draws x 1.0 + 15 uL dead: no % overage
+    assert abs(sum(r[4] for r in base) - 138.0) <= 0.4                                  # 102.5 uL of per-tube draws x 1.2 + 15 uL dead
 
 
 def test_cocktail_order_is_deterministic(tmp_path):
@@ -70,10 +70,10 @@ def test_cocktail_order_is_deterministic(tmp_path):
 def test_serial_dilution_chain_matches_bench_recipe(tmp_path):
     rows = _guide_rows(CFG, tmp_path)
     chain = _table(rows, "C) EnzX LEVELS")
-    assert [(r[0], r[3]) for r in chain] == [("EnzX [8x]", 28), ("EnzX [4x]", 22), ("EnzX [1x]", 17)]   # ceil(12+5), +4.25, +11
+    assert [(r[0], r[3]) for r in chain] == [("EnzX [8x]", 37), ("EnzX [4x]", 29), ("EnzX [1x]", 23)]   # ceil(12 x 1.2 + 8), +5.75, +14.5
     assert chain[0][4] == "lab stock" and chain[1][4] == "EnzX [8x]"
     assert all(r[5] >= 2.5 for r in chain)                                               # every transfer pipettable
-    assert abs(chain[0][5] - 28 * 50 / 68) <= 0.05                                       # top level: 28 uL at 50 g/L from a 68 g/L stock
+    assert abs(chain[0][5] - 37 * 50 / 68) <= 0.05                                       # top level: 37 uL at 50 g/L from a 68 g/L stock
 
 
 def test_no_serial_option_keeps_independent_working_stocks(tmp_path):
@@ -121,8 +121,10 @@ def test_tube_block_keeps_weighing_and_water_in_place_lines(tmp_path):         #
     assert "WATER in the same volumes" in text
 
 
-def test_serial_row_rounds_half_up(tmp_path):
-    chain = _table(_guide_rows(CFG, tmp_path), "C) EnzX LEVELS")
+def test_serial_row_rounds_half_up(tmp_path, monkeypatch):
+    monkeypatch.setattr(pc, "SURPLUS", 1.0)                 # x1.0 + 5 uL margins give a real .x5 case (4.25)
+    cfg = copy.deepcopy(CFG); cfg["dead_volume_uL"] = 5
+    chain = _table(_guide_rows(cfg, tmp_path), "C) EnzX LEVELS")
     assert chain[2][5] == 4.3 and chain[2][6] == 12.7   # 4.25 -> 4.3 half-up
 
 

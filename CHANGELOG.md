@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.174] — 2026-12-15
+
+- experiment-hub: x1.2 enzyme surplus and 8 uL dead volume, plan-intake mode, judgment_sheet_check, extension pitfalls
+
 ## [1.2.173] — 2026-12-15
 
 - endnote-citation-injection: port guarded CWYW bibliography wait, Zotero/Mendeley/CSL guards, text_styles, jterms_update, ens templates

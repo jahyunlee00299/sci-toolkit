@@ -234,7 +234,10 @@ def test_d5_unexpanded_spec_message_and_cli_autoexpand(tmp_path):
 
 # ---------------------------------------------------------------- D6 documentation honesty
 def test_d6_skill_md_states_the_verdict_and_the_hard_rules():
+    # the pipette-count detail moved out of SKILL.md (size cap) into a reference it links to
     s = (SK / "SKILL.md").read_text(encoding="utf-8")
+    assert "references/pipetting_rules_detail.md" in s
+    s += (SK / "references" / "pipetting_rules_detail.md").read_text(encoding="utf-8")
     for needle in ["74 vs 88", "does NOT reduce", "28-36 tubes", "31 with one-tube", "61 vs 53", "74 vs 72", "A vs B",
                    "below 1 uL 6 -> 0", "volume settings 13 -> 5", "dilute with WATER", "cocktail",
                    "accuracy first, step count second", "floor 0.5 uL", "0.1 uL"]:

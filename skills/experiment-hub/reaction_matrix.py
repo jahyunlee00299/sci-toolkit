@@ -129,8 +129,9 @@ def analyze_master_mixes(config):
     return mm_a, sub_mixes, groups
 
 
-def surplus_note(extra_rxns=3, dead=5.0, cocktail_dead=None):
+def surplus_note(extra_rxns=3, dead=None, cocktail_dead=None):
     import pipette_count
+    dead = pipette_count.DEAD_UL if dead is None else dead
     cocktail_dead = dead if cocktail_dead is None else cocktail_dead
     vessel = ('+%g uL dead volume per intermediate vessel (working stock, cocktail)' % dead
               if cocktail_dead == dead else
@@ -549,7 +550,7 @@ def validate_config(config, source='<config>'):
 
     Historical motivation: a hand-built pipetting xlsx (not made with this script) had a
     formula edited during an unrelated fix, which silently changed the reference volume used for
-    four reagents and put every one of 90 planned samples ~4% off target. This script exists so
+    several reagents and put every planned sample a few percent off target. This script exists so
     that class of error is caught automatically, every time, rather than only when someone
     separately asks for an adversarial review.
 

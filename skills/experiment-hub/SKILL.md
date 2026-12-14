@@ -55,35 +55,26 @@ license: MIT
 >   same `enzyme` alias, or same batch + same lab stock (`source_stock_gL`, else `stock_gL` x `dilution_x`), or
 >   same batch + same name stem (`EnzX` / `EnzX_dil`); batch labels are compared stripped, case-folded, and
 >   with `100001` == `"100001"`. Config `"equal_volume_uL"`; `reaction_matrix.py` expands such a spec itself. [check c]
-> - **R2b Levels are made by SERIAL dilution (default).** Make the HIGHEST level once from lab stock + water, then each
->   lower level = a transfer from the next higher one + water, so no transfer is a tiny lab-stock draw. Make volumes
->   are computed bottom-up (what the tubes of that level draw + the transfer for the next lower level + dead volume);
->   every transfer and lab-stock draw should be >= 2.5 uL. Config `"serial_dilution"`: omitted or `"auto"` = every
->   enzyme with >= 2 working-stock levels; a list of enzyme names limits it to those; `[]` = independent draws.
->   Typo = WARN, wrong type = FAIL, a draw < 2.5 uL = WARN, < 0.5 uL = FAIL, a non-2-fold step = INFO. The recipe is
->   written into the Pipetting Guide blocks 'TUBES TO PREPARE' and 'ENZYME PREPARATION' (A lab stocks with batch and
->   total draw, B common cocktail, C working-stock / serial levels); `Enzyme Additions` marks the superseded
->   independent-draw rows. Known gap: `pipette_count` still prices independent draws, so its enzyme lab-stock total
->   differs slightly from the serial recipe; the Guide block is the bench truth.
-> - **Surplus margins (lab convention).** No percentage overage: stock totals, sub-mixes and cocktails are made for
->   exactly the tubes that draw from them (`SURPLUS = 1.0`), plus a dead volume per enzyme vessel
->   (`"dead_volume_uL"` for working stocks, default 5; `"cocktail_dead_volume_uL"`, default = `dead_volume_uL`; raise to
->   7-9 uL if 5 runs short). A substrate sub-mix is made for n + 1 tubes (n + 2 from 10 tubes; `"submix_spare_tubes"`
->   overrides; an explicit `"submix_dead_volume_uL"` keeps a fixed-uL spare). MM-A is made for n tubes + `premix.extra_rxns` (default 3).
+> - **R2b Levels are made by SERIAL dilution (default).** Highest level once from lab stock + water, each lower level =
+>   a transfer from the next higher + water; every transfer and lab-stock draw >= 2.5 uL. Config `"serial_dilution"`:
+>   omitted/`"auto"` = every enzyme with >= 2 levels, a list limits it, `[]` = independent draws. The recipe is written
+>   into the Pipetting Guide blocks 'TUBES TO PREPARE' and 'ENZYME PREPARATION'; the Guide block is the bench truth.
+>   Validation levels and the known gap: [references/pipetting_rules_detail.md](references/pipetting_rules_detail.md).
+> - **Surplus margins.** Every enzyme draw is made x1.2 (`SURPLUS`), plus a dead volume that is still in the vessel
+>   after the last tube: `"dead_volume_uL"` for working stocks (default 8), `"cocktail_dead_volume_uL"` (default =
+>   `dead_volume_uL`). A percentage overage scales with the tube count, a fixed dead volume does not (a large
+>   cocktail with only a small fixed spare can run dry near the last tubes). A substrate sub-mix is made for n + 1 tubes (n + 2 from 10 tubes;
+>   `"submix_spare_tubes"` overrides; an explicit `"submix_dead_volume_uL"` keeps a fixed-uL spare). MM-A is made for
+>   n tubes + `premix.extra_rxns` (default 3).
 > - **Waivers** `"allow_small_volume"` / `"allow_variable_volume"` must be exactly `true` plus a non-empty
 >   `"..._reason"` string (on every entry of that enzyme); anything else is a FAIL ("malformed waiver"). [check a]
 >   `allow_small_volume` waives only the sub-floor volume rule (and turns a 2-5 % rounding deviation of that
 >   enzyme into a waived WARN); a rounding deviation > 5 % stays a FAIL. [checks b, e]
 > - **Canonical constants** must agree with the registry (contradiction = FAIL). [check 4]
-> - **Count the pipetting.** `python pipette_count.py config.json [--compare]`. Verdict for the bundled
->   synthetic 11-tube design (`tests/synthetic_fixtures.py`, `ev_spec()`; every comparison below reads
->   **A vs B**, A first): R2 does NOT reduce pipetting steps: **74 vs 88** (A neat stocks vs B equal volume;
->   with the no-enzyme water-in-place default both get +2: 76 vs 90). The break-even is **about 28-36 tubes
->   depending on how replicates are added (31 with one-tube increments)**; never when enzyme levels do not
->   change. The sign flips when working stocks are reused across experiments (prep amortised, run phase only,
->   A vs B: **61 vs 53**; 63 vs 55 with water-in-place) and for Bmin with each dilution counted as 1 step
->   (A vs Bmin: **74 vs 72**). What B buys is accuracy, not fewer steps: additions below 1 uL 6 -> 0 and
->   run-phase volume settings 13 -> 5 in that design. Run `--compare` before claiming "less pipetting". (doc)
+> - **Count the pipetting.** `python pipette_count.py config.json [--compare]`. R2 (equal-volume stocks) does NOT reduce
+>   pipetting steps (bundled synthetic 11-tube design, A vs B: **74 vs 88**); what it buys is accuracy (fewer sub-microlitre
+>   additions). Break-even, amortised-prep and Bmin figures: [references/pipetting_rules_detail.md](references/pipetting_rules_detail.md).
+>   Run `--compare` before claiming "less pipetting". (doc)
 > - **Not finished** until the Pipetting Guide has (a) 'TUBES TO PREPARE' (empty tubes to label), (b) 'ENZYME
 >   PREPARATION' (A lab stocks with batch and total draw, B common-cocktail recipe, C working-stock / serial-dilution
 >   recipe) and (c) the per-tube additions (cocktail uL, which working-stock level and uL), written in the real bench
@@ -98,8 +89,6 @@ license: MIT
 
 Records (protocol versions, run logs, discussion, decisions) are kept by `lab-record` — this skill designs and analyses; `lab-record` stores and links. Citation style: APA 7th with DOI (see lab-record §Citations).
 
-Integrated skill for experiment protocol management, condition optimization, experiment proposal, history recording, data visualization, pattern analysis, and experiment comparison.
-
 ## Mode Detection -> Execution
 
 Determine the mode from the user request and execute the corresponding procedure.
@@ -113,13 +102,29 @@ Determine the mode from the user request and execute the corresponding procedure
 | **5. Visualization** | "Draw a graph" | Data -> generate graph / Image -> extract data + auto-fit trendline |
 | **6. Pattern Analysis** | "Why these results?" | Variable-result mapping -> Pattern classification -> Quantitative trendline analysis -> Per-variable interpretation -> Causality assessment |
 | **7. Comparison** | "Compare with previous experiment" | Identify changed variables -> Result comparison table -> Calculate delta values -> Trend graph -> Analyze cause of difference |
+| **8. Plan intake** | "review this experiment plan", a plan handed in by a student or collaborator, "what is the completion criterion" | [references/plan-intake.md](references/plan-intake.md) -> required contents A-F -> Plan DoD (7) before the bench, Run DoD (6) after -> `judgment_sheet_check.py` on any workbook that judges with COUNTIF/SUMIF. |
 | **10. Reaction Matrix** | "Generate a pipetting sheet/workbook", "reaction matrix 만들어줘", multi-condition stock/final/volume table needed | Config JSON (stocks+enzymes+conditions+sampling+timepoints) -> `reaction_matrix.py` -> `validate_config()` (volume closure + concentration + sampling/dead-volume + R1/R2 pipetting rules + canon-gate registry check, blocks on FAIL) -> xlsx: FLOW bench sheet + 5 reference sheets (Reaction Matrix, Pipetting Guide, Enzyme Additions, Sampling & Fed, Data) + pipette count. See Mode 1a below — this is the default path for ANY pipetting-calculation workbook; do not hand-write openpyxl formulas for this. |
 
 **Auto-chain**: Record(4) -> Comparison(7) -> Pattern Analysis(6) -> Visualization(5) -> Optimization(2)
 
-🔴 **Why Mode 10 is in this table**: `reaction_matrix.py` existed but was missing here, so a pipetting workbook got hand-built with raw openpyxl instead, which is how the ~4% concentration bug described in Mode 1a got in. The numbering gap (8, 9 unused) is kept: renumbering could silently break references to "Mode 10".
+Mode 10 is listed so a pipetting workbook is built with `reaction_matrix.py`, never hand-built with raw openpyxl. The numbering gap (9 unused) is kept so references to "Mode 10" stay valid.
 
 > **Branching criteria**: Data/statistics = here (M6/M7), Mechanism/context/literature = lab-record (DISC M1/M2). Mode 1 output is saved as a `lab-record` PROT; Mode 4 output as a `lab-record` EXP.
+
+---
+
+## Mode 8: Plan intake
+
+A plan is done when somebody else can run it and its result can only land on one side of a line drawn BEFORE the
+run. Checklist, Plan DoD (7 checks, before the bench) and Run DoD (6, after): [references/plan-intake.md](references/plan-intake.md).
+Follow-up designs modelled on an earlier run: [references/follow-up-design.md](references/follow-up-design.md).
+
+- **A readout carries three values (positive / negative / NOT-READ) and never resolves to blank.** `COUNTIF` scores a
+  blank, and a blank guard like `=IF(x="","",...)`, as 0, so an unread well silently becomes a negative.
+  `python judgment_sheet_check.py <workbook.xlsx> [--sheet NAME] [--json]`: 0 = every counted cell resolves to a
+  value, 1 = a counted cell resolves to blank, 2 = BLIND (no formulas / no cached values / no aggregations; ask for
+  the Excel-recalculated original, never read 2 as clean). Tests: `tests/test_judgment_sheet_check.py`.
+- Deadlines count backwards from the date the next step starts (submit -> 1 day review -> 1 day revision).
 
 ---
 
@@ -147,13 +152,9 @@ protocol whose deliverable includes a stock/final/volume pipetting table. It com
 component's volume from ONE consistent basis (the declared total reaction volume) and defines DW
 as the residual, which makes the "wrong reference volume" bug class structurally impossible.
 
-**Why this exists**: once, a pipetting xlsx was hand-built with openpyxl instead of using this
-script. A later "fix" pass for an unrelated issue accidentally changed the reference volume in a
-buffer-component formula, silently putting 4 reagents ~4% off target across all 90 planned samples.
-It was caught only because someone separately asked for an independent verification pass — not
-because anything in this skill checked it. `reaction_matrix.py` now calls `validate_config()`
-automatically before writing any file, and refuses to generate (exit 1, no xlsx written) if a hard
-check fails — so the class of error that happened is no longer possible to ship silently:
+**Why this exists**: a hand-built pipetting xlsx can silently carry a wrong reference volume in a
+buffer formula, putting reagents off target across every planned sample. `reaction_matrix.py` now calls `validate_config()` before writing any file and
+refuses to generate (exit 1, no xlsx) if a hard check fails:
 
 1. **Volume closure** — per condition, recompute every component's volume independently from
    stock/final/total (never trust a cached formula result) and confirm DW (the residual) is not
@@ -162,12 +163,9 @@ check fails — so the class of error that happened is no longer possible to shi
    stock x volume / total, not read back from the formula that produced it.
 3. **Sampling / dead-volume headroom** — given `timepoints` and `sampling.volume_uL` (+ optional
    `sampling.dead_volume_uL`, default = max(10% of total volume, 5 uL)), confirm
-   `n_timepoints x aliquot_volume + dead_volume <= total_volume`. This is the check that was
-   previously completely missing — `timepoints`/`sampling` were recorded in the output sheet but
-   never actually checked against the tube volume, so a design could ask for more sample than the
-   tube physically holds and nothing would flag it. Also checks `fed_diagnosis` feeds against the
-   source condition's *remaining* volume after its own timepoints (a second, easy-to-miss overdraw
-   point).
+   `n_timepoints x aliquot_volume + dead_volume <= total_volume`, and check `fed_diagnosis` feeds against the
+   source condition's *remaining* volume after its own timepoints. Without this a design could ask for more
+   sample than the tube physically holds and nothing would flag it.
 4. **Canonical constants** -- `canon_gate.py` checks the config against a canonical-constants registry
    (decided stock/final concentrations, batch labels, enzyme stocks); a contradiction is a FAIL that blocks
    like the checks above, a differing per-experiment working stock is only a WARN, and a config that names
@@ -192,7 +190,12 @@ Every volume, top-up, C1V1 or dilution-factor number that goes to the bench come
 printed formula line in the reply. Exit 2 = impossible as posed: report it, do not pick a number.
 Commands, the restate-first rule and the DF rules: [references/calc_arithmetic.md](references/calc_arithmetic.md).
 
-**Suggested workbook convention**: put every fixed-concentration component (buffer, salts, fixed cofactors) into ONE premix (MM-A): mark them `"type":"buffer"` in the config, never `cofactor`. Only the varied reagents change per tube; the water is split into the common water in MM-A and a per-tube DW top-up (R1). Enzymes held at one level in every tube = one common cocktail (n x 1.0; surplus convention everywhere: MM-A n + `premix.extra_rxns` (default 3), stocks/sub-mixes/cocktails x1.0 i.e. no percentage overage, +5 uL dead volume per cocktail/working stock and +1 spare tube per sub-mix, raise `dead_volume_uL` to 7-9 if 5 runs short), added LAST in a fixed staggered order; solids weighed per tube go in first.
+**Enzyme level names are g/L, never "1x"/"4x"**: a config level key is `"2 g/L"` and the condition references that
+same string, so one number cannot acquire two names (a level called `1x` while the title said "fixed x4" left a
+verifier unable to say which was the baseline; no registry gate catches it). `"0x"` is the one exception: it is the
+hardcoded "no enzyme" sentinel in `pipette_count.py` and `equal_volume.py`; do not rename it.
+
+**Suggested workbook convention**: put every fixed-concentration component (buffer, salts, fixed cofactors) into ONE premix (MM-A): mark them `"type":"buffer"` in the config, never `cofactor`. Only the varied reagents change per tube; the water is split into the common water in MM-A and a per-tube DW top-up (R1). Enzymes held at one level in every tube = one common cocktail (surplus convention everywhere: see the Surplus margins rule in the box above), added LAST in a fixed staggered order; solids weighed per tube go in first.
 
 **R1/R2 workflow**: the rules, waivers and the pipette-count command are in the HARD RULES box at the top of this file. Config with `"equal_volume_uL"` per enzyme -> `python equal_volume.py spec.json expanded.json` (one pseudo-enzyme per level; `canon_gate` still checks the undiluted `source_stock_gL`; `"diluent": "water"`) -> `python reaction_matrix.py expanded.json out.xlsx` (or pass the spec directly: `reaction_matrix.py` expands it). A level's working stock = `rxn_gL x total_volume / equal_volume_uL` and must not exceed the lab stock; when the top levels of several enzymes need large volumes, the equal volumes can overfill the tube (`pipette_count.py` reports INFEASIBLE) - then use one cocktail per condition from the lab stocks (`--cocktail per_condition_direct`). Worked example: `ev_spec()` in `tests/synthetic_fixtures.py`. Every downstream formula must reference the total-volume cell, never a literal volume. After editing, recalculate with the timeout-guarded `excel_com_guard.py` (see "Pipetting Workbook Verification" below; never a bare win32com call that can hang on a dialog) and compare with an independent Python calculation.
 
@@ -248,6 +251,11 @@ numeric checks. 🔴 Four editing rules: prove a downstream cell moved after an 
 voids every earlier COM-recalc claim; never write a note as text starting with `=`; back up the
 Excel-recalculated record, not the working copy. Full text, measurements and the guard table:
 [references/workbook_verification.md](references/workbook_verification.md).
+
+## Extension pitfalls
+
+Extending or regenerating a workbook (read the prior design first, silent yield-basis fallbacks, self-review false
+findings, runs the generator does not model: second start time, late addition, tube from an earlier phase): [references/workbook_extension_pitfalls.md](references/workbook_extension_pitfalls.md).
 
 ## Skill Integration
 

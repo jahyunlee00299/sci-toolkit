@@ -143,9 +143,9 @@ def test_spare_rule_in_the_plan_keys():
         n = len(sm["conditions"])
         assert sm["make_uL"] == pytest.approx(sm["per_tube"] * (n + sm["spare_tubes"]))
         assert sm["dead_uL"] == pytest.approx(sm["per_tube"] * sm["spare_tubes"])
-    # enzyme cocktails keep the fixed dead volume (enzyme stock is scarce)
+    # enzyme cocktails: n x SURPLUS + fixed dead volume
     ck = big["route"]["cocktails"][0]
-    assert ck["make_uL"] == pytest.approx(ck["per_tube"] * len(ck["members"]) + pc.dead_ul(big["config"], "cocktail"))
+    assert ck["make_uL"] == pytest.approx(ck["per_tube"] * len(ck["members"]) * pc.SURPLUS + pc.dead_ul(big["config"], "cocktail"))
 
 
 # ---------------------------------------------------------------- closure and deviation
