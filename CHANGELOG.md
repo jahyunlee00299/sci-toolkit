@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.185] — 2026-12-15
+
+- markdown-mermaid-writing: point at manuscript-pipeline instead of the unshipped scientific-writing
+
 ## [1.2.184] — 2026-12-15
 
 - patent-invention-disclosure: add avoid-ai-writing register notes, drop a private rule id

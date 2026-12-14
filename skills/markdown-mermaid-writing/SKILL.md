@@ -1,6 +1,6 @@
 ---
 name: markdown-mermaid-writing
-description: Layer skill for Mermaid diagram standards. Called by scientific-writing/manuscript-pipeline/literature-review when diagrams are needed. Also trigger directly when asked to "add diagram", "visualize relationship", or create documentation. Mermaid-first over matplotlib/AI images for structural diagrams.
+description: Layer skill for Mermaid diagram standards. Called by manuscript-pipeline/literature-review when diagrams are needed. Also trigger directly when asked to "add diagram", "visualize relationship", or create documentation. Mermaid-first over matplotlib/AI images for structural diagrams.
 allowed-tools: Read Write Edit Bash
 license: Apache-2.0
 metadata:
@@ -251,13 +251,13 @@ Workflow:
 3. Commit both — the .md as source, the PNG as a supplementary figure
 ```
 
-### With `scientific-writing`
+### With `manuscript-pipeline`
 
-When `scientific-writing` produces a manuscript, all diagrams and structural figures should use this skill's standards. The writing skill handles prose and citations; this skill handles visual structure.
+When `manuscript-pipeline` produces a manuscript, all diagrams and structural figures should use this skill's standards. The writing skill handles prose and citations; this skill handles visual structure.
 
 ```
 Workflow:
-1. Use scientific-writing to draft the manuscript
+1. Use manuscript-pipeline to draft the manuscript
 2. For every figure that shows a workflow, architecture, or relationship:
    - Replace placeholder with a Mermaid diagram following this skill's guide
 3. Use publication-figures only for figures that truly need photorealistic/complex rendering
