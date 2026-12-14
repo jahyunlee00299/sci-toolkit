@@ -1,11 +1,11 @@
-66c55e2cd80d34bb413a826ebff7240aa60bd9c6593be6284e92f7eb069e5887 *./.claude-plugin/plugin.json
+ef42bf7c49b566e27734295821e8926afeae4d7a9d9e1094894bd8d44db279aa *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 cd09f29641dc6cf43d4114910d4db9341df3301607595be69de53e1617ab1da6 *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-f2f45b90a9531ec275a29edab6b4127a63d876f69ba5f9fa21a54453b4cd1b50 *./CHANGELOG.md
+1d7dab6213d84d0ac730ab652954f128788062edd7f01c35f32a7529807a0da7 *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -365,7 +365,7 @@ f17118b65b8e77a83f173d7c04952b61bcb63009d84e9379548e43b2f5957f10 *./skills/get-a
 47e611466c05921a17d689d2a0f8856b92295d5030a553b6392e39618947b48b *./skills/get-available-resources/tests/host_probe_snapshots.py
 0809b8726376a017bb8b89eed857043782943fc0dd15965f98ba0a5341b88c80 *./skills/get-available-resources/tests/test_collect_snapshot_characterization.py
 92be35a2e784be7d787ec179531f26e3d9e50c8eb4d45b886d9f22184f639442 *./skills/get-available-resources/tests/test_detect_resources_characterization.py
-7f03c5eda88b36f8b616dd629f2441bf13a4be95b16ddd473d42c976d5a6acfe *./skills/git-workflow-manager/SKILL.md
+32e40cb2fd8882420b9483dd39d4eace2d247fbe867ed67b68c9c8452a05ba25 *./skills/git-workflow-manager/SKILL.md
 38b5e9871e849606fb15b2892d517f59be29ed3bab6fe3e6b37ad9860e42c608 *./skills/journal-ppt/SKILL.md
 ab9f6cfa8f16fe40bfc7d682faab344d838945b9b11bed27b87aa9c661abe18c *./skills/journal-ppt/references/layouts_data.md
 7cdb871bb14871ed09e1e466db77b41a5fd8219cef8a8c19750b399b71655abf *./skills/journal-ppt/references/layouts_flow.md

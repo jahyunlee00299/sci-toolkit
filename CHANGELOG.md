@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.177] — 2026-12-15
+
+- git-workflow-manager: self-contained repo hygiene (worktrees, branch triage, commit granularity, push gates)
+
 ## [1.2.176] — 2026-12-15
 
 - web-scraping: polite dynamic rendering, checkpointed harvest report, deadman switch, GitHub search spacing
