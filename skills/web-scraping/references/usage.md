@@ -216,7 +216,8 @@ Shared by `fetch_static.py`, `fetch_academic.py` (biorxiv), and `harvest_files.p
 | `--no-cache` | off | disable the response cache |
 
 `fetch_dynamic.py` uses `--timeout`, `--ignore-robots`, `--no-headless`,
-`--wait-selector`, and `--wait-until`.
+`--wait-selector`, `--wait-until`, and the same `--delay`, `--retries` and
+`--no-cache` as above (its renders are rate-limited, cached and retried).
 
 ### Cache
 

@@ -183,6 +183,11 @@ python fetch_dynamic.py "https://site.com/results" --mode tables \
 
 If Playwright isn't installed, this prints a clear install message and exits.
 
+Rendering is as polite as the static path: the same per-domain rate limiter,
+on-disk response cache and retry/backoff (`--delay`, `--retries`, `--no-cache`).
+Every document navigation is re-validated, so a public URL cannot redirect the
+browser into a private network address.
+
 ### 4. File harvesting — harvest_files.py
 
 ```bash
@@ -198,6 +203,22 @@ python harvest_files.py "https://journal.com/si" -o ./downloads \
 
 Downloads use streaming (memory-efficient even for large PDFs), and
 `--convert` chains into Markdown conversion via the `markitdown` package.
+With `--report`, the report is checkpointed after every item, so a crash
+mid-batch keeps everything finished so far (`"in_progress": true` until the
+run completes normally).
+
+### Dead-man's switch — deadman_switch.py
+
+For unattended recurring crawls: alerts when a watched output directory has
+stopped receiving files.
+
+```bash
+python deadman_switch.py --watch ./crawl_out --max-age-hours 6 --glob "*.json"
+```
+
+Exit 0 = OK, 1 = stale or empty, 2 = a watched directory is missing. Standalone
+(no network, no notification channel); wire the exit code into your own
+scheduler or alerting.
 
 ## Python Import (reusable)
 
@@ -266,8 +287,9 @@ Every script outputs JSON (`-o`/`--report` to save to a file, stdout if omitted)
   doesn't duplicate that; it only handles Crossref/arXiv/bioRxiv.
 - `literature-review` — systematic literature review, using metadata
   collected by this skill as input.
-- `onedrive` — when saving to a OneDrive path. Follow OneDrive Safety rules
-  (no recursive glob, confirm large files first).
+- When saving into a cloud-synced folder (OneDrive, Dropbox), write to a local
+  path first and move the result: recursive listing or large writes there force
+  cloud downloads.
 
 ## Institutional off-campus-access PDF download rules
 1. Collect OA papers first — downloads that don't need institutional access
@@ -314,7 +336,7 @@ When judging whether manuscript reference PDFs are "all collected":
    **EndNote library (sdb.eni)** itself, then Update.
 5. Quarantine mis-downloaded leftovers (`*_FIRSTPAGE_ONLY`, `*_WRONG_*`,
    `*_BROKEN*.bak`) into **`_quarantine/` rather than permanently
-   deleting them**. On a Korean OneDrive path, `mv` gets locked, so use
+   deleting them**. On a non-ASCII or cloud-synced path, `mv` can get locked, so use
    PowerShell's `Move-Item -LiteralPath`.
 
 ## Resources
@@ -324,5 +346,6 @@ When judging whether manuscript reference PDFs are "all collected":
 - `scripts/fetch_academic.py` — academic metadata (Crossref/arXiv/bioRxiv)
 - `scripts/fetch_dynamic.py` — dynamic JS rendering (Playwright)
 - `scripts/harvest_files.py` — document file harvesting
+- `scripts/deadman_switch.py` — alert when a crawl output directory goes quiet
 - `requirements.txt` — dependencies
 - `references/usage.md` — detailed usage examples + troubleshooting

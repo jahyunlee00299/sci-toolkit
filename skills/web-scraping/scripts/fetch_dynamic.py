@@ -23,12 +23,15 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from dataclasses import dataclass
 from typing import Optional
 
 from _common import (
     DEFAULT_USER_AGENT,
     Provenance,
+    RateLimiter,
+    ResponseCache,
     RobotsChecker,
     ScrapeError,
     validate_url,
@@ -58,6 +61,14 @@ class DynamicConfig:
     # Reject public names resolving to private addresses. Off only for
     # offline/unit-test use, never to "make a fetch work".
     resolve_dns: bool = True
+    # Politeness / resilience, mirrored from PoliteHttpClient (_common.py) so
+    # a Chromium render is governed by the same per-domain spacing and retry
+    # budget as a plain HTTP fetch, instead of hammering a slow JS page.
+    min_delay: float = 1.0
+    max_retries: int = 3
+    retry_backoff: float = 1.5
+    use_cache: bool = True
+    cache_ttl: float = 86400.0
 
 
 class DynamicScraper:
@@ -71,12 +82,16 @@ class DynamicScraper:
     def __init__(self, config: Optional[DynamicConfig] = None) -> None:
         self.config = config or DynamicConfig()
         self.robots = RobotsChecker(self.config.user_agent)
+        self.limiter = RateLimiter(self.config.min_delay)
+        self.cache = ResponseCache(
+            ttl_seconds=self.config.cache_ttl, enabled=self.config.use_cache
+        )
 
     def _check_allowed(self, url: str) -> None:
         # Safety gate BEFORE politeness, and independent of --ignore-robots.
         # Chromium will happily render file:///... and return its content, and
         # robots.txt cannot refuse a URL that has no host — so a robots check
-        # alone let a local secrets file into the output JSON (260730 audit).
+        # alone let a local secrets file into the output JSON.
         validate_url(url, resolve=self.config.resolve_dns)
         if self.config.respect_robots and not self.robots.can_fetch(url):
             raise ScrapeError(
@@ -106,9 +121,13 @@ class DynamicScraper:
 
         page.route("**/*", handle)
 
-    def render(self, url: str) -> str:
-        """Load ``url`` in headless Chromium and return the rendered HTML."""
-        self._check_allowed(url)
+    def _render_once(self, url: str) -> str:
+        """Launch Chromium, navigate to ``url`` once, and return its HTML.
+
+        No caching, rate-limiting, or retry here — :meth:`render` wraps this
+        with all three so a single navigation failure is a plain exception a
+        caller can retry on.
+        """
         try:
             from playwright.sync_api import sync_playwright
         except ImportError as exc:
@@ -142,6 +161,38 @@ class DynamicScraper:
                     "  playwright install chromium"
                 ) from exc
             raise ScrapeError(f"Dynamic render failed for {url}: {exc}") from exc
+
+    def render(self, url: str) -> str:
+        """Load ``url`` in headless Chromium and return the rendered HTML.
+
+        Ordering mirrors PoliteHttpClient: safety gate first (never retried,
+        never cached around), then cache lookup (skips the browser launch
+        entirely on a hit), then per-domain rate limiting, then the render
+        itself with retry/backoff on transient failures. A page whose
+        content depends on non-idempotent server state (a counter, a form
+        submission) should pass ``use_cache=False`` in the config.
+        """
+        self._check_allowed(url)
+
+        cached = self.cache.get(url)
+        if cached is not None:
+            return cached
+
+        self.limiter.wait(url)
+
+        last_exc: Optional[ScrapeError] = None
+        for attempt in range(self.config.max_retries + 1):
+            try:
+                html = self._render_once(url)
+            except ScrapeError as exc:
+                last_exc = exc
+                if attempt >= self.config.max_retries:
+                    raise
+                time.sleep(self.config.retry_backoff * (2 ** attempt))
+                continue
+            self.cache.set(url, html)
+            return html
+        raise last_exc  # pragma: no cover - loop always returns or raises
 
     def scrape(self, url: str) -> StaticScraper:
         """Render ``url`` and return a StaticScraper over the rendered HTML."""
@@ -177,6 +228,13 @@ def _build_parser() -> argparse.ArgumentParser:
                         help="bypass robots.txt (use ONLY with authorization)")
     parser.add_argument("-o", "--output", default=None,
                         help="output JSON path (default: stdout)")
+    group = parser.add_argument_group("polite-crawling options")
+    group.add_argument("--delay", type=float, default=1.0,
+                       help="min seconds between renders per domain (default 1.0)")
+    group.add_argument("--retries", type=int, default=3,
+                       help="max retries on a transient render failure (default 3)")
+    group.add_argument("--no-cache", action="store_true",
+                       help="disable the on-disk rendered-HTML cache")
     return parser
 
 
@@ -189,6 +247,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         wait_until=args.wait_until,
         headless=not args.no_headless,
         respect_robots=not args.ignore_robots,
+        min_delay=args.delay,
+        max_retries=args.retries,
+        use_cache=not args.no_cache,
     )
     try:
         scraper = DynamicScraper(config).scrape(args.url)

@@ -712,6 +712,103 @@ class TestDoiHarvester:
         assert dois == ["10.1234/real-doi-1", "10.1234/real-doi-2"]
 
 
+    # -----------------------------------------------------------------
+    # Partial-result preservation on a mid-batch crash
+    #
+    # Before this, harvest_batch() built its full results list in memory and
+    # main() wrote it to --report only after every DOI finished. A DOI list
+    # can be dozens-to-hundreds of entries with several network round-trips
+    # each (Crossref, Unpaywall, PMC, landing-page scan, download); a crash
+    # partway through (scheduler timeout, OOM, an unhandled exception from a
+    # provider) discarded the JSON report entirely, even though the files for
+    # already-processed DOIs were already on disk. harvest_batch() now takes
+    # an on_progress callback invoked with the cumulative results after every
+    # DOI, and _make_checkpoint_writer wires that to write --report after
+    # each item instead of only at the end.
+    # -----------------------------------------------------------------
+
+    def test_doi_harvester_batch_calls_on_progress_incrementally(self, tmp_path):
+        """on_progress fires once per DOI with the cumulative results so far —
+        proof that a checkpoint write wired to it captures partial progress,
+        not just the final state."""
+        harvester, crossref_mock = self._make_doi_harvester(tmp_path)
+        dois = ["10.1234/a", "10.1234/b", "10.1234/c"]
+        crossref_mock.lookup_doi.side_effect = (
+            lambda doi: {"doi": doi, "pdf_links": []}
+        )
+
+        snapshot_lengths = []
+        harvester.harvest_batch(
+            dois, on_progress=lambda results: snapshot_lengths.append(len(results))
+        )
+
+        # Growing 1, 2, 3 — not a single call at the end with length 3.
+        assert snapshot_lengths == [1, 2, 3]
+
+    def test_doi_harvester_on_progress_preserves_results_before_a_crash(self, tmp_path):
+        """A DOI list of 3 where the 3rd raises an unhandled error (simulating
+        a process crash, not the already-tested caught-ScrapeError path) still
+        leaves on_progress holding the first 2 completed results — this is
+        what a checkpoint file on disk would contain if the process died here."""
+        harvester, crossref_mock = self._make_doi_harvester(tmp_path)
+        dois = ["10.1234/a", "10.1234/b", "10.1234/c"]
+        crossref_mock.lookup_doi.side_effect = (
+            lambda doi: {"doi": doi, "pdf_links": []}
+        )
+        # The 3rd DOI's downloader call blows up with something that is NOT
+        # ScrapeError (harvest_doi only catches ScrapeError around the
+        # Crossref lookup; a downloader failure of this kind is unhandled by
+        # design, matching an unexpected crash rather than a reported error).
+        harvester._downloader.download.side_effect = [
+            {"doi": "10.1234/a", "downloaded_path": None,
+             "download_source": None, "download_status": "not found"},
+            {"doi": "10.1234/b", "downloaded_path": None,
+             "download_source": None, "download_status": "not found"},
+            RuntimeError("simulated crash mid-batch"),
+        ]
+
+        checkpoints: list[list] = []
+        with pytest.raises(RuntimeError, match="simulated crash"):
+            harvester.harvest_batch(
+                dois, on_progress=lambda results: checkpoints.append(list(results))
+            )
+
+        # Exactly 2 checkpoints were recorded before the crash — the 3rd DOI
+        # never reached on_progress, so nothing after it is lost that wasn't
+        # already lost (the download itself never completed).
+        assert len(checkpoints) == 2
+        assert [r["doi"] for r in checkpoints[-1]] == ["10.1234/a", "10.1234/b"]
+
+    def test_checkpoint_writer_writes_partial_json_to_disk(self, tmp_path):
+        """_make_checkpoint_writer's callback actually lands on disk, in the
+        same JSON shape write_json_output normally produces, with an
+        in_progress marker distinguishing it from a finished report."""
+        from harvest_files import _make_checkpoint_writer
+
+        report_path = tmp_path / "report.json"
+        write = _make_checkpoint_writer(str(report_path), "doi:10.1234/x", "harvest_files")
+        assert write is not None
+
+        write([{"doi": "10.1234/a", "download_status": "ok"}])
+        payload = json.loads(report_path.read_text(encoding="utf-8"))
+        assert payload["data"]["count"] == 1
+        assert payload["data"]["in_progress"] is True
+        assert payload["provenance"]["source_url"] == "doi:10.1234/x"
+
+        write([{"doi": "10.1234/a", "download_status": "ok"},
+               {"doi": "10.1234/b", "download_status": "ok"}])
+        payload = json.loads(report_path.read_text(encoding="utf-8"))
+        assert payload["data"]["count"] == 2
+
+    def test_checkpoint_writer_is_none_without_report_path(self, tmp_path):
+        """No --report given -> no checkpoint writer -> no behavior change
+        for the common (no report requested) case."""
+        from harvest_files import _make_checkpoint_writer
+
+        assert _make_checkpoint_writer(None, "doi:10.1234/x", "harvest_files") is None
+
+
+
 # ===========================================================================
 # 7. CLI TESTS — fetch_academic.main()
 # ===========================================================================

@@ -282,7 +282,13 @@ def run_fields(client: GitHubClient, fields: List[Dict[str, Any]],
                state: Dict[str, Any], defaults: Dict[str, Any]
                ) -> List[Dict[str, Any]]:
     out = []
-    for fld in fields:
+    for i, fld in enumerate(fields):
+        # search/repositories has its own secondary rate limit (~30 req/min),
+        # separate from the hourly primary quota. Many fields back-to-back can
+        # hit it; a small gap between calls keeps runs under it without
+        # relying on the retry-and-sleep path in GitHubClient.get.
+        if i > 0:
+            time.sleep(2.0)
         name = fld.get("name", fld.get("query", "?"))
         try:
             repos = search_repos(

@@ -32,7 +32,7 @@ import argparse
 import sys
 import warnings
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 from urllib.parse import unquote, urlparse
 
 from _common import (
@@ -58,6 +58,13 @@ from fetch_academic import (
 
 # Document extensions worth harvesting for a research workflow.
 DEFAULT_EXTENSIONS = ("pdf", "docx", "xlsx", "xls", "pptx", "csv", "zip")
+
+# Called with the cumulative results list after each item in a batch
+# completes. Used to checkpoint partial progress to disk (see main()) so a
+# crash mid-batch (OOM, SIGTERM from a scheduler timeout, an unhandled
+# exception) does not discard everything downloaded so far — the JSON
+# report of the batch used to be all-or-nothing.
+OnProgress = Callable[[list], None]
 
 
 class FileHarvester:
@@ -100,8 +107,8 @@ class FileHarvester:
 
         The last path segment is attacker-controlled text: ``unquote()`` turns
         ``%2e%2e%2f`` into ``../`` and a Windows drive prefix survives intact,
-        which put a file outside the destination directory in the 260730 audit
-        (``C:\\Users\\pwned.pdf`` reproduced). Sanitizing happens here so every
+        which put a file outside the destination directory in an earlier audit
+        (a ``C:\\x.pdf`` style name reproduced). Sanitizing happens here so every
         caller of ``discover()`` gets a clean value, and ``download()`` re-checks
         containment rather than trusting this.
         """
@@ -149,12 +156,24 @@ class FileHarvester:
             counter += 1
 
     def harvest(self, page_url: str, dest_dir: Path,
-                limit: Optional[int] = None) -> list[dict]:
-        """Discover and download all matching files from ``page_url``."""
+                limit: Optional[int] = None,
+                on_progress: Optional[OnProgress] = None) -> list[dict]:
+        """Discover and download all matching files from ``page_url``.
+
+        ``on_progress``, if given, is called with the cumulative results list
+        after every download attempt (success or failure) — the caller uses
+        this to checkpoint partial results to disk, so a crash partway
+        through a large batch does not lose the ones already completed.
+        """
         discovered = self.discover(page_url)
         if limit is not None:
             discovered = discovered[:limit]
-        return [self.download(item, dest_dir) for item in discovered]
+        results: list[dict] = []
+        for item in discovered:
+            results.append(self.download(item, dest_dir))
+            if on_progress is not None:
+                on_progress(results)
+        return results
 
 
 class DoiHarvester:
@@ -239,9 +258,22 @@ class DoiHarvester:
             )
         return urls
 
-    def harvest_batch(self, dois: list[str]) -> list[dict]:
-        """Run ``harvest_doi`` for each DOI in ``dois``."""
-        return [self.harvest_doi(doi) for doi in dois]
+    def harvest_batch(self, dois: list[str],
+                       on_progress: Optional[OnProgress] = None) -> list[dict]:
+        """Run ``harvest_doi`` for each DOI in ``dois``.
+
+        ``on_progress``, if given, is called with the cumulative results list
+        after every DOI (success or failure) — see ``FileHarvester.harvest``
+        for why: a DOI list can run to hundreds of entries, each involving
+        several network round-trips, and previously nothing was written to
+        the ``--report`` path until the entire batch finished.
+        """
+        results: list[dict] = []
+        for doi in dois:
+            results.append(self.harvest_doi(doi))
+            if on_progress is not None:
+                on_progress(results)
+        return results
 
 
 def convert_with_markitdown(path: str) -> dict:
@@ -306,6 +338,28 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _make_checkpoint_writer(report_path: Optional[str], source_url: str,
+                             method: str) -> Optional[OnProgress]:
+    """Return an ``on_progress`` callback that writes partial results to
+    ``report_path`` after every completed item, or None if no --report was
+    given (nothing to checkpoint to).
+
+    The final, complete write in main() overwrites this with the same path
+    once the batch finishes normally, so a healthy run looks identical to
+    before this existed; only a run that dies mid-batch now leaves behind
+    everything completed up to that point instead of nothing.
+    """
+    if not report_path:
+        return None
+
+    def _write(results: list) -> None:
+        provenance = Provenance(source_url=source_url, method=method)
+        data = {"downloaded": results, "count": len(results), "in_progress": True}
+        write_json_output(data, report_path, provenance)
+
+    return _write
+
+
 def _run_url_mode(args, client: PoliteHttpClient) -> tuple[dict, str]:
     """Original URL-based harvesting logic."""
     harvester = FileHarvester(client, extensions=tuple(args.ext))
@@ -316,8 +370,10 @@ def _run_url_mode(args, client: PoliteHttpClient) -> tuple[dict, str]:
             discovered = discovered[:args.limit]
         return {"discovered": discovered, "count": len(discovered)}, args.url
 
+    checkpoint = _make_checkpoint_writer(args.report, args.url, "harvest_files")
     results = harvester.harvest(
-        args.url, Path(args.output_dir), limit=args.limit
+        args.url, Path(args.output_dir), limit=args.limit,
+        on_progress=checkpoint,
     )
     if args.convert:
         for item in results:
@@ -362,7 +418,12 @@ def _run_doi_mode(args, client: PoliteHttpClient) -> tuple[dict, str]:
     if args.limit is not None:
         dois = dois[: args.limit]
 
-    results = doi_harvester.harvest_batch(dois)
+    source_url = (
+        f"doi:{dois[0]}" if len(dois) == 1
+        else f"doi-batch:{len(dois)}-items"
+    )
+    checkpoint = _make_checkpoint_writer(args.report, source_url, "harvest_files")
+    results = doi_harvester.harvest_batch(dois, on_progress=checkpoint)
 
     if args.convert:
         for item in results:
@@ -377,10 +438,6 @@ def _run_doi_mode(args, client: PoliteHttpClient) -> tuple[dict, str]:
         "succeeded": ok,
         "failed": len(results) - ok,
     }
-    source_url = (
-        f"doi:{dois[0]}" if len(dois) == 1
-        else f"doi-batch:{len(dois)}-items"
-    )
     return data, source_url
 
 
