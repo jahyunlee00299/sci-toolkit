@@ -1,11 +1,11 @@
-2febf2a7c8bb44a9cbc7a06f4007d225b500eafeac3417e089e0b33e2a4d3f0d *./.claude-plugin/plugin.json
+b486266824c6ec1b45dc567e92698e5a78f742c2d25a89f1a94e6219ae4d6aca *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 cd09f29641dc6cf43d4114910d4db9341df3301607595be69de53e1617ab1da6 *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-375832a037940866f60ab4bcb7cf2f0c66a95d7d91d3045f02a5a6bced1278a3 *./CHANGELOG.md
+60acebd141f24646b4b9ee14d2dee40ae51c58e8a516eab5af2a588c93ede259 *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -435,7 +435,7 @@ a5e23fada2dbb1e14c2c08a8d28fd557ebac6fd570b287d0066cff9d79da7277 *./skills/lab-r
 a4ed8832d310bb6839ca77730923ed96c2c61d261f9a61571b4a34ff68b035d0 *./skills/lab-record/tests/test_lab_record_library_paths.py
 18163abd2e409eb3e1abd4c09c2d7d88ee0db326bf3a87cf253166ebad2940fd *./skills/lab-record/tests/test_lab_record_numbers_check.py
 04f6d56fdd8f1d3719706ffa7cf56f6bdf153127ccde5cbd1e5db47a531c8290 *./skills/lab-record/tests/test_lab_record_shared.py
-47b802f73ff6333a4e6c428279f3cfc664eaf05b1234de138ca29a1cb32842fc *./skills/literature-review/SKILL.md
+722a6488c344975e1abc6bca419217f938ba26cf5686e0f7d7f4d256db1b3133 *./skills/literature-review/SKILL.md
 e9db0f8e00f894fc55c474ca0355a86fd72eb9bb5456e1253e740d3c06e74208 *./skills/literature-review/assets/review_template.md
 a62f97c9f1c50da0627033187da5632f9fec00679fc5e8c0e97b217210c0c79b *./skills/literature-review/references/citation_styles.md
 ffa6913488001550e623317ec35e8dadb1723fc4f2627488cba810382cfcf961 *./skills/literature-review/references/database_strategies.md

@@ -553,22 +553,23 @@ This skill works seamlessly with other scientific skills:
 ### Database Access Skills
 - **pubmed-database**: PubMed / PubMed Central (E-utilities API)
 - **openalex-database**: Cross-disciplinary bibliometrics, citation analysis
-- **research-search**: Meta-router across the search backends in this package
+- **research-search**: Meta-router over the search backends
 - **biorxiv-database**: Preprints — bioRxiv, medRxiv, arXiv, Research Square, ChemRxiv (keyless)
 - Direct REST API access: ChEMBL, KEGG, Reactome, UniProt, PubChem, AlphaFold DB, COSMIC, Ensembl (for background/methods sections)
 
 ### Analysis Skills
-- **lab-data-analysis**: EDA over the data files a review needs to summarize
-- **stats-workflow**: Hypothesis tests + APA-formatted reporting of pooled results
-- **statsmodels**: Regression / mixed models when a review quantifies across studies
+- **lab-data-analysis**: EDA over data files a review summarizes
+- **stats-workflow**: Tests and APA reporting of pooled results
+- **statsmodels**: Regression / mixed models across studies
 
 ### Visualization Skills
-- **publication-figures**: Every figure in the review — PRISMA flow, thematic synthesis, forest plots. It owns the matplotlib/seaborn layer and the figure_lint gate; do not hand-roll plotting code alongside it.
+- **publication-figures**: Every figure in the review (PRISMA flow, forest plots); it owns the plotting layer and figure_lint, so do not hand-roll plotting code.
 - **markdown-mermaid-writing**: Flow and structure diagrams written inline in the document
 
 ### Writing Skills
+- **paper-extract**: Pull structured fields (methods, conditions, results) from each included paper instead of hand-extracting
 - **manuscript-pipeline**: Turn the review into a submittable manuscript (IMRAD, journal formats)
-- **academic-term-rules**: Notation, units, species italics, and citation conventions in the text
+- **academic-term-rules**: Notation, units, species italics, citation conventions
 
 ## Resources
 
