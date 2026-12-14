@@ -206,6 +206,7 @@ No general web-search skill ships here (they all require a paid API key). For no
 | "Download paper PDF (OA)" | `scripts/ref_fetch.py --doi <DOI> --download` | `--title "<title>"` |
 | "Download paper PDF (institutional subscription)" | Not supported — leave as `oa_status: closed`, user follows the library route themselves | — |
 | "Latest news / market data (non-academic)" | agent's built-in web search | — |
+| "Candidates for the cite holes of a dictate run" | `manuscript-pipeline/scripts/dictate_cite.py needs <run>` lists the holes and their statements; search here, store the OA full text, write `<run>/citations/candidates.json`, then `dictate_cite.py ingest` (format: `manuscript-pipeline/references/ledger_schema.md` "Citations") | — |
 
 ## API Key Requirements
 

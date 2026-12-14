@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.179] — 2026-12-15
+
+- research-search: route dictate-run cite holes to dictate_cite.py
+
 ## [1.2.178] — 2026-12-15
 
 - verification-gates: add the reference-source gate (8 axes) and the judgment-sheet check
