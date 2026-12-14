@@ -124,6 +124,24 @@ with tempfile.TemporaryDirectory() as td:
     rc, out = run("--check", "--root", str(root))
     check("missing TOML -> --check exit 1 with the scan command", rc == 1 and "scan" in out, out[-200:])
 
+with tempfile.TemporaryDirectory() as td:
+    # A skill that loads a sibling skill's script by path: satisfied by the toolkit
+    # only when the sibling is declared in the catalog "requires".
+    root = tree(Path(td), {
+        "user": {"scripts/u.py": "import sibling_tool\nimport numpy\n"},
+        "provider": {"scripts/sibling_tool.py": "x = 1\n"},
+    })
+    cat = root / "config" / "catalog.json"
+    cat.write_text(json.dumps({"skills": {"user": {"requires": []}}}), encoding="utf-8")
+    run("scan", "--root", str(root))
+    toml = (root / "config" / "skill-requirements.toml").read_text(encoding="utf-8")
+    check("undeclared cross-skill import is still listed", '"sibling_tool"' in toml, toml)
+    cat.write_text(json.dumps({"skills": {"user": {"requires": ["provider"]}}}), encoding="utf-8")
+    run("scan", "--root", str(root))
+    toml = (root / "config" / "skill-requirements.toml").read_text(encoding="utf-8")
+    check("import from a skill declared in 'requires' is NOT a package",
+          '"sibling_tool"' not in toml and '"numpy"' in toml, toml)
+
 # --------------------------------------------------------------------------
 n_fail = sum(1 for ok, _ in _results if not ok)
 print(f"\nSUMMARY: {len(_results) - n_fail} passed, {n_fail} failed")

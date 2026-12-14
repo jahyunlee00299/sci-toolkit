@@ -450,7 +450,9 @@
     "avoid-ai-visuals": {
       "category": "figures",
       "role": "Audit figures, charts, thumbnails and slides for AI/template tells and propose different chart or layout forms; set-level form-variety check and a pptx deck audit",
-      "requires": [],
+      "requires": [
+        "publication-figures"
+      ],
       "size_kb": 49
     },
     "cascade-scheme-renderer": {
@@ -462,19 +464,26 @@
     "manuscript-scaffold": {
       "category": "paper-writing",
       "role": "Turn fragments (slides, raw data, figures, notes) into a first-pass manuscript skeleton in submission-format Word: IMRAD headings wired to results with traced evidence and confidence markers, plus a question bank",
-      "requires": [],
+      "requires": [
+        "manuscript-pipeline"
+      ],
       "size_kb": 124
     },
     "academic-poster": {
       "category": "figures",
       "role": "Build, QC and review single-page conference posters at true print size (editable pptx, PNG/PDF render, one QC gate), including proposal posters with clearly labeled simulated data",
-      "requires": [],
+      "requires": [
+        "journal-ppt",
+        "publication-figures"
+      ],
       "size_kb": 179
     },
     "journal-reformat": {
       "category": "paper-writing",
       "role": "Convert a finished manuscript docx from one journal's format to another's as a re-runnable pipeline: compliance report, back-matter order, EndNote style switch and numbered citations, and an invariant check that no word, number or cited record changed",
-      "requires": [],
+      "requires": [
+        "endnote-citation-injection"
+      ],
       "size_kb": 164
     }
   },

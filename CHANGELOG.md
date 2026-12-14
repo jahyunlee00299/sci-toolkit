@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.204] — 2026-12-15
+
+- skill_requirements: a module of a skill declared in the catalog requires is not a package to install; declare the sibling skills four new skills load
+
 ## [1.2.203] — 2026-12-15
 
 - skills: keep the new skills' tests under scripts/tests, add tests for ens_build, pipeline_si and measure_format, and let ens_build accept a spec without templates

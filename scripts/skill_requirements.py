@@ -83,6 +83,27 @@ def _sibling_packages(root: Path) -> set[str]:
     return {init.parent.name for init in root.glob("skills/*/src/*/__init__.py")}
 
 
+def _required_skill_modules(root: Path, skill: str) -> set[str]:
+    """Python modules of the skills this skill declares in the catalog "requires".
+
+    A skill may load a sibling skill's script by path (`sys.path` plus a plain
+    `import name`). The installer brings that sibling in through "requires", so
+    the import is satisfied by the toolkit and must not be listed as a package
+    to `pip install`. Only declared siblings count: an undeclared cross-skill
+    import still shows up, which is the signal to declare it.
+    """
+    try:
+        catalog = json.loads((root / "config" / "catalog.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    out: set[str] = set()
+    for req in (catalog.get("skills", {}).get(skill, {}) or {}).get("requires", []) or []:
+        req_dir = root / "skills" / req
+        if req_dir.is_dir():
+            out |= {p.stem for p in req_dir.rglob("*.py")}
+    return out
+
+
 _OPTIONAL_HANDLERS = {"ImportError", "ModuleNotFoundError", "Exception", "BaseException"}
 
 
@@ -140,6 +161,7 @@ def scan(root: Path) -> dict[str, dict]:
         if not scripts:
             continue
         local = _local_modules(skill_dir) | (siblings - {skill_dir.name.replace("-", "_")})
+        local |= _required_skill_modules(root, skill_dir.name)
         pip_to_imports: dict[str, set[str]] = {}
         for py in scripts:
             for mod in _required_imports(py):

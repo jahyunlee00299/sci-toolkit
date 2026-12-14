@@ -4,13 +4,13 @@
 # Skills without scripts/ have no entry. Windows-only packages: pywin32.
 
 [academic-poster]
-packages = ["fonttools", "pillow", "pptx"]
-# fonttools: import fontTools
+packages = ["lxml", "pillow", "pptx", "pymupdf", "pywin32"]
 # pillow: import PIL
+# pymupdf: import fitz
+# pywin32: import pythoncom, win32com
 
 [avoid-ai-visuals]
 packages = ["pptx"]
-# pptx: optional, only scripts/deck_audit.py
 
 [avoid-ai-writing]
 packages = []
@@ -44,7 +44,8 @@ packages = ["lxml", "pillow", "pptx", "pymupdf"]
 # pymupdf: import fitz
 
 [journal-reformat]
-packages = ["lxml", "pyyaml"]
+packages = ["pillow", "pyyaml"]
+# pillow: import PIL
 # pyyaml: import yaml
 
 [lab-record]
