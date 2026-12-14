@@ -1,113 +1,197 @@
 {
   "_comment": "Intended toolkit-vs-runtime skill differences. Written by `scripts/skill_drift.py --declare`; each entry is pinned to both copies' fingerprints and goes stale when either side changes.",
   "skills": {
+    "academic-term-rules": {
+      "reason": "The toolkit copy keeps its own reference file contents rather than a byte copy of the reference copy: examples are textbook (E. coli, malate/lactate dehydrogenase, glucose), incident tags and site-specific paths are removed, the NAD/NADP regex and file-extension whitelist stay in step with `manuscript-pipeline/scripts/body_typo_lint.py`, caption and citation-order script pointers target toolkit skills, and the runtime's `scripts/mslint/` linter is not shipped because it depends on skills the toolkit does not carry.",
+      "toolkit_fp": "92114894174c1939",
+      "runtime_fp": "1c8f06b95c843e1d",
+      "declared": "2026-12-15"
+    },
     "avoid-ai-writing": {
-      "reason": "Runtime SKILL.md was split into references/ (options, word-lists, structural-patterns) on 261002; the toolkit copy keeps one inline SKILL.md (size-ratcheted) and ships its own check-style.js. The docs-genre reference and the two doc check scripts are identical in both copies; the toolkit points to them from README.md.",
-      "toolkit_fp": "daf9853ecbb858b2",
-      "runtime_fp": "59307268dd21ee11",
-      "declared": "2026-10-17"
+      "reason": "The toolkit and the reference copy now carry the same rule content, split the same way (SKILL.md plus `references/`). They still differ on purpose: the toolkit ships its own `scripts/check-style.js`, `examples/` and a README section on docs, it keeps context profiles and tone calibration in their own reference files so SKILL.md stays under the size cap, and it omits the reference copy's routing to skills the toolkit does not ship (mail, visual and local-model skills).",
+      "toolkit_fp": "bdc8c5fb796dd45a",
+      "runtime_fp": "c4e4a451b1f6fc85",
+      "declared": "2026-12-15"
     },
     "bio-constants": {
-      "reason": "Toolkit copy sanitized: every example reaction, accession and EC number is a textbook entry (malate dehydrogenase, E. coli mdh, formate dehydrogenase) with fixtures re-recorded from the public databases, the package-route test no longer depends on whether equilibrator-api is installed, the equilibrator venv path is OS-aware, and SKILL.md is rewritten without maintainer paths, rule ids or private skill links.",
-      "toolkit_fp": "75b000db7b178b15",
+      "reason": "Toolkit copy sanitized: every example reaction, accession and EC number is a textbook entry (malate dehydrogenase, E. coli mdh) with fixtures re-recorded from public databases, appdirs stubbed in the missing-cache test, OS-aware equilibrator venv path.",
+      "toolkit_fp": "4b41b697515988d4",
       "runtime_fp": "1a923957bf762f1d",
-      "declared": "2026-11-18"
+      "declared": "2026-12-14"
     },
     "code-quality": {
-      "reason": "Reverse-direction: toolkit is ahead, not behind. Toolkit's Mode C section already has the 260924-era two-axis review split (Standards vs Spec, reviewed and reported separately, quote-the-request rule) that runtime's older SKILL.md (dated 2026-03-16, months before toolkit's 2026-08-22) does not have. Porting runtime's SKILL.md over toolkit's would delete real content, not add it.",
-      "toolkit_fp": "7dc1b0961e75e2ab",
-      "runtime_fp": "4a565148e92251f5",
-      "declared": "2026-09-24"
+      "reason": "Toolkit is ahead: its review-mode section (Standards and Spec axes reviewed separately, quote-the-request rule, pinned comparison point) does not exist in the runtime SKILL.md, so taking the runtime body would delete content.",
+      "toolkit_fp": "6c08bafde06bd320",
+      "runtime_fp": "c1b24ee62004c285",
+      "declared": "2026-12-14"
     },
     "endnote-citation-injection": {
-      "reason": "Toolkit keeps its split SKILL.md + references/ layout and an English, sanitized body: no maintainer record ids, manuscript or person names, paths or Korean trigger phrases; docs/ ledger not shipped; scripts ported with generic fixtures.",
-      "toolkit_fp": "f401aceb9be88e5c",
-      "runtime_fp": "9b04c47a3a7fc980",
-      "declared": "2026-10-23"
+      "reason": "Toolkit keeps its split SKILL.md plus the original reference file names, so every cross-link and file name stays stable, and an English, sanitized body: no record ids, manuscript or person names, paths, rule ids, incident dates or Korean trigger phrases. It carries all runtime scripts that are generic and self-contained (guarded CWYW with bibliography wait, Zotero/Mendeley/CSL guards, text_styles, jterms_update, ens_style templates) with their tests, but not site-specific library-organization tooling and the build ledger. `test_jterms_update.py` seeds its own term list and `test_safe_refs_update_guards.py` avoids a fixed record id; `endnote_library_audit.py` uses portable cache and lookup paths.",
+      "toolkit_fp": "d75f190fb874cd32",
+      "runtime_fp": "db443d1eca09c4e0",
+      "declared": "2026-12-15"
     },
     "experiment-hub": {
-      "reason": "Toolkit copy sanitized: license MIT, synthetic test fixtures and example canon registry instead of the maintainer's lab data, generic examples and no project history; publishing to a Methods folder is opt-in (nothing configured = skipped, not exit 3; --no-publish). Generator parity with the authoring copy: FLOW bench sheet (flow_sheet.py), water_in_submix, sub-mix spare in tube units (submix_spare_tubes), layout flow/full, per-condition timepoints, printed sub-mix recipes, Pipetting Guide cells that reference the Reaction Matrix, one enzyme total per row, the buffer final_mM contract check, yield basis, weighing qualifier lines, serial superseded columns and guide readability, tested on synthetic fixtures. Not shipped on purpose: the maintainer's registry, build_hub.py, methods_wiring_check.py, examples/ and the lab-config fixtures; SKILL.md is condensed under the size cap with detail in references/. excel_com_guard.py is ahead in the toolkit.",
-      "toolkit_fp": "6ecdfa0c5196ab00",
-      "runtime_fp": "0f36f27c6d314d87",
-      "declared": "2026-11-23"
+      "reason": "The toolkit copy ships sanitized code and tests: synthetic fixtures and an example canonical-constants registry instead of site-specific data, opt-in publishing to a Methods folder, a condensed SKILL.md with detail in references/, and a toolkit-ahead `excel_com_guard.py`. Not shipped on purpose: the site-specific registry, build and wiring-check scripts, `examples/`, the record-wiring rules and lab-config fixtures. Generator behaviour (x1.2 enzyme surplus, 8 uL dead volume, sub-mix spare in tube units, FLOW sheet), plan intake and `judgment_sheet_check.py` are at parity with the reference copy.",
+      "toolkit_fp": "a34bcd08a1ace258",
+      "runtime_fp": "d97321680cbc8c37",
+      "declared": "2026-12-15"
     },
     "generate-image": {
-      "reason": "Toolkit is ahead: runtime Related Skills still names scientific-slides and latex-posters, which the toolkit does not ship (it routes to journal-ppt and publication-figures instead), and the toolkit script carries the Windows UTF-8 stdout fix the runtime lacks.",
-      "toolkit_fp": "719adfdac72e094e",
-      "runtime_fp": "067c65ee6c89ef5b",
-      "declared": "2026-09-24"
+      "reason": "The runtime resolves the key through a site-specific secrets store and records account credit state; the toolkit uses environment or .env and keeps the Windows UTF-8 stdout fix the runtime lacks.",
+      "toolkit_fp": "1a97fbf01f4c9899",
+      "runtime_fp": "249522564920915f",
+      "declared": "2026-12-14"
+    },
+    "git-workflow-manager": {
+      "reason": "The toolkit version is self-contained generic repo hygiene: it states every rule inline and uses only plain git commands, with no pointers to a global rules file, hooks, fork names or helper scripts. The reference copy defers to those rules and carries site-specific history.",
+      "toolkit_fp": "3675192f9d6ce580",
+      "runtime_fp": "b7d9c82df997db17",
+      "declared": "2026-12-15"
+    },
+    "journal-ppt": {
+      "reason": "The toolkit copy stays different on purpose: it carries sanitised examples and fixtures (no real enzyme, project or manuscript names), an institution-neutral `paper_download.md`, a neutral journal-club preset comment, a rewritten logo-handling step, and a smaller SKILL.md that moves detail into `references/deck_conventions.md`. It omits runtime-only pointers to skills, hooks and a deck-comparison harness that the toolkit does not ship, and the render helpers default to a cache folder under the home directory instead of a scratch folder.",
+      "toolkit_fp": "cdbba64eb95e5a45",
+      "runtime_fp": "2dd2f0d461bf2db4",
+      "declared": "2026-12-15"
     },
     "lab-data-analysis": {
-      "reason": "Ported 261118: the HPLC vial / sample name / injection index identifier rule, rewritten without dates of incidents or quotes. Not ported: the runtime absence-check section and scripts/absence_check.py (bound to the maintainer's HPLC raw roots, a legacy path map and a cloud-synced metadata catalog) and the replicate dispensing check (project-specific). The toolkit keeps its own PeakPicker routing table and description.",
+      "reason": "Ported: the HPLC vial / sample name / injection index identifier rule, rewritten without dates of incidents or quotes. Not ported: the runtime absence-check section and scripts/absence_check.py (bound to site-specific data locations) and the replicate dispensing check (project-specific). The toolkit keeps its own PeakPicker routing table and description.",
       "toolkit_fp": "2976860b79ead713",
       "runtime_fp": "4d71eb5e42bd591f",
       "declared": "2026-11-18"
     },
     "lab-record": {
-      "reason": "toolkit copy points Asana reads at scripts/connectors/asana_connector.py instead of the maintainer-only asana-extended-api skill",
-      "toolkit_fp": "e774b2f70b9cb135",
-      "runtime_fp": "da813a1a37eeb1f0",
-      "declared": "2026-10-02"
+      "reason": "The toolkit copy intentionally omits provenance and join tooling and its tests, which assume one particular shared-library and workbook layout. It also drops SKILL.md sections about a single project's workflow and pointers to skills that are not shipped, keeps its own frontmatter description, British spelling, the read-only task-tracker connector wording and a public catalog.example.json. All generic lint rules, catalog kinds, templates and library code are otherwise identical to the runtime apart from line endings.",
+      "toolkit_fp": "bc736c35c59ecd93",
+      "runtime_fp": "680f9bc32a1d4be7",
+      "declared": "2026-12-15"
+    },
+    "literature-review": {
+      "reason": "The toolkit copy is ahead of the reference copy: it routes database access only through shipped skills and direct REST APIs, fixes console encoding in both scripts, and keeps a neutral database-strategies reference, whereas the reference copy still carries upstream-template tool names and audit notes and skill pointers.",
+      "toolkit_fp": "0afa6c1e96a220e0",
+      "runtime_fp": "ea6d6029ca70a008",
+      "declared": "2026-12-14"
+    },
+    "manuscript-pipeline": {
+      "reason": "The toolkit copy intentionally differs from the reference copy: it is English-only, uses textbook examples and a synthetic example paper profile in place of per-paper profiles, drops tooling that depends on scripts or document formats the toolkit does not ship, replaces incident narratives with plain rules, keeps SKILL.md under the size cap by moving detail into references/phase_rules.md and references/tooling.md, and keeps its own text-based body_typo_lint.py and Word helper scripts.",
+      "toolkit_fp": "babbe46261bb4039",
+      "runtime_fp": "2ffaf251f86cbe00",
+      "declared": "2026-12-15"
+    },
+    "markdown-mermaid-writing": {
+      "reason": "The toolkit keeps its longer description; every other file is identical apart from line endings.",
+      "toolkit_fp": "81ecc611a1c80a47",
+      "runtime_fp": "82affdd4cd7c3bc4",
+      "declared": "2026-12-14"
     },
     "markitdown": {
-      "reason": "Reverse direction plus the runtime fix: toolkit SKILL.md already carries the prompt-injection section, a generic schematics pointer and the Windows UTF-8 stdout fix in both scripts, none of which the runtime copy has. The runtime example_usage.md fix (OpenRouter base_url and valid slugs) was ported 261118.",
+      "reason": "Reverse direction plus the runtime fix: toolkit SKILL.md already carries the prompt-injection section, a generic schematics pointer and the Windows UTF-8 stdout fix in both scripts, none of which the runtime copy has. The runtime example_usage.md fix (OpenRouter base_url and valid slugs) was ported.",
       "toolkit_fp": "8409590325e3674e",
       "runtime_fp": "37db93c98b02243b",
       "declared": "2026-11-18"
     },
+    "openalex-database": {
+      "reason": "The runtime points at a researcher-finder skill that the distribution does not ship and shortens the description for listing budget.",
+      "toolkit_fp": "202c9a0eb3a57093",
+      "runtime_fp": "1b75d2799a9ab8e9",
+      "declared": "2026-12-14"
+    },
     "paper-extract": {
-      "reason": "Env-dependence: runtime SKILL.md points its Script Location at ~/.claude/scripts/extract_paper_assets.py (the maintainer's personal layout, 260904 audit), while the toolkit ships its own self-contained copy under skills/paper-extract/scripts/ so a distribution install works standalone.",
-      "toolkit_fp": "b8bc0044a5e01edc",
-      "runtime_fp": "0cb62d498ecd5aec",
-      "declared": "2026-09-24"
+      "reason": "The runtime points at a script in a separate scripts folder; the toolkit ships its own self-contained copy under skills/paper-extract/scripts/, so the Script Location and command lines differ on purpose. The toolkit description also keeps a longer trigger list.",
+      "toolkit_fp": "54ca08602041f77e",
+      "runtime_fp": "45fb904fb229c861",
+      "declared": "2026-12-14"
     },
     "patent-invention-disclosure": {
-      "reason": "Env-dependence: the runtime addition documents a Stop hook (hooks/patent_qc_gate_stop.sh wired into the maintainer's own stop_hook.sh, 260912) that only exists in that person's Claude Code settings.json wiring, not something a toolkit distribution install has or can port.",
-      "toolkit_fp": "6f8cf408a07bff43",
-      "runtime_fp": "694e160653daa6b8",
-      "declared": "2026-09-24"
+      "reason": "The runtime documents a Stop hook that exists only in the reference copy's settings, and points to a novelty-check skill that is not distributed; both stay out. Descriptions differ by listing-budget wording only.",
+      "toolkit_fp": "938eca66183fd706",
+      "runtime_fp": "9e7c7be061bd8701",
+      "declared": "2026-12-15"
     },
     "primer-design": {
-      "reason": "Toolkit copy is maintained independently: MIT licence (runtime says Proprietary), a different module split (order_sheet_writers, vector_construct_map, mcp tool groups, characterization tests) and its own tests. Ported 261118: the NEB Tm Calculator lookup (neb_tm.py, consent-gated), its 13 offline tests, the REFERENCE.md section and references/tm-and-cycling.md. Not ported: templates/claude-web-export.md and tests/test_md_vs_direct.py (maintainer's Claude-web export workflow).",
+      "reason": "Toolkit copy is maintained independently: MIT licence (runtime says Proprietary), a different module split (order_sheet_writers, vector_construct_map, mcp tool groups, characterization tests) and its own tests. Ported: the NEB Tm Calculator lookup (neb_tm.py, consent-gated), its 13 offline tests, the REFERENCE.md section and references/tm-and-cycling.md. Not ported: templates/claude-web-export.md and tests/test_md_vs_direct.py (a site-specific export workflow).",
       "toolkit_fp": "10a3ca593a963f99",
       "runtime_fp": "d3e272ed96e0219a",
       "declared": "2026-11-18"
     },
+    "publication-figures": {
+      "reason": "The toolkit copy is intentionally not byte-identical to the reference copy: it is English-only and de-identified (generic examples, no private repositories, rule ids, hooks or companion skills), keeps the toolkit-only `caption_style.py` and `paper_theme.py`, a UTF-8 console shim in the scripts, American spelling and `bar_xlim_pad`, and omits the runtime's layout-bank page and site-specific preferences. It carries all generic capabilities of the runtime, with incident lessons moved from SKILL.md into references to stay under the size cap.",
+      "toolkit_fp": "a0576431568aefc4",
+      "runtime_fp": "02123fb55da373a6",
+      "declared": "2026-12-15"
+    },
+    "pubmed-database": {
+      "reason": "The toolkit keeps its longer description that names research-search as entry point; no other difference apart from line endings.",
+      "toolkit_fp": "d83846e541d34013",
+      "runtime_fp": "6f4a1697c9d7e366",
+      "declared": "2026-12-14"
+    },
     "research-ideation": {
-      "reason": "toolkit copy sanitized: license MIT, maintainer-specific recipe, workbook IDs, machine wording and personal rule/tool names generalized",
-      "toolkit_fp": "2921bedb421c303c",
-      "runtime_fp": "532d2c9de0365c9f",
-      "declared": "2026-10-02"
+      "reason": "The toolkit copy keeps the MIT licence line and a longer routing description by design; nothing generic is missing.",
+      "toolkit_fp": "0977e8590cd9e0cd",
+      "runtime_fp": "f94802756de170fa",
+      "declared": "2026-12-14"
+    },
+    "research-lookup": {
+      "reason": "The runtime holds saved lookup results, scratch files and an unreferenced helper script; none ship. The description differs by listing-budget wording only.",
+      "toolkit_fp": "6c256af92e6e807b",
+      "runtime_fp": "8cf74bd1ae645aec",
+      "declared": "2026-12-14"
     },
     "research-search": {
-      "reason": "Toolkit routing is the key-less one: no paid web-search backends are listed (the runtime change only removes dead commands for the retired paid skills), and it carries the preprint route, ref_fetch.py download routes and the institutional-link policy. The runtime copy routes to skills the toolkit does not ship (researcher-finder, web-scraping libkey / EZproxy login, paid backend status tables with maintainer secrets paths).",
-      "toolkit_fp": "d976adbabff0d3da",
-      "runtime_fp": "800f66a1e9145849",
-      "declared": "2026-11-18"
+      "reason": "The toolkit router is the key-less one: it lists no paid web-search backends, sends general web questions to the agent's own search tool, and carries the preprint route, the ref_fetch.py download routes with the model-generated-DOI title check, and the institutional-link policy. The reference copy additionally routes to skills this toolkit does not ship and records no-longer-generic account details.",
+      "toolkit_fp": "eb88fa945b3b0a8e",
+      "runtime_fp": "c16868a8d0e02b83",
+      "declared": "2026-12-14"
+    },
+    "scientific-validation": {
+      "reason": "The toolkit copy follows the reference copy on every generic method and script. It differs on purpose in wording: the routing to site-specific pipeline skills and docs is absent, runtime examples tied to specific projects are replaced by textbook examples (kept in `references/extended-axes.md` to keep SKILL.md compact), and the three runtime-only gate scripts are English translations rather than the Korean originals.",
+      "toolkit_fp": "270fc38a6b301edd",
+      "runtime_fp": "5008a03d27100022",
+      "declared": "2026-12-15"
+    },
+    "sequence-verification": {
+      "reason": "The toolkit copy is ahead (construct_mw.py and the expressed-protein mass step) and uses storage-neutral wording; the runtime keeps commands tied to one cloud-drive client and a pointer into site-specific records.",
+      "toolkit_fp": "c872a379483dd749",
+      "runtime_fp": "97910339a953038f",
+      "declared": "2026-12-14"
     },
     "skill-developer": {
-      "reason": "Rewritten generically 261118 around the SKILL.md description as the trigger, an optional router hook and one measured firing (no skill-rules.json, which nothing ever read). Not ported: the maintainer's domain_skill_router.sh wiring, the skills-improve-themselves section (skill_draft.py, skill_autoapply), rule ids and the private skill names in the trigger table.",
+      "reason": "Rewritten generically around the SKILL.md description as the trigger, an optional router hook and one measured firing (no skill-rules.json, which nothing ever read). Not ported: the site-specific router wiring, the skills-improve-themselves section (skill_draft.py, skill_autoapply), rule ids and the site-specific skill names in the trigger table.",
       "toolkit_fp": "13382b80e5bf1863",
       "runtime_fp": "4692b66ba7b2b95a",
       "declared": "2026-11-18"
     },
+    "stats-workflow": {
+      "reason": "Toolkit ahead: extra power-analysis pointer paragraph and a bundled assumption_check.py; runtime description is a listing-budget variant with Korean triggers.",
+      "toolkit_fp": "e93b780061bde330",
+      "runtime_fp": "012f70dd1d3bfa96",
+      "declared": "2026-12-14"
+    },
     "statsmodels": {
-      "reason": "Reverse-direction: toolkit is ahead here, not lagging. Toolkit added references/model_selection.md (AIC/BIC, R-style formulas, CV caveats) after the runtime copy was last touched; nothing to port from runtime, the addition should go the other way eventually.",
+      "reason": "Toolkit is ahead: model_selection.md (formula API, AIC/BIC, nested tests, CV caveats) exists only here.",
       "toolkit_fp": "b0419c5c47494de8",
-      "runtime_fp": "752b59e3f7bf312c",
-      "declared": "2026-09-24"
+      "runtime_fp": "32da44d1816496ef",
+      "declared": "2026-12-14"
     },
     "token-efficient-routing": {
-      "reason": "Generic parts ported 261118 (the pinned-model-is-a-request trap, tier names are classes, unpinned-agent corollary). Not ported: the Tools section (routing_doctor.py, agent_model_check.py, maintainer agent definitions), account-bound model pricing and the Fable tier facts, measured incident ids and the link to the private token-quota-ops skill.",
+      "reason": "Generic parts ported (the pinned-model-is-a-request trap, tier names are classes, unpinned-agent corollary). Not ported: the Tools section (routing_doctor.py, agent_model_check.py, site-specific agent definitions), account-bound model pricing and the Fable tier facts, measured incident ids and links to skills that are not shipped.",
       "toolkit_fp": "00f6ba33eea4fd03",
       "runtime_fp": "1bb42951586cd45d",
       "declared": "2026-11-18"
     },
     "verification-gates": {
-      "reason": "Toolkit router is an English, generic rewrite: it names the toolkit's own skills (compat-check, provenance-check, fiducial, regress-check, endnote-citation-injection, experiment-hub canon_gate, bio-constants) and carries the seven-gate table and the nondeterminism rule; the runtime copy additionally carries maintainer repo paths, rule ids, an unattended-guard section and links to private skills (a refactor-safety gate, a crawl self-improvement loop) that the toolkit does not ship.",
-      "toolkit_fp": "7188d0854161c264",
-      "runtime_fp": "517f06772a4383f0",
-      "declared": "2026-11-18"
+      "reason": "The toolkit router is an English, generic rewrite that routes only to gates shipped in this repository (compat-check, provenance-check, fiducial, regress-check, the EndNote library audit, the reference-source coverage check, the experiment-hub canon gate, bio-constants) and to the per-workbook judgment-sheet check. The reference copy additionally carries site-specific repo paths, rule ids, measured numbers, an unattended-guard section and links to skills this toolkit does not ship.",
+      "toolkit_fp": "2044f3bdcef01955",
+      "runtime_fp": "d8a2c0acee42dec2",
+      "declared": "2026-12-14"
+    },
+    "web-scraping": {
+      "reason": "The toolkit copy is English and institution-neutral: it keeps its own generic PDF-access guidance (no proxy URLs, library login steps, quota tracker or paper-download wrapper), a neutral GitHub watchlist, and the split `academic_sources/` package with golden characterization tests, none of which exist in the reference copy. The reference copy additionally holds a proxy-based paper fetcher, fixtures and downloads, and Korean-language text.",
+      "toolkit_fp": "eb28ef4cdd9e86a5",
+      "runtime_fp": "92197ed70c4926c0",
+      "declared": "2026-12-14"
     }
   }
 }

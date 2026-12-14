@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.196] — 2026-12-15
+
+- skill-drift: redeclare the intended differences after the runtime port
+
 ## [1.2.195] — 2026-12-15
 
 - connectivity: count tests kept in skills/*/scripts/tests and lower the untested ratchet to 46
