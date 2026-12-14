@@ -34,17 +34,17 @@ def fig(tmp_path_factory):
 
 
 def build(theme, fig):
-    d = db.Deck(footer_right="Lee et al., 2026", theme=theme)
+    d = db.Deck(footer_right="Author et al., 2026", theme=theme)
 
     def n(s):
         d.notes(s, KO)
 
     bullets_ok = d.theme.allow_bullets
     n(d.layout("corner_wedge_title", title="Bayesian Optimization of a Three-Enzyme Cascade", subtitle="Journal club",
-               presenter="J. Lee", date="2026-10-04", venue="Lab Meeting"))
+               presenter="A. Presenter", date="2026-10-04", venue="Lab Meeting"))
     n(d.layout("band_title", title="Cofactor Regeneration Limits Productivity", subtitle="NADPH recycling kinetics",
-               presenter="J. Lee", date="2026-10-04", venue="Seminar", hero_fig=fig))
-    n(d.layout("band_title", title="Cofactor Regeneration Limits Productivity", presenter="J. Lee", date="2026-10-04"))
+               presenter="A. Presenter", date="2026-10-04", venue="Seminar", hero_fig=fig))
+    n(d.layout("band_title", title="Cofactor Regeneration Limits Productivity", presenter="A. Presenter", date="2026-10-04"))
     if bullets_ok:
         n(d.layout("slate_header", title="Background: why cascades", section="Introduction", progress=(2, 8),
                    bullets=["Enzyme cascades avoid intermediate isolation.",
@@ -143,6 +143,9 @@ def test_negatives(fig):
         ("block_boxes", dict(title="T", blocks=[dict(kind="nope", title="a", text="b")] * 2)),
         ("block_boxes", dict(title="T", blocks=[dict(kind="result", title="a", items=[])] * 2)),
         ("block_boxes", dict(title="T", blocks=[dict(kind="result", title="a", text=LONG)] * 4)),
+        ("block_boxes", dict(title="T", blocks=[dict(kind="result", title="a", text="b")] * 2, tag="X")),
+        ("block_boxes", dict(title="T", blocks=[dict(kind="result", title="a", text="b", tag="")] * 2)),
+        ("block_boxes", dict(title="T", blocks=[dict(kind="result", title="a", text="b", tag=3)] * 2)),
         ("statement_slide", dict(statement=LONG)),
         ("statement_slide", dict(statement="Short one.", emphasis="absent")),
         ("corner_wedge_title", dict(title=LONG, presenter="P", date="d")),
@@ -153,3 +156,109 @@ def test_negatives(fig):
     for name, kw in cases:
         with pytest.raises(db.StyleError):
             D().layout(name, **kw)
+
+
+# ---------------------------------------------------------------------------------------------
+# block_boxes kind badge (tag=) and the footer-band footnote.  Both were added because a
+# grid of DEFINITION DEFINITION DEFINITION ALERT badges carries no information when the blocks are
+# not of different kinds, and institute acronyms need a line saying what each one is.
+# ---------------------------------------------------------------------------------------------
+BLOCKS4 = [dict(kind="definition", title="First and senior author", items=["Co-corresponding; AAA and BBB"]),
+           dict(kind="definition", title="Second and third author", items=["BBB, CCC and DDD"]),
+           dict(kind="definition", title="Fourth author", items=["Chemical Engineering, EEE"]),
+           dict(kind="alert", title="Declared interests", items=["Senior author: no competing interests"])]
+ABBREV = ("AAA, First Named Institute; BBB, Second Named Institute; "
+          "CCC, Third National Laboratory of Somewhere")
+
+
+def _strip_texts(slide):
+    return [sh.text_frame.text for sh in slide.shapes
+            if sh.name == "band-text" and sh.text_frame.text.strip()]
+
+
+def test_block_badge_defaults_to_the_kind():
+    """Omitting tag= keeps the Beamer behaviour, so every existing deck renders unchanged."""
+    s = db.Deck().layout("block_boxes", title="T", blocks=BLOCKS4)
+    assert [t for t in _strip_texts(s) if t.isupper()] == ["DEFINITION"] * 3 + ["ALERT"]
+
+
+def test_block_badge_off_gives_the_title_the_width():
+    """tag=False drops every badge AND hands the freed 1.7 in column to the block title."""
+    with_tag = db.Deck().layout("block_boxes", title="T", blocks=BLOCKS4)
+    without = db.Deck().layout("block_boxes", title="T", blocks=BLOCKS4, tag=False)
+    assert [t for t in _strip_texts(without) if t.isupper()] == []
+    w1 = [sh.width for sh in with_tag.shapes if sh.name == "band-text"][0]
+    w2 = [sh.width for sh in without.shapes if sh.name == "band-text"][0]
+    assert w2 > w1
+
+
+def test_block_badge_per_block_override():
+    """A block's own tag wins over the slide default: a string relabels it, False drops just that one."""
+    blocks = [dict(BLOCKS4[0], tag="AAA / BBB"), dict(BLOCKS4[1], tag=False),
+              BLOCKS4[2], dict(BLOCKS4[3], tag="DISCLOSURE")]
+    got = _strip_texts(db.Deck().layout("block_boxes", title="T", blocks=blocks))
+    assert "AAA / BBB" in got and "DISCLOSURE" in got and "DEFINITION" in got
+    assert "ALERT" not in got        # relabelled, so the word never reaches the slide
+
+
+def test_block_badge_colours_still_follow_kind():
+    """kind drives the strip/panel colour, so dropping the badge must not recolour anything."""
+    a = db.Deck().layout("block_boxes", title="T", blocks=BLOCKS4)
+    b = db.Deck().layout("block_boxes", title="T", blocks=BLOCKS4, tag=False)
+    fills = lambda s: [str(sh.fill.fore_color.rgb) for sh in s.shapes if sh.name == "deco:block-panel"]
+    assert fills(a) == fills(b)
+
+
+def test_footnote_sits_in_the_band_and_is_named():
+    d = db.Deck()
+    s = d.layout("block_boxes", title="T", blocks=BLOCKS4, tag=False)
+    box = d.footnote(s, ABBREV)
+    assert box.name == "footnote"                 # qc_numbers skips it: not a numeric claim
+    assert box.top >= db.Y_FLOOR                  # in the footer band, not over the content
+    assert box.left >= db.MARGIN + db.Inches(1.0)  # clear of the slide-number box
+
+
+def test_footnote_narrows_a_source_note_instead_of_overlapping_it():
+    d = db.Deck()
+    s = d.layout("block_boxes", title="T", blocks=BLOCKS4, tag=False)
+    sn = d.source_note(s, "Author contributions, p. 40")
+    fn = d.footnote(s, ABBREV)
+    assert sn.left >= fn.left + fn.width          # text over text is a CRITICAL qc_layout finding
+    assert sn.left + sn.width <= db.SLIDE_W - db.MARGIN + 1
+
+
+def test_footnote_refuses_what_will_not_fit_on_one_row():
+    """The band is one row: rather than overlap or wrap silently, both conflicts raise."""
+    d = db.Deck()
+    s = d.layout("block_boxes", title="T", blocks=BLOCKS4, tag=False)
+    with pytest.raises(db.StyleError):
+        d.footnote(s, ABBREV * 3)                 # two lines in the band
+
+    d2 = db.Deck()
+    s2 = d2.layout("block_boxes", title="T", blocks=BLOCKS4, tag=False)
+    d2.source_note(s2, "Author contributions and competing interests sections, page 40 of the preprint")
+    with pytest.raises(db.StyleError):
+        d2.footnote(s2, ABBREV)                   # source_note can no longer fit beside it
+
+    d3 = db.Deck()
+    s3 = d3.layout("block_boxes", title="T", blocks=BLOCKS4, tag=False)
+    with pytest.raises(db.StyleError):
+        d3.footnote(s3, "   ")
+
+
+def test_footnote_clean_under_the_full_gate(tmp_path):
+    """The real reason this exists: a deck carrying a footnote must still pass qc_deck."""
+    d = db.Deck(theme="embl_green", prefs="journal_club")
+    s = d.layout("block_boxes", title="Who wrote this, and who did what", blocks=BLOCKS4, tag=False)
+    d.notes(s, KO)
+    d.source_note(s, "Author contributions, p. 40")
+    d.footnote(s, ABBREV)
+    s2 = d.layout("statement_slide", statement="One sentence closes the deck.")
+    d.notes(s2, KO)
+    d.notes(d.references_slide(["Author et al. (2026) Journal, 1, 1-2. DOI."]), KO)
+    p = tmp_path / "fn.pptx"
+    d.save(str(p))
+    rep = qc_deck(str(p))
+    assert rep.critical == [], rep.critical
+    names = [sh.name for sl in Presentation(str(p)).slides for sh in sl.shapes]
+    assert "footnote" in names

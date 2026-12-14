@@ -44,7 +44,7 @@ def build_deck(theme: str, out: Path, fig: Path) -> Path:
     t = d.theme
     d.notes(d.title_slide("Cascade Design Enables High-Yield Synthesis",
                           "Test et al. (2026)", "J Test 1:1-2 -- DOI: 10.0000/test",
-                          "J. Lee", "2026-10-04"), KO)
+                          "A. Presenter", "2026-10-04"), KO)
     if t.allow_bullets:
         s = d.content_slide("Background & Motivation")
         d.bullets(s, ["Enzyme cascades avoid intermediate isolation.",
@@ -340,7 +340,7 @@ def test_extract_figures_s7(tmp_path):
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / "scratch" / "jppt_themes" / "decks")
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else Path.cwd() / "jppt_themes" / "decks")
     f = make_figure(out / "fig.png")
     for th in THEME_NAMES:
         p = build_deck(th, out / f"{th}.pptx", f)

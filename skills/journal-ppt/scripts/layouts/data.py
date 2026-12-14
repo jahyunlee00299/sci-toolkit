@@ -554,7 +554,7 @@ def highlight_chips(deck, title, claims):
 # =========================================================================== comparison_cards
 @register("comparison_cards", kind="data", extra_sizes=(STAT_BIG_PT,),
           summary="2-4 side-by-side comparison cards: heading, one metric, three rows; one card marked recommended.",
-          source="Marketing-deck pricing/comparison cards (ppt_marketing_styles_261004 s.4 item 8; Beautiful.ai Comparison)")
+          source="Marketing-deck pricing/comparison cards (Beautiful.ai Comparison)")
 def comparison_cards(deck, title, cards, badge="Recommended"):
     """cards = [{heading, metric, metric_label?, rows: [(label, value)] x3 or [{label, value}] x3,
     recommended?: bool, badge?: str}] (2-4 cards, at most one recommended). The recommended card is

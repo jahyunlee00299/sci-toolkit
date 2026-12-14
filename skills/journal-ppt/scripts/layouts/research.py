@@ -529,7 +529,7 @@ def paper_card(deck, title, journal, year, presenter, date, authors=None, impact
                  "'Fig' caption and a conclusion bar under it; structure only")
 def figure_card(deck, title, fig_path, fig_no, caption, source, takeaway, notes=None, chapter=None):
     """title: heading (1 line); fig_path; fig_no: figure number (int/str, printed as 'Fig 3.'); caption (<= 2 lines at
-    9.5 pt); source (one line, e.g. 'Source: Lee et al., Nat Catal 2024'); takeaway: one conclusion sentence (<= 2
+    9.5 pt); source (one line, e.g. 'Source: Author et al., Nat Catal 2024'); takeaway: one conclusion sentence (<= 2
     lines at 18 pt bold); notes: optional 1-3 short reading hints placed right of the card (not in assertion-evidence
     themes); chapter: optional running chapter title, switches the footer to chapter_footer()."""
     title = _need_text(title, "title")

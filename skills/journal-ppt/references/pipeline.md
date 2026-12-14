@@ -1,34 +1,34 @@
 # journal-ppt Agent Pipeline
 
-Per-agent prompts, distilled from `~/.claude/commands/journal-ppt-team.md` and updated to
+Per-agent prompts, distilled from an earlier team prompt and updated to
 reference `../references/style_spec.md` and `../scripts/deck_builder.py` /
 `../scripts/qc_deck.py` instead of ad hoc styling decisions. Use this when orchestrating a
 multi-agent build; for a single-session build, work through the phases yourself.
 
 **Model routing (mandatory):** every `Agent()` spawn below names its model tier explicitly.
-`agent_model_check.sh` blocks Haiku on anything touching academic nomenclature — the
-Academic QC agent MUST be Sonnet. This was measured twice in the 2026-08-23 session as a
+A model-routing hook can block the smallest model on anything touching academic nomenclature — the
+Academic QC agent MUST be Sonnet. This was measured as a
 silent block, not a graceful fallback, so omitting `model=` is not a safe default here.
 
 ## Phase 0: Setup
 
-Working dir: `~/.claude/cache/journal_ppt_<timestamp>/` (journal mode) or
-`~/.claude/cache/research_ppt_<timestamp>/` (research mode). All agents save outputs here.
+Working dir: a temp directory `journal_ppt_<timestamp>/` (journal mode) or
+`research_ppt_<timestamp>/` (research mode). All agents save outputs here.
 
-Skill-use checklist (261004: the first build used only default layouts, and the presenter had to ask for the
+Skill-use checklist (the first build used only default layouts, and the presenter had to ask for the
 skills to be used). Decide at Phase 0 and tick in the working dir (`skills_used.md`): `journal-ppt` preset
-(`Deck(prefs="journal_club")`), `novelty-check` ("first report" claims), `adversarial-verifier` for the number
-ledger (C-40 1; give it the PRESENTED paper's DOI and text, never a neighbouring manuscript of the user's),
-`academic-term-rules` (every new string), `avoid-ai-writing` detect on slide text and Korean notes (C-62),
-`avoid-ai-visuals` on the rendered PNGs, COM render and look at every slide (C-45).
+(`Deck(prefs="journal_club")`), a prior-art search ("first report" claims), an independent verifier for the number
+ledger (give it the PRESENTED paper's DOI and text, never a neighbouring manuscript of the user's),
+`academic-term-rules` (every new string), `avoid-ai-writing` detect on slide text and Korean notes,
+render and look at every slide.
 
 ## Phase 1: Paper Download (journal mode) / Data Prep (research mode)
 
 **journal mode** — resolve DOI/title via CrossRef/OpenAlex, download PDF (PDF-first policy:
 curl + PyMuPDF, never WebFetch for paper content — WebFetch converts HTML and loses
 figures). Extract figures (`fitz.extract_image`, fallback to 300 DPI page render + crop),
-full text, and SI. This logic is unchanged from `journal-ppt-team.md` Agent 1 — reuse it
-directly; it was not part of the measured 2026-08-23 failures. **Before extracting from the
+full text, and SI. This logic is unchanged from the earlier download agent — reuse it
+directly; it was not part of the measured failures. **Before extracting from the
 PDF, apply the asset-sourcing rule from SKILL.md** — check for author-original exports
 first.
 
@@ -48,7 +48,7 @@ figure/table + significance tier PRIMARY/SECONDARY/SKIP), Discussion, Conclusion
 
 ### Step 1b: Reaction sequence (journal mode, chemistry/bio papers)
 Read the paper's process flow diagram and list every transformation from feed to product with its conditions
-(e.g. lactose acid hydrolysis, 140 C, 16 min, then Ca(OH)2 isomerization of galactose). The S3 reactions slide
+(e.g. a pretreatment at 90 C for 30 min, then an enzymatic conversion of substrate A to product P). The S3 reactions slide
 must show all of them; a scheme of the key step alone is incomplete.
 
 ### Step 2: Identify key figures
@@ -124,14 +124,13 @@ difference, percent change, sum) must be marked on the slide paragraph or in tha
 notes with `~`, `approx`, `est.` or `calculated`; a conflicting number needs a visible
 caveat on the slide. Run: `python scripts/qc_numbers.py deck.pptx --source content_analysis.json
 --ledger numbers_ledger.json` (exit 0 clean, 1 CRITICAL, 2 BLIND); hand the ledger to the
-adversarial verifier (C-40: numbers entering a deliverable).
+independent verifier (numbers entering a deliverable).
 
 ## Phase 3: PPT Construction [Sonnet]
 
 Read `SKILL.md` and `references/style_spec.md` FIRST. Use `scripts/deck_builder.py`'s
 `Deck` class for every slide — do not hand-write python-pptx calls that bypass it, since
-that is exactly how the type scale and line-spacing rules got violated in the 2026-08-23
-session.
+that is how the type scale and line-spacing rules get violated.
 
 Build with `Deck(prefs="journal_club")` and the preset methods (`conclusions_slide`, `closing_slide`,
 `appendix_slide`, `hide`; `title_slide` adds the kicker). Presenter preferences (caption style, no trailing
@@ -163,18 +162,17 @@ Fig 1 / Scheme 1, zero bullets)** -> Methods -> Results (one slide per PRIMARY f
 list of numbers)** -> Discussion -> Strengths/Limitations -> Questions for Discussion -> References ->
 Thank You. 14-24 slides total, typical 16-19.
 
-**Authors & Affiliations slide** (`Deck.authors_slide()`, added 260912): pull authors and
+**Authors & Affiliations slide** (`Deck.authors_slide()`): pull authors and
 their numbered affiliation footnotes from page 1 of the paper (the same PDF-first pass as
 Phase 1 already reads); group members under each institution rather than repeating a long
-numbered-superscript block verbatim. Fetch each institution's official logo via
-`logo_fetch.fetch_institution_logo()` (not committed yet -- see SKILL.md, read-first item 5;
-until it is, save a PNG yourself) -- Wikimedia Commons "original file" link first
+numbered-superscript block verbatim. Fetch each institution's official logo
+(save a PNG yourself) -- Wikimedia Commons "original file" link first
 (stable URL, public-domain/below-threshold-of-originality for most crests and wordmarks),
 the institution's own official site as fallback only when no Commons entry exists. **Do not
 skip this slide silently when a logo can't be found** -- render the affiliation bullets
 without that one logo rather than dropping the whole slide; a partial attribution slide is
-still correct, an omitted one is not. Downloading a file needs the user's go-ahead per
-CLAUDE.md's file-download rule -- ask once per deck build, not once per logo.
+still correct, an omitted one is not. Downloading a file needs the user's go-ahead
+-- ask once per deck build, not once per logo.
 
 **Theme:** pick one preset up front (`Deck(theme=...)`, style_spec.md §10) and keep it for the whole deck;
 body text is 2.0 line spacing, so keep to <= 5-6 bullets per text slide and <= 3 one-line key points per figure slide.
@@ -210,7 +208,7 @@ user-specified path).
 5. Prose gate: read the QC-20 findings (notes residue, count mismatch, duplicate sentences, AI-isms,
    trailing periods, missing Conclusions slide, visible Appendix) and fix them; then run
    `Skill(avoid-ai-writing)` in detect mode (plus `korean-tells.md` for the notes) on the slide text and
-   notes, because QC-20 is only the regex layer (C-62).
+   notes, because QC-20 is only the regex layer.
 6. Save `qc_report.md` to the working directory (not just printed to the console).
 
 **Quality gate loop**: if `qc_deck.py` exits non-zero, send the report back to Phase 3 for
@@ -228,7 +226,7 @@ explicitly (never silently deliver a CRITICAL-failing deck).
    with corrected bounds, re-run `bullets()` with a role that matches the closed list)
    rather than hand-patching raw XML.
 4. Re-run `qc_deck.py` after fixing to confirm the fix actually worked — do not report a fix
-   as done without an independent re-check pass (C-40 spirit: self-review of your own edit
+   as done without an independent re-check pass (self-review of your own edit
    is not verification).
 
 ## Phase 5: Deliver

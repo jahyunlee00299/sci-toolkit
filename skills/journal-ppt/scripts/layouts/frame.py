@@ -383,20 +383,38 @@ def _kind_fill(deck, kind: str):
 
 @register("block_boxes", kind="content",
           summary="2-4 titled blocks (definition/result/alert/example/question), each a colored title strip "
-                  "over a tinted panel, in a 1x or 2x grid under a thin nav strip",
+                  "over a tinted panel, in a 1x or 2x grid under a thin nav strip; the kind badge on each "
+                  "strip can be relabelled or turned off (tag=)",
           source="G5 Frankfurt/Beamer block box (sli.dev Frankfurt: navigation strip + titled block)")
-def block_boxes(deck, title, blocks, grid=None, sections=None, current=0):
-    """blocks = [dict(kind=<definition|result|alert|example|question>, title=str, text=str | items=[str])].
+def block_boxes(deck, title, blocks, grid=None, sections=None, current=0, tag=None):
+    """blocks = [dict(kind=<definition|result|alert|example|question>, title=str, text=str | items=[str],
+    tag=False|str)].
     grid '1x' (stacked) or '2x' (two columns; odd last block spans the row); default 2x for 4 blocks else 1x.
     sections = optional list of up to 6 nav-strip labels, current = index to highlight.
-    Body type is body (16 pt) when every block fits at it, else sidebar_bullet (14 pt), else StyleError."""
+    Body type is body (16 pt) when every block fits at it, else sidebar_bullet (14 pt), else StyleError.
+
+    tag controls the badge at the right of each title strip. The badge is the Beamer block-box
+    convention it comes from: it tells a teaching audience "this one is a definition, that one is a
+    warning". It carries no information when the blocks are not of different kinds -- a grid of four
+    author affiliations reading DEFINITION DEFINITION DEFINITION ALERT is noise, and ALERT overstates a
+    plain disclosure.  So:
+      tag=None (default)  each badge is the block's own kind, upper-cased (the Beamer behaviour)
+      tag=False           no badges anywhere; every title spans the full strip
+      per block, b["tag"] overrides for that block only: False = no badge, a string = that text
+    `kind` still drives the strip and panel colours, so an alert block stays red-tinted without
+    announcing itself in words."""
     title = _need_text(title, "title")
     if not isinstance(blocks, (list, tuple)) or not 2 <= len(blocks) <= 4:
         raise StyleError("block_boxes needs 2-4 blocks")
+    if not (tag is None or tag is False):
+        raise StyleError("block_boxes tag= must be None (kind badges) or False (no badges); "
+                         "to relabel one badge set tag= on that block")
     for b in blocks:
         if b.get("kind") not in BLOCK_KINDS:
             raise StyleError(f"block kind must be one of {BLOCK_KINDS}, got {b.get('kind')!r}")
         _need_text(b.get("title"), "block title")
+        if "tag" in b and b["tag"] is not False:
+            _need_text(b["tag"], "block tag (use tag=False to drop the badge)")
         has_t, has_i = b.get("text") is not None, b.get("items") is not None
         if has_t == has_i:
             raise StyleError("each block needs exactly one of text= or items=")
@@ -422,7 +440,22 @@ def block_boxes(deck, title, blocks, grid=None, sections=None, current=0):
     x0, total_w, gap = _in(0.5), _in(12.333), _in(0.28)
     area_top, area_bot = _in(1.45), int(Y_FLOOR) - _in(0.1)
     strip_h, pad_v = _in(0.55), _in(0.12)
-    tag_w = _in(1.7)
+
+    def block_tag(b):
+        """Resolved badge text for one block, or None when it carries no badge."""
+        if "tag" in b:
+            return None if b["tag"] is False else b["tag"]
+        return None if tag is False else b["kind"].upper()
+
+    def tag_width(txt):
+        """Badge box width: 1.7 in (the Beamer-style fixed column) unless a relabelled badge needs more."""
+        if txt is None:
+            return 0
+        need = _in(1.7)
+        if _text_width_pt is not None:
+            spec = ROLES["table_header"]
+            need = max(need, _in(_text_width_pt(txt, deck.theme.font, spec["bold"], spec["pt"]) / 72.0 + 0.24))
+        return need
 
     def block_w(row):
         return total_w if len(row) == 1 else int((total_w - gap) / 2)
@@ -482,12 +515,16 @@ def block_boxes(deck, title, blocks, grid=None, sections=None, current=0):
             panel_fill = pal["warning_bg"] if b["kind"] == "alert" else pal["highlight_bg"]
             _rect(deck, slide, x, y, w_panel, h, panel_fill, "deco:block-panel")
             _rect(deck, slide, x, y, w_panel, strip_h, fill, "deco:block-strip")
+            btag = block_tag(b)
+            tag_w = tag_width(btag)
             ttl_w = w_panel - tag_w - _in(0.2)
             _require_fit(deck, b["title"], "subtitle", ttl_w, strip_h, f"block {k + 1} title", max_lines=1)
             _text(deck, slide, x + _in(0.1), y, ttl_w, strip_h, b["title"], "subtitle", ink,
                   anchor=MSO_ANCHOR.MIDDLE, fill=fill)
-            _text(deck, slide, x + w_panel - tag_w - _in(0.1), y, tag_w, strip_h, b["kind"].upper(),
-                  "table_header", ink, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE, fill=fill)
+            if btag is not None:
+                _require_fit(deck, btag, "table_header", tag_w, strip_h, f"block {k + 1} tag", max_lines=1)
+                _text(deck, slide, x + w_panel - tag_w - _in(0.1), y, tag_w, strip_h, btag,
+                      "table_header", ink, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE, fill=fill)
             body_col = _text_on(deck, panel_fill, ROLES[chosen]["pt"], False)
             if body_col is None:
                 raise StyleError("no sanctioned text color is legible on the block panel")
@@ -563,7 +600,7 @@ def _meta_lines(presenter, date, venue):
 @register("corner_wedge_title", kind="title",
           summary="Title slide with a diagonal corner wedge (top-left, accent stripe along the diagonal) and "
                   "a small mirrored wedge bottom-right as neutral geometry; no logo",
-          source="G15 corner-wedge crest (Korea Univ / KAIST institutional templates, geometry only)")
+          source="G15 corner-wedge crest (generic institutional-template corner geometry)")
 def corner_wedge_title(deck, title, presenter, date, venue=None, subtitle=None):
     """title (<= 2 lines at 30 pt), optional subtitle (18 pt, <= 2 lines), presenter, date, optional venue."""
     title = _need_text(title, "title")

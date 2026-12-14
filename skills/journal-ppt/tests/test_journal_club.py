@@ -186,3 +186,106 @@ def test_p6_no_conclusions_and_p7_visible_appendix(tmp_path):
     d.save(str(out))
     r = rules(Presentation(str(out)))
     assert "P6.no-conclusions" in r and "P7.appendix-shown" in r
+
+
+# ---- source note bottom right, no paper citation in the footer, typography pass ----------------------
+
+def _texts(slide):
+    return [(sh.name, sh.text_frame.text, sh.left, sh.width) for sh in slide.shapes if sh.has_text_frame]
+
+
+def test_source_note_far_bottom_right_and_no_footer_citation(tmp_path):
+    d = Deck(footer_right="Test et al., J. Test 2026", theme="navy_lab", prefs="journal_club")
+    s = d.content_slide("Results")
+    d.source_note(s, "Fig. 1D (main text p. 6)")
+    d.notes(s, NOTES)
+    out = tmp_path / "src.pptx"
+    d.save(str(out))
+    sl = Presentation(str(out)).slides[0]
+    texts = _texts(sl)
+    assert not any("Test et al." in t for _, t, _, _ in texts), "footer citation must be dropped by the preset"
+    note = [x for x in texts if x[0] == "source_note"][0]
+    assert note[1] == "Source: Fig. 1D (main text p. 6)"
+    assert note[2] + note[3] == deck_builder.SLIDE_W - deck_builder.MARGIN   # right edge at the right margin
+    shape = [sh for sh in sl.shapes if sh.name == "source_note"][0]
+    assert shape.text_frame.paragraphs[0].alignment == 3                      # PP_ALIGN.RIGHT
+    assert shape.top >= deck_builder.FOOTER_TOP
+
+
+def test_footer_citation_kept_without_preset(tmp_path):
+    d = Deck(footer_right="Test et al., J. Test 2026")
+    s = d.content_slide("Results")
+    d.notes(s, NOTES)
+    out = tmp_path / "nofoot.pptx"
+    d.save(str(out))
+    assert any("Test et al." in t for _, t, _, _ in _texts(Presentation(str(out)).slides[0]))
+
+
+def test_typography_superscript_nbsp_and_italic_prefix(tmp_path):
+    d = Deck()
+    s = d.content_slide("Kinetics")
+    d.bullets(s, ["kcat 18 s^{-1} at 90 °C", "EcMdh wt"], role="body")
+    d.notes(s, NOTES)
+    d.italic_prefix("EcMdh", "Ec")
+    out = tmp_path / "typo.pptx"
+    d.save(str(out))
+    sl = Presentation(str(out)).slides[0]
+    box = [sh for sh in sl.shapes if sh.has_text_frame and "kcat" in sh.text_frame.text][0]
+    runs = [r for p in box.text_frame.paragraphs for r in p.runs]
+    sup = [r for r in runs if r._r.find("{http://schemas.openxmlformats.org/drawingml/2006/main}rPr").get("baseline") == "30000"]
+    assert [r.text for r in sup] == ["-1"]
+    assert "90 °C" in box.text_frame.text
+    tam = [r for r in runs if r.text == "Ec"][0]
+    assert tam.font.italic is True
+    assert [r.text for r in runs if r.text == "Mdh wt"]
+
+
+def test_qc_numbers_skips_source_note(tmp_path):
+    import qc_numbers
+    d = Deck(prefs="journal_club")
+    s = d.content_slide("Results")
+    d.bullets(s, ["Hit rate 11%"], role="body")
+    d.source_note(s, "Fig. 1G (main text p. 6); Table 1 (main text p. 8)")
+    d.notes(s, NOTES)
+    out = tmp_path / "nums.pptx"
+    d.save(str(out))
+    claims, *_ = qc_numbers.extract_slide_numbers(out)
+    assert all(c.shape != "source_note/p0" for c in claims)
+    assert any(abs(c.value - 11) < 1e-9 for c in claims)
+
+
+def test_table_slide_row_height_sets_frame_height(tmp_path):
+    d = Deck()
+    s = d.table_slide("T", ["a", "b"], [["1", "2"], ["3", "4"]], row_h_in=0.6)
+    d.notes(s, NOTES)
+    frame = [sh for sh in s.shapes if getattr(sh, "has_table", False) and sh.has_table][0]
+    assert frame.height == Inches(0.6) * 3
+
+
+def test_table_slide_takeaway_and_key_points_sit_above_the_table(tmp_path):
+    d = Deck()
+    pts = ["first point", "second point", "third point"]
+    s = d.table_slide("T", ["a", "b", "c"], [["x", "1", "2"]] * 6, subtitle="one line takeaway", key_points=pts,
+                      col_widths_in=[4.0, 3.0, 3.0], center_from_col=1, bold_cols=(0,), bold_rows=(2,))
+    d.notes(s, NOTES)
+    frame = [sh for sh in s.shapes if getattr(sh, "has_table", False) and sh.has_table][0]
+    text_bottoms = [sh.top + sh.height for sh in s.shapes if sh.has_text_frame and sh.text_frame.text.strip()
+                    and sh.top < frame.top and sh.top > Inches(1.0)]
+    assert text_bottoms and max(text_bottoms) <= frame.top
+    assert frame.top + frame.height <= Inches(7.0) + 1000
+    assert frame.width == Inches(10.0)
+    assert abs(frame.left - int((d.prs.slide_width - Inches(10.0)) / 2)) < 2000
+    body = frame.table.cell(1, 1).text_frame.paragraphs[0]
+    assert body.alignment is not None
+    assert frame.table.cell(1, 0).text_frame.paragraphs[0].runs[0].font.bold is True
+    assert frame.table.cell(3, 1).text_frame.paragraphs[0].runs[0].font.bold is True
+
+
+def test_table_slide_rejects_four_key_points_and_too_many_rows():
+    import pytest
+    from deck_builder import StyleError
+    d = Deck()
+    with pytest.raises(StyleError):
+        d.table_slide("T", ["a"], [["1"]], key_points=["1", "2", "3", "4"])
+    with pytest.raises(StyleError):
+        d.table_slide("T", ["a"], [["1"]] * 20, subtitle="s", key_points=["a", "b", "c"])

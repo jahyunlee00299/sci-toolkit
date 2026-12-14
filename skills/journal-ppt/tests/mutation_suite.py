@@ -12,7 +12,8 @@ from pptx.util import Pt, Inches, Emu
 from pptx.dml.color import RGBColor
 from PIL import Image
 
-W = Path.home() / "scratch" / "jppt_mut"  # regression: python tests/mutation_suite.py (expect caught=18 of 18)
+import tempfile
+W = Path(tempfile.mkdtemp(prefix="mut_"))  # regression: python tests/mutation_suite.py (expect caught=19 of 19)
 W.mkdir(parents=True, exist_ok=True)
 fig = W / "fig.png"
 Image.new("RGB", (1600, 900), (200, 220, 240)).save(fig)
@@ -21,7 +22,7 @@ KO = "한국어 발표 노트입니다. " * 12
 
 def build(path):
     d = Deck(footer_right="Test et al., J Test 2026")
-    d.title_slide("Test Title", "Test et al. (2026)", "J Test 1:1-2 -- DOI", "J. Lee", "2026-10-04")
+    d.title_slide("Test Title", "Test et al. (2026)", "J Test 1:1-2 -- DOI", "A. Presenter", "2026-10-04")
     d.notes(d.prs.slides[0], KO)
     s = d.content_slide("Background")
     d.bullets(s, ["Yield reached 85% in 3 h.", "kcat = 12 s-1 at 30 C.", "Third point."], role="body")
@@ -55,6 +56,8 @@ def m_below_floor(p):
     _, sh = first_body(p); sh.top = Inches(6.9); sh.height = Inches(0.9)
 def m_linesp(p):
     _, sh = first_body(p); sh.text_frame.paragraphs[0].line_spacing = 1.3
+def m_notes_number_drift(p):  # the PRESENTER reads 95% aloud while the source says 85%
+    p.slides[1].notes_slide.notes_text_frame.text = KO + " 처리율은 95%였습니다."
 def m_number_drift(p):  # text says 85% but source says 58% -- semantic
     _, sh = first_body(p); run_of(sh).text = "• Yield reached 95% in 3 h."
 def m_overflow_text(p):  # 40 words into a 0.4in box, still inside slide bounds
@@ -119,6 +122,7 @@ MUTS = [
     ("M16 blank slide appended", m_empty_slide, "structure"),
     ("M17 slide hidden", m_hidden_slide, "structure"),
     ("M18 references slide moved first", m_wrong_slide_order, "structure"),
+    ("M19 NOTES number drift 85%->95%", m_notes_number_drift, "semantic"),
 ]
 
 SRC = W / "content_analysis.json"

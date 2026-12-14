@@ -106,10 +106,108 @@ def test_extract_context_window():
     assert "85%" in c.context and len(c.context) <= 3 + 2 * 40 + 2
 
 
-def test_notes_are_not_scanned(tmp_path):
+def test_extract_slide_numbers_excludes_notes(tmp_path):
+    """extract_slide_numbers() still returns SLIDE claims only.
+
+    Contract: notes used to be dropped entirely. They are now
+    classified too, by extract_notes_numbers(), because the presenter reads them
+    out loud -- a wrong number there is a wrong statement in the talk. This test
+    keeps the slide-side extractor pure; the notes side is tested below.
+    """
     deck = make_deck(tmp_path / "n.pptx", [["Yield 85%"]], {1: "Notes say 99% and 1234 mM"})
     claims = q.extract_slide_numbers(deck)[0]
     assert [c.value for c in claims] == [85.0]
+    assert all(c.scope == "slide" for c in claims)
+
+
+def test_notes_numbers_are_classified(tmp_path):
+    code, ledger = run_deck(tmp_path, [["Yield 85%"]], notes={1: "노트 Conversion was 72% here."})
+    notes_rows = [r for r in ledger["claims"] if r["scope"] == "notes"]
+    assert [r["raw"] for r in notes_rows] == ["72%"]
+    assert notes_rows[0]["status"] == "MATCH"
+    assert ledger["notes_scanned"] is True and ledger["n_notes_claims"] == 1
+
+
+def test_notes_number_drift_is_critical(tmp_path):
+    """A number the presenter says that the source does not support must fail the gate."""
+    code, ledger = run_deck(tmp_path, [["Yield 85%"]], notes={1: "노트 Conversion was 62% here."})
+    row = [r for r in ledger["claims"] if r["scope"] == "notes"][0]
+    assert row["status"] == "DRIFT" and row["severity"] == "CRITICAL"
+    assert code == q.EXIT_CRITICAL
+
+
+def test_no_notes_flag_disables_notes_scanning(tmp_path):
+    deck = make_deck(tmp_path / "d.pptx", [["Yield 85%"]], {1: "노트 Conversion was 62% here."})
+    src = tmp_path / "ca.json"
+    src.write_text(json.dumps(SOURCE), encoding="utf-8")
+    code, ledger = q.run(deck, src, None, False, scan_notes=False)
+    assert ledger["notes_scanned"] is False and ledger["n_notes_claims"] == 0
+    assert not [r for r in ledger["claims"] if r["scope"] == "notes"]
+    assert "NOT scanned" in q.format_report(ledger)
+
+
+def test_notes_without_numbers_add_no_claims(tmp_path):
+    code, ledger = run_deck(tmp_path, [["Yield 85%"]], notes={1: "한국어 노트입니다."})
+    assert ledger["n_notes_claims"] == 0
+
+
+def test_empty_and_missing_notes_do_not_crash(tmp_path):
+    assert q.extract_notes_numbers({})[0] == []
+    assert q.extract_notes_numbers({1: "", 2: "   "})[0] == []
+
+
+# ---- attribution (advisory) --------------------------------------------------
+
+def test_attribution_ok_when_wording_overlaps(tmp_path):
+    # 72% exists in exactly one source entry ("Conversion 72%"), and the slide repeats
+    # the word "Conversion", so the attribution is determined.
+    code, ledger = run_deck(tmp_path, [["Conversion reached 72% overall"]])
+    row = [r for r in ledger["claims"] if r["raw"] == "72%"][0]
+    assert row["status"] == "MATCH" and row["attribution"] == "ok"
+
+
+def test_attribution_ambiguous_when_value_is_in_two_entries(tmp_path):
+    # 85% appears both in abstract_summary and in validated_numbers[0]; the gate must
+    # say it could not tell which one, instead of silently picking the first.
+    code, ledger = run_deck(tmp_path, [["Yield reached 85% overall"]])
+    row = [r for r in ledger["claims"] if r["raw"] == "85%"][0]
+    assert row["status"] == "MATCH" and row["attribution"] == "ambiguous"
+    assert len(row["matched_source_refs"]) == 2
+
+
+def test_attribution_unchecked_when_wording_shares_nothing(tmp_path):
+    """The attribution defect class: a grid dimension reported MATCH against an unrelated count.
+
+    Here 72 is in the source only as "Conversion 72%", so a slide that says "grid"
+    matched it by value while sharing no word with it.
+    """
+    code, ledger = run_deck(tmp_path, [["Simulated on a 72 x 72 grid"]])
+    row = [r for r in ledger["claims"] if r["value"] == 72][0]
+    assert row["status"] == "MATCH"           # the value really is in the source
+    assert row["attribution"] == "unchecked"  # but nothing says it is the conversion
+    assert row["severity"] == "OK"            # advisory: never changes the verdict
+    assert "UNCHECKED" in q.format_report(ledger)
+
+
+def test_attribution_none_when_the_source_entry_has_no_prose(tmp_path):
+    """A source entry whose claim is just "Km 40 mM" carries no word long enough to
+    compare, so attribution is not assessable. That is reported as None, never as
+    'unchecked' -- otherwise every terse source entry would look like a mismatch."""
+    code, ledger = run_deck(tmp_path, [["Simulated on a 40 x 40 grid"]])
+    row = [r for r in ledger["claims"] if r["value"] == 40][0]
+    assert row["status"] == "MATCH" and row["attribution"] is None
+
+
+def test_attribution_field_suffixes_collapse_to_one_entry(tmp_path):
+    """validated_numbers[0].value and [0].source are ONE entry, not two candidates."""
+    assert q._entry_ref("validated_numbers[3].alt_source") == "validated_numbers[3]"
+    assert q._entry_ref("extra_numbers[1]") == "extra_numbers[1]"
+
+
+def test_notes_attribution_is_not_checked(tmp_path):
+    code, ledger = run_deck(tmp_path, [["Yield 85%"]], notes={1: "노트 Conversion was 72% here."})
+    row = [r for r in ledger["claims"] if r["scope"] == "notes"][0]
+    assert row["attribution"] is None
 
 
 # ---- trivial-number rules ----------------------------------------------------
@@ -192,7 +290,9 @@ def test_derived_unlabeled_and_labeled(tmp_path):
     code, led = run_deck(tmp_path, [["Fold change ~1.2-fold"]])
     assert [r["status"] for r in led["claims"]] == ["DERIVED-LABELED"]
     code, led = run_deck(tmp_path, [["Fold change 1.2-fold"]], notes={1: "1.2-fold is our calculation (85/72)"})
-    assert [r["status"] for r in led["claims"]] == ["DERIVED-LABELED"]
+    # the notes argument now yields claims of its own, so assert on the
+    # slide claim this test is about rather than on the whole ledger.
+    assert [r["status"] for r in led["claims"] if r["scope"] == "slide"] == ["DERIVED-LABELED"]
 
 
 def test_derived_difference_and_percent_change(tmp_path):
@@ -287,3 +387,51 @@ def test_integration_with_deck_builder(tmp_path):
     src.write_text(json.dumps(SOURCE), encoding="utf-8")
     code, led = q.run(out, src)
     assert code == 0, q.format_report(led)
+
+
+# --- compound units written "X Y-n" / "X Y.Z-n" and numbers glued to a letter prefix -------------
+@pytest.mark.parametrize("a,b", [
+    ("4.20 mA cm-2", "4.20 mA/cm2"), ("4.20 mA·cm-2", "4.20 mA/cm2"),
+    ("1.50 mmol h-1", "1.50 mmol/h"), ("12 s-1", "12 s⁻¹"),
+])
+def test_space_joined_compound_unit_equals_slash_form(a, b):
+    (ca,), _ = q.extract_numbers(a)
+    (cb,), _ = q.extract_numbers(b)
+    assert ca.unit.dim == cb.unit.dim and ca.base == pytest.approx(cb.base)
+    assert ca.raw == a                                   # the whole unit is consumed, not just "mA"
+
+
+def test_space_joined_unit_does_not_swallow_a_following_word():
+    (c,), _ = q.extract_numbers("5 mM mutant-2")
+    assert c.unit.canon == "mM" and c.raw == "5 mM"
+    (c,), _ = q.extract_numbers("12 mM glucose-6")
+    assert c.unit.canon == "mM"
+
+
+def test_decimal_number_glued_to_letter_prefix_is_split():
+    (c,), _ = q.extract_numbers("Pk4.50 mA·cm-2")
+    assert c.value == 4.50 and c.raw == "4.50 mA·cm-2" and c.unit.dim == q.parse_unit("mA/cm2").dim
+    (c,), _ = q.extract_numbers("Km3.5 mM")
+    assert c.value == 3.5 and c.unit.canon == "mM"
+
+
+@pytest.mark.parametrize("text", ["T4 lysozyme", "ZIF-8 at 80 C", "Cas9 variant", "BL21 cells", "pH7.4 buffer"])
+def test_identifiers_are_not_split(text):
+    cs, _ = q.extract_numbers(text)
+    assert all(c.value not in (4.0, 8.0, 9.0, 21.0) for c in cs)
+
+
+def test_compound_unit_claim_matches_source_spelling():
+    src, _ = q.extract_numbers("J0 was 4.20 mA/cm2 and flux 1.50 mmol/h")
+    claim, _ = q.extract_numbers("J1 (4.20 mA cm-2), 1.50 mmol h-1, Pk4.50 mA·cm-2")
+    for n in claim:
+        n.slide = 0
+    rows = q.classify(claim, src, {}, {0: "x"})
+    st = {r["raw"]: r["status"] for r in rows}
+    assert st["4.20 mA cm-2"] == "MATCH" and st["1.50 mmol h-1"] == "MATCH"
+
+
+@pytest.mark.parametrize("text", ["Cas9 mM stock", "T4 s ligase", "GPT3.5x speedup"])
+def test_glued_split_needs_a_decimal_and_a_real_unit(text):
+    cs, _ = q.extract_numbers(text)
+    assert cs == []

@@ -9,13 +9,9 @@ Builds a polished academic PowerPoint deck from either a published paper (journa
 your own research (research mode), and proves it is correct with a runnable QC gate rather
 than eyeballing the output.
 
-This skill supersedes the `journal-ppt-team` command and the `journal-presentation-maker`
-skill (the two decks built under them both shipped with defects — see "Why this skill
-exists" below). Both are retired: journal-presentation-maker sits in `inactive/`, and the
-command was moved out of `commands/` on 2026-10-02 because, while it stayed there, the skill
-listing showed the command with its description and this skill as a bare name. The one part
-of the command this skill still reuses, the Agent 1 paper-download procedure, now lives in
-`references/paper_download.md`.
+Earlier journal-club and seminar decks built by hand or with ad hoc scripts shipped with
+defects (see "Why this skill exists" below); this skill replaces that ad hoc workflow. The
+Agent 1 paper-download procedure lives in `references/paper_download.md`.
 
 ## Read these before building (mandatory, not optional)
 
@@ -27,7 +23,7 @@ of the command this skill still reuses, the Agent 1 paper-download procedure, no
    you need is already a method here.
 3. **`references/pipeline.md`** — the per-agent prompts if you are orchestrating a multi-agent
    build rather than writing the deck directly in one session.
-4. **`~/.claude/skills/academic-term-rules/SKILL.md`** — nomenclature rules (species italics,
+4. **the `academic-term-rules` skill** — nomenclature rules (species italics,
    gene/protein naming, units, sub/superscripts, dashes, American spelling) that apply to
    every string that lands on a slide.
 5. **Logos for `Deck.authors_slide()`** — it takes finished PNG paths, so fetch them
@@ -42,7 +38,7 @@ scattered form and were never read before building.
 ## Two modes
 
 **journal mode** — presenting someone else's published paper. Input is a DOI or title.
-Structure (journal-club preset, 261004): Title (with the top-left "JOURNAL CLUB | date" kicker) → Authors →
+Structure (journal-club preset): Title (with the top-left "JOURNAL CLUB | date" kicker) → Authors →
 Background/Motivation (2 slides) → **Reactions slide (mandatory, S3)** → Methods → Results (one slide per
 PRIMARY figure) → Discussion → **Conclusions (summary)** → References → **Thank You** → hidden
 **Appendix** slides (Strengths/Limitations, Questions for Discussion). Strengths/Limitations and
@@ -77,12 +73,7 @@ or your own paper in journal-club format) or a research seminar (your own data/p
 
 Full prompts: `references/pipeline.md`.
 
-**Model routing note, measured twice in the 2026-08-23 session:** a local hook
-(`agent_model_check.sh`) blocks Haiku for anything touching academic nomenclature. The
-Academic QC agent MUST run on **Sonnet, not Haiku** — the older `journal-ppt-team.md`
-pipeline defaulted this agent to Haiku and it was blocked both times. Every `Agent()` spawn
-in this pipeline must pass `model=` **explicitly**, or the hook blocks the call outright
-(observed failure mode: silent block, not a graceful fallback).
+**Model routing note:** run the Academic QC agent on a mid-tier model, not the smallest one (nomenclature judgement is too fine for it), and pass `model=` explicitly on every `Agent()` spawn when your setup enforces model routing with a hook.
 
 For a single-session build (no multi-agent orchestration), just follow the phases in
 `references/pipeline.md` sequentially yourself — the model-routing note does not apply
@@ -122,7 +113,7 @@ are flagged WARNING — notes exist for the Korean-speaking presenter's benefit.
 **Before cropping figures out of a PDF, check whether author-original exports already
 exist.** Look in: the project folder for the paper/manuscript, a `figures/`
 directory alongside it, or a MANIFEST naming the canonical version (a project that keeps
-a `FIGURE_STYLE.md` plus canonical asset naming is the pattern to look for).
+a written figure-style note plus canonical asset naming is the pattern to look for).
 The 2026-08-23 session found 4x-resolution originals only after the user pointed at them —
 a PDF crop had already been used, at a fraction of the available quality. Checking first is
 one directory listing; redoing the figure-insertion pass after finding originals late is a
@@ -130,7 +121,7 @@ full rebuild of every figure slide.
 
 ## Working directory and intermediate artifacts
 
-Create `~/.claude/cache/journal_ppt_<timestamp>/` (or `research_ppt_<timestamp>/`). Save:
+Create a temporary working directory (for example `journal_ppt_<timestamp>/` or `research_ppt_<timestamp>/`). Save:
 
 - `content_analysis.json` — structured content from Content Analyzer (schema: see
   `references/pipeline.md` §Agent 2 Output). This is the number-verification checkpoint —
@@ -142,8 +133,7 @@ Create `~/.claude/cache/journal_ppt_<timestamp>/` (or `research_ppt_<timestamp>/
 
 ```python
 import sys
-from pathlib import Path
-sys.path.insert(0, str(Path.home() / ".claude" / "skills" / "journal-ppt" / "scripts"))  # runtime symlink into the skills repo
+sys.path.insert(0, "path/to/skills/journal-ppt/scripts")  # wherever this skill is installed
 from deck_builder import Deck
 
 deck = Deck(footer_right="Author et al., Journal Year")
@@ -193,13 +183,15 @@ rediscovering them. `Deck(prefs="journal_club")` applies the buildable ones and 
 | Text beside a figure is 16 pt (use role `body`, not `sidebar_bullet` 14 pt) or goes to the notes; no left/right text columns, figure centered and filling down to the 7.0 in floor | style rule (layout is the author's job) |
 | Title slide: small top-left "JOURNAL CLUB \| date" kicker + hairline; closing slide has none | `Deck.title_slide(kicker=)` |
 | Closing slide: one huge "Thank you" (54 pt, declared by layout `thank_you`) and one line; no paper / DOI / presenter block | `Deck.closing_slide()` |
+| Per-slide source of the presented paper (figure, table, page) bottom right in the footer band; no paper citation in the footer | `Deck.source_note(slide, text)`; prefs `footer.right_citation: false` |
+| Abbreviation expansions, a units convention or a one-clause caveat: small left-aligned footnote in the same band, or the speaker notes, never a block title or bullet | `Deck.footnote(slide, text)`; raises when either text needs a second line |
 | Conclusions slide before the references: takeaway line + 2-3 columns (what the paper shows / what stays uncertain / open question) | `Deck.conclusions_slide()` |
 | Strengths/Limitations and Questions as hidden "Appendix: ..." slides at the very end | `Deck.appendix_slide()`, `Deck.hide()` |
 
 To change a preference, edit the JSON (and `tests/test_journal_club.py`), not the individual deck.
 
 **Reactions slide covers the whole reaction sequence.** Read the paper's process flow diagram first and draw
-every transformation from feed to product, not only the key step (261004: the first scheme showed only the
+every transformation from feed to product, not only the key step (the first scheme showed only the
 Ca(OH)2 isomerization; the paper's first step, acid hydrolysis of lactose, was added after the presenter
 asked). Structures: black on white, rendered at 3x and downsampled, atom labels at a fixed readable size,
 reversible steps as two close half-headed arrows; check stereochemistry against CIP labels before drawing.
@@ -210,20 +202,20 @@ reversible steps as two close half-headed arrows; check stereochemistry against 
 "$PY" scripts/qc_deck.py <pptx_path> [--source content_analysis.json [--ledger ledger.json]]
 ```
 
-`qc_deck.py` is the single entry point and folds in two modules (integrated 2026-10-04):
+`qc_deck.py` is the single entry point and folds in two modules (integrated):
 `scripts/qc_layout.py` (L1 text overflow, L2 shape overlap, L3 WCAG contrast, L4 hidden/blank/
-placeholder, L5 stretched picture, L6 references-last order; text over text is CRITICAL; always on, `--no-layout` to skip) and `scripts/qc_numbers.py` (slide numbers vs
+placeholder, L5 stretched picture, L6 references-last order, L7 empty band (WARNING: body content ends > 1.5 in above the footer floor); text over text is CRITICAL; always on, `--no-layout` to skip) and `scripts/qc_numbers.py` (slide **and speaker-notes** numbers vs
 `content_analysis.json`: DRIFT / SOURCE-CONFLICT = CRITICAL; UNSOURCED / DERIVED-UNLABELED =
 WARNING; only on when `--source` is given, otherwise the report says "NOT RUN", and exit-2 BLIND
-is a warning, never a pass). The ledger JSON is the input for an independent verifier pass (numbers entering a deliverable).
-Regression: `"$PY" tests/mutation_suite.py` plants 18 defects and prints how many the gate catches.
+is a warning, never a pass). The ledger JSON is the input for an independent verifier pass (numbers entering a deliverable). A number PASS is a value check, not provenance: every MATCH carries an advisory `attribution` (ok / ambiguous / unchecked), notes are scanned (`--no-notes` opts out); see `references/deck_conventions.md` §2.
+Regression: `"$PY" tests/mutation_suite.py` plants 19 defects and prints how many the gate catches.
 
 **QC-20 prose gate** (`scripts/qc_prose.py`, always on, `--no-prose` to skip; all WARNING): speaker notes that
 carry drafting residue or to-dos (P1: "earlier draft said", "I will add this before the talk", SSOT, TODO),
 notes that say "N questions" while the slide lists a different count (P2), the same sentence twice in one
 notes block (P3), slide text with an em dash, Tier-1A AI vocabulary or a semicolon contrast in a
 headline/takeaway (P4), trailing periods when the deck prefs forbid them (P5), no Conclusions/Summary slide
-(P6), an Appendix slide that is not hidden (P7). It is the cheap regex layer, not the C-62 pass: run
+(P6), an Appendix slide that is not hidden (P7). It is the cheap regex layer, not the full detect pass: run
 `Skill(avoid-ai-writing)` in detect mode on the English slide text and the Korean notes (with
 `korean-tells.md`) before delivery, and delete the notes lines P1 reports. Notes are for the talk: no drafting
 history, no promises to check something later, no "removed from the slide" bookkeeping.
@@ -265,7 +257,9 @@ combinations of otherwise-legal values, not on any single illegal one) and is th
 defense against a rule nobody has written yet.
 
 Run it on every deck before calling the build done. A deck that fails QC is not finished —
-send it back through the fix loop (Visual QC & Auto-Fixer, or a direct edit) and re-run.
+send it back through the fix loop (Visual QC & Auto-Fixer, or a direct edit) and re-run. On overflow shorten the text or move it to the notes; never shrink the font and never post-process a saved deck with raw `python-pptx`.
+
+**Done means** CRITICAL 0 (with `--source`) AND the rendered PNGs were actually looked at; otherwise label the hand-off "draft (not visually checked)". Hand-off content, render checks (`scripts/render_com.py` on Windows with PowerPoint, `scripts/render_preview.py` with LibreOffice elsewhere; both exit 2 = BLIND when unavailable), own-paper source rules (`scripts/docx_images.py`), deck conventions and the theme/layout design pass (start a journal club from `Deck(theme="embl_green", prefs="journal_club")` and the structural layouts): `references/deck_conventions.md`.
 
 ## Themes (style_spec.md §10)
 
@@ -275,7 +269,7 @@ light plate), `mono_one` (grayscale + Okabe-Ito blue, adds the 54 pt `stat_big` 
 one theme; the name is stored in `core_properties.keywords` and `qc_deck.py` autodetects it (`--theme NAME`
 overrides, fallback `navy_lab`). The type scale, line-spacing and space_after lists are shared by every theme.
 
-**Spacing and size (261004 user decision):** body, sidebar bullets and presenter lines use **line spacing 2.0**
+**Spacing and size:** body, sidebar bullets and presenter lines use **line spacing 2.0**
 (1.5 is retired; memory standard S2); `body` stays **16 pt**; `sidebar_bullet` stays **14 pt** because it sits
 beside a figure. A figure slide holds at most 3 one-line key points (budget derived in style_spec.md §6.1).
 Text roles must meet WCAG contrast (4.5:1, or 3:1 for >= 18 pt bold): caption/footer are #666666, the orange accent
@@ -318,13 +312,13 @@ step, the same named objects moved/resized between steps, `morph()` on every sli
 pathway walk-throughs and result build-ups. Charts and tables do not morph; iterative scenes (BO convergence)
 are better as an mp4 from Manim inserted into the slide. Examples: artifact "PPT 모션 예시".
 
-## Related skills (wiring, 2026-10-04)
+## Related skills (wiring)
 
 A deck-building request routes here through the toolkit's skill router, which can also surface this list.
 `manuscript-pipeline` (own manuscript presented as a deck: SSOT number sync, academic-qc, docx cross-check) ·
 `academic-term-rules` (nomenclature) · `paper-extract` (figures/tables from the paper PDF) ·
 `novelty-check` ("first report" sentences) · `literature-review` (background slides) ·
-`avoid-ai-writing` (C-62 on slide text and Korean notes, detect) · `avoid-ai-visuals` (rendered PNG audit) ·
+`avoid-ai-writing` (detect mode on slide text and Korean notes) ·
 `publication-figures` (inserted figures) · `verification-gates` then an independent verifier pass for the
 `--ledger` of numbers (check a number before it enters a deliverable) · `pptx` (commenting on someone else's deck: academic-review.md) ·
 language-gate (QC-19: Korean/English only, English and Korean spelling), when installed.

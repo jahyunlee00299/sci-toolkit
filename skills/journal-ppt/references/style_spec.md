@@ -1,32 +1,21 @@
 # Journal/Research PPT Style Spec (implementable, closed-list)
 
-Consolidates every styling authority on this machine into one mechanical spec a
-python-pptx builder agent can follow without eyeballing. Resolves all conflicts found
-across sources. Canvas: 13.333in x 7.5in (widescreen 16:9), Arial throughout.
+A single mechanical spec a python-pptx builder can follow without eyeballing.
+Canvas: 13.333in x 7.5in (widescreen 16:9), Arial throughout.
 
 ---
 
-## 1. Source inventory
+## 1. Scope and conflict rulings
 
-| # | Path | Authority |
-|---|------|-----------|
-| 1 | `~/.claude/commands/journal-ppt-team.md` | **HIGHEST** — the actual 6-agent build pipeline used to make the two decks under audit. Carries the current color scheme (#1A355E/#E86A1A), Figure-First layout rules, font-size table for content slides, QC enforcement thresholds (Agent 4/6), slide-language rule. Most recently authored, explicitly overrides the template's old colors (line 486-488). |
-| 2 | `~/.claude/skills/journal-presentation-maker/SKILL.md` | HIGH — parent skill invoked by the command. Sole source for **line_spacing** and **disable_autofit** rules (§Line Spacing Rules, mandatory). Also carries academic notation rules and QC checklist (redundant with #1 on notation, kept for cross-check). |
-| 3 | `~/.claude/skills/journal-presentation-maker/references/pptx_generation.md` | HIGH — the only source with an actual **measured pt table for 13.33x7.5in widescreen** (header 26pt, body bullets 16pt, table 12pt, caption 9.5pt, footer 9-10pt) plus a full figure-slide layout template with exact Inches() coordinates. |
-| 4 | `~/.claude/skills/journal-presentation-maker/references/styling_guide.md` | MEDIUM — CSS/HTML at 960x540px, a *different unit system* for an *earlier* generation stage (HTML mockup before pptx conversion). Gives line-height intent (1.2/1.3/1.4/1.6) that #2 does not spell out numerically — used only for that. Colors/px sizes here are superseded by #1. |
-| 5 | `~/.claude/skills/journal-presentation-maker/references/api_reference.md` | No styling content — paper-search API reference only. |
-| 6 | `~/.claude/skills/journal-presentation-maker/STRUCTURE.md`, `FILE_CREATION_GUIDE.md` | No styling content — code architecture/docstring conventions for the skill's own Python templates. |
-| 7 | `~/.claude/skills/pptx/SKILL.md` | LOW for this use case — generic pptx skill. Its "Typography/Color Palettes" section (line ~139-220) is written for **general business/pitch decks** ("pick an interesting font pairing," "don't default to Arial," "NEVER use accent lines under titles") and directly **conflicts** with academic conventions mandated by #1/#2 (Arial required, header bar IS an accent element). Ruling: journal-club decks are a specialized deliverable governed by #1/#2; this generic guidance does not apply here. Its QA section (markitdown text-check + subagent visual-check prompt) is reusable and folded into §9 below. |
-| 8 | `~/.claude/skills/pptx/editing.md`, `pptxgenjs.md` | No line_spacing/space_after/font-size authority found (grepped, zero hits) — mechanical python-pptx/pptxgenjs API usage only, no style values. |
-| 9 | `~/.claude/scripts/create_research_template.py` | LOW/superseded — base helper library (`add_textbox`, `add_rect`, `build_title_slide`, `build_table_slide`, etc.) still usable for its **functions**, but its color constants (`COLOR_PRIMARY #1F4E79`) are the OLD scheme explicitly overridden by #1. Its own internal font sizes (18/16/14/13/12pt in various builders) are pre-#1 and not binding once #1's table applies. |
-| 10 | `~/.claude/skills/academic-term-rules/SKILL.md` | HIGH for nomenclature — species/gene italics, sub/superscripts, units, dashes, statistics symbols, E-factor notation. Governs slide *text content*, not layout/type-scale. |
-| 11 | a project-local `FIGURE_STYLE.md` (matplotlib figure style guide, if your project has one) | Reference only, **not directly applicable** — this is the matplotlib figure-rendering style guide (rcParams, Arial 11pt body / 10pt axis / 9pt legend, 600 DPI PNG, specific color hexes for its data series). It governs *images pasted into slides*, not slide text/layout. Its type scale (11/10/9pt) is for print figures at 6.5in width, not slide text — do not reuse those pt values for slide body text. Its principle worth echoing on slides: consistent Arial family, no markers/borders clutter, muted 9pt-class captions — already satisfied independently by #1/#3. |
+Where two reasonable conventions disagree, this spec picks one and states why:
 
-**Conflict rulings:**
-- **Colors**: #1 (`journal-ppt-team.md`) wins over #9 (`create_research_template.py`). Rationale: #1 is the newer, deck-specific authority that explicitly instructs "Do NOT import colors from the template — use the color scheme above" (journal-ppt-team.md:486-488). #9's `COLOR_PRIMARY #1F4E79` is legacy.
-- **Body font size**: #1 says content-slide body text is "Arial 14pt, #333333" (journal-ppt-team.md:664); #3 (`pptx_generation.md`) says main-slide body bullets are **Pt(16)**. These are reconciled, not merged as ambiguity: #3's 16pt is for the **figure-slide bullet template's sibling case** ("Body bullets (main slides)" row) — i.e. slides with NO figure, full-width text. #1's 14pt is specifically for the **figure-adjacent sidebar text** under Figure-First Layout (measured: journal-ppt-team.md:565 "3 bullets (14pt...)" and :664 general content body). Ruling: **use 16pt for text-only slides' bullets, 14pt for figure-slide sidebar/key-point bullets** — both kept as two distinct roles in the type scale below rather than collapsed to one number, because the two decks under audit are ~90% figure-adjacent slides (hence 14pt dominates observed output) but pure-text slides (Background, Discussion, Strengths/Limitations) should read at 16pt per #3's explicit "Body bullets (main slides)" row.
-- **Line spacing**: silent in #1/#3/#9. #2 is the only source with a rule (mandatory, with code). Followed exactly — see §3.
-- **Memory S2/S5 vs this spec (RESOLVED 261004, user decision)**: lab memory standard S2 says `line_spacing = 2.0` for all body text; S5 says body 14 pt. This spec had 1.5 and 16 pt. Ruling: **S2 wins on line spacing (body, sidebar_bullet, presenter = 2.0; 1.5 is retired)**, and the **body role stays 16 pt** (the user chose 16 pt over S5's 14 pt; `sidebar_bullet` stays 14 pt because it sits next to a figure and every extra point of height there is taken from the figure). Titles, footer, caption, table cells stay 1.0; references 1.15. S3 (reactions slide), S4 (prior work = figure) and S7 (type==1 block crop) are restored as `Deck.reactions_slide()`, `Deck.prior_work_slide()` and `scripts/extract_figures.py` (§11).
+- **Colors**: the navy/orange palette in section 5 (#1A355E / #E86A1A / #333333 / #2E5E9B) is the only default palette; generic blue "template" palettes are not used.
+- **Body font size**: two distinct roles, not one number. Text-only slides (Background, Discussion, Strengths/Limitations, Questions) use **16 pt** bullets; figure-adjacent sidebar/key-point bullets use **14 pt**, because every extra point of height beside a figure is taken from the figure.
+- **Line spacing**: body, `sidebar_bullet` and `presenter` text use **2.0**; titles, footer, caption and table cells stay 1.0; references 1.15. Autofit is always disabled (section 3).
+- **Nomenclature**: slide text follows `academic-term-rules`; that skill governs content, this spec governs layout and type scale.
+- **Figure style vs slide style**: a matplotlib figure style (for example 11/10/9 pt lettering at 6.5 in print width) governs the images pasted into slides, not slide text; do not reuse those point sizes for slide body text.
+- **Generic presentation guidance** (unusual font pairings, "no accent lines under titles") does not apply: journal-club decks are a specialized deliverable (Arial only; the header bar is an intentional accent element).
+- **Required slide types**: the reactions slide, the prior-work-as-figure slide and block-crop figure extraction are provided as `Deck.reactions_slide()`, `Deck.prior_work_slide()` and `scripts/extract_figures.py` (section 11).
 
 ---
 
@@ -46,42 +35,35 @@ No font size outside this list may appear on a slide (footer/slide-number except
 | **9.5** | Figure captions (italic) | No (bold only on the "et al." source line) | Caption color |
 | **9** | Footer text (page number, "Author et al., Journal Year") | No | Caption color |
 
-**[CHOSEN] Collapsing to a strict 6-8 total**: the list above is 8 distinct values (30, 26, 18, 16, 14, 12, 11, 9.5, 9 — actually 9). Measured decks used 16-19 values; this is a >50% cut and every one of the 9 has a named, non-overlapping role, so no further merge is forced. If a stricter 7-value budget is required, merge 11pt (references) into 12pt (table cell) — both are already visually similar secondary-text sizes — leaving 8. Do not merge 9 and 9.5 (caption vs footer must stay visually distinct per source #3) or 14 and 16 (see conflict ruling above — these are different roles, not the same role measured twice).
+**[CHOSEN] Collapsing to a strict 6-8 total**: the list above has 9 distinct values (30, 26, 18, 16, 14, 12, 11, 9.5, 9); each has a named, non-overlapping role, so no further merge is forced. If a stricter budget is required, merge 11 pt (references) into 12 pt (table cell). Do not merge 9 and 9.5 (caption vs footer must stay visually distinct) or 14 and 16 (different roles, not the same role measured twice).
 
 **11th, theme-conditional size: 54 pt** (`stat_big`, bold, one large number per slide via `Deck.stat_slide()`) — allowed ONLY in the `mono_one` theme (§10); every other theme and `qc_deck.py` reject it. This is the single addition made for the theme work.
 
-Stat-number tiles (used in figure-first layouts for "85% yield" style call-outs): **20pt bold**, not in the base 9 — flagged as a **10th, conditional** size used only when a research-mode slide has a KPI tile (journal-ppt-team.md does not have this element type in journal mode; carried from `pptx` skill's generic stat-tile convention). Add to the QC allow-list as `{20}` only for research-mode decks.
+Stat-number tiles (used in figure-first layouts for "85% yield" style call-outs): **20pt bold**, not in the base 9 — flagged as a **10th, conditional** size used only when a research-mode slide has a KPI tile (journal mode has no such element). Add to the QC allow-list as `{20}` only for research-mode decks.
 
 ---
 
 ## 3. Line spacing — CLOSED LIST
 
-Source #2 (`journal-presentation-maker/SKILL.md`) is the sole authority; #1/#3/#9 are silent. python-pptx `paragraph.line_spacing` accepts a float multiplier directly — no unit conversion needed, unlike font size.
+python-pptx `paragraph.line_spacing` accepts a float multiplier directly — no unit conversion needed, unlike font size.
 
 | Role | `paragraph.line_spacing` | Rationale |
 |------|---------------------------|-----------|
-| Body bullets (any bullet list, 16pt or 14pt) | **2.0** | memory S2 (user decision 261004; was 1.5 from #2) |
-| General textbox, non-italic (`body`, `sidebar_bullet`, `presenter`) | **2.0** | memory S2 |
-| Caption / italic / source-attribution text (9.5pt) | **1.0** | #2, "Caption/italic/source text" row |
-| References slide entries | **1.15** `[CHOSEN]` | #2 gives a range "1.0-1.2" without picking a value; chosen midpoint balances the CSS guide's `line-height: 1.5` intent for `p, li` (styling_guide.md, `.references-slide` inherits body but is denser in practice) against #2's own explicit range ceiling. |
-| Slide title (26/30pt, 1-2 lines in header bar) | **1.0** `[CHOSEN]` | Not covered by #2 (titles are single short strings, not bulleted). Titles rarely wrap to 2 lines; when they do, PowerPoint's default single-spacing keeps the header bar height (Inches(1.1)) from being visually broken. Converting CSS h1 `line-height:1.2` would recommend 1.2, but the header bar's fixed 1.1in height was measured against 1.0 spacing in the existing builder (`pptx_generation.md`'s `make_figure_slide`) — keep 1.0 to match the geometry it was designed against. |
-| Table cells | **1.0** `[CHOSEN]` | Tables are dense grids; CSS guide gives no table line-height (only `font-size: var(--text-sm)`), and 2.0 spacing on 12pt cell text would blow out row height across an 8-row table. |
-
-**CSS → python-pptx conversion note (styling_guide.md's h1/h2/h3/body line-height intent):** the CSS values (1.2 h1, 1.3 h2, 1.4 h3, 1.6 body) are unitless `line-height` multipliers exactly like `paragraph.line_spacing` — **no numeric conversion is needed between the two systems**, only a *role* mapping, because both are relative-to-font-size multipliers, not absolute measurements. The CSS guide's `1.6` body value is **not** used above; #2's explicit body rule (now 2.0, see S2 ruling) overrides it (#2 is pptx-specific and mandatory; the CSS guide predates the pptx conversion step and was never validated against `disable_autofit`). **Korean-free English text does not change the recommendation** — line-height multipliers are language-agnostic; only glyph-height and ascender/descender proportions differ across scripts, which python-pptx does not expose as a separate control anyway.
+| Body bullets (any bullet list, 16pt or 14pt) | **2.0** | readable at presentation distance; 1.5 is retired |
+| General textbox, non-italic (`body`, `sidebar_bullet`, `presenter`) | **2.0** | same as body |
+| Caption / italic / source-attribution text (9.5pt) | **1.0** | small italic text stays tight |
+| References slide entries | **1.15** `[CHOSEN]` | Midpoint of the 1.0-1.2 range: denser than body, still readable for long reference entries. |
+| Slide title (26/30pt, 1-2 lines in header bar) | **1.0** `[CHOSEN]` | Titles are single short strings; when one wraps to 2 lines, single spacing keeps the fixed-height header bar (Inches(1.1)) from being visually broken. |
+| Table cells | **1.0** `[CHOSEN]` | Tables are dense grids; 2.0 spacing on 12 pt cell text would blow out row height across an 8-row table. |
 
 **Line spacing is never a caller-chosen float — it is looked up from `LINE_SPACING[role]`
 in `deck_builder.py` and never passed in by hand.** `Deck.add_textbox()`/`bullets()` accept an
 explicit `line_spacing=` override only as an escape hatch (validated against
-`ALLOWED_LINE_SPACING` before use); ordinary slide construction never sets it. This is what
-kept the closed 3-value list from drifting on every deck the `Deck` class actually built — the
-2026-09-12 IRED-paper deck that still showed 1.0/1.15/1.2/1.25/1.3 line spacing scattered
-across slides was hand-written python-pptx from *before* this skill existed, not built
-through `Deck` — the fix there was a one-off repair script, not evidence the role-lookup
-mechanism itself needs changing. `qc_deck.py` QC-3 (line 210+) still asserts the closed set
+`ALLOWED_LINE_SPACING` before use); ordinary slide construction never sets it. This keeps the closed 3-value list from drifting on every deck the `Deck` class builds; a hand-written python-pptx deck that never went through `Deck` is caught by the QC gate instead. `qc_deck.py` QC-3 (line 210+) still asserts the closed set
 independently, so a hand-written deck fed through QC gets caught even if it never touched
 `Deck`.
 
-**MANDATORY wiring** (from #2, verbatim requirement — do not skip): `disable_autofit(text_frame)` must run on every text frame *before* `set_line_spacing()` is applied, or PowerPoint silently ignores the spacing:
+**MANDATORY wiring** (do not skip): `disable_autofit(text_frame)` must run on every text frame *before* `set_line_spacing()` is applied, or PowerPoint silently ignores the spacing:
 
 ```python
 def disable_autofit(text_frame):
@@ -103,22 +85,22 @@ def set_line_spacing(paragraph, spacing):
 
 ## 4. Paragraph spacing (`space_after`) — CLOSED LIST
 
-No source gives this explicitly for pptx; #9's scattered `p.space_before = Pt(4/6)` calls are the only precedent (measured decks had 14-15 distinct 0-20pt values — clearly ad hoc). `[CHOSEN]` throughout, derived from the CSS guide's `--spacing-*` scale (8/12/20/32/48px) converted at the 72px/in canvas ratio (960px canvas / 13.333in = 72 px/in, i.e. 1px = 1pt at this specific canvas mapping — see §Geometry conversion factor):
+All values are `[CHOSEN]`, derived from a 8/12/20/32 px spacing scale mapped 1 px = 1 pt on a 960x540 px (72 px/in) canvas:
 
 | Role | `space_after` | Basis |
 |------|---------------|-------|
-| Heading → first body line (title to first bullet) | **12pt** | CSS `--spacing-md: 20px` scaled down for pptx's tighter vertical budget (header bar already reserves 1.1in) |
-| Between bullets (same list) | **6pt** | CSS `--spacing-sm: 12px` halved — 2.0x line_spacing already provides most of the visual gap; adding the full 12pt double-counts |
-| Between blocks (bullet list → next textbox/figure) | **16pt** | CSS `--spacing-lg: 32px` halved |
+| Heading → first body line (title to first bullet) | **12pt** | The 20 px step scaled down for pptx's tighter vertical budget (header bar already reserves 1.1in) |
+| Between bullets (same list) | **6pt** | The 12 px step halved — 2.0x line_spacing already provides most of the visual gap; adding the full 12pt double-counts |
+| Between blocks (bullet list → next textbox/figure) | **16pt** | The 32 px step halved |
 | Last paragraph in any text frame | **0pt** | Standard practice — trailing space_after on the final paragraph pushes box-bottom padding for no visual reason and is the single most common cause of "ends too low" in QC |
 | Table row → row (cell-internal) | **0pt** | Row height is controlled by the table geometry, not paragraph spacing |
-| Caption line → source-attribution line (multi-line caption) | **2pt** | Tight — these are visually one unit (caption block), matching the existing `pptx_generation.md` caption-loop pattern which adds no explicit space_before/after between caption lines |
+| Caption line → source-attribution line (multi-line caption) | **2pt** | Tight — these are visually one unit (caption block) |
 
 ---
 
 ## 5. Colors — resolved palette (RGB hex)
 
-Source: `journal-ppt-team.md:474-482` (wins over `create_research_template.py`'s `#1F4E79` scheme per §1 ruling).
+Palette: the default navy/orange scheme (see section 1).
 
 | Role | Hex | RGBColor |
 |------|-----|----------|
@@ -134,11 +116,11 @@ Source: `journal-ppt-team.md:474-482` (wins over `create_research_template.py`'s
 | Table header text | White | `RGBColor(0xFF, 0xFF, 0xFF)` |
 | Table zebra-stripe alt row | light blue tint, `[CHOSEN]` reuse Highlight box `#DBE8F7` at reduced visual role | `RGBColor(0xDB, 0xE8, 0xF7)` |
 
-Deprecated / do not use: `#1F4E79` (COLOR_PRIMARY), `#2E75B6` (COLOR_ACCENT), `#F2F7FC` (COLOR_LIGHT_BG), `#262626` (COLOR_TEXT_DARK), `#808080` (COLOR_GRAY) — all from `create_research_template.py`, superseded.
+Deprecated / do not use: `#1F4E79` (COLOR_PRIMARY), `#2E75B6` (COLOR_ACCENT), `#F2F7FC` (COLOR_LIGHT_BG), `#262626` (COLOR_TEXT_DARK), `#808080` (COLOR_GRAY) — a legacy blue scheme, superseded.
 
 ### Sanctioned derived colors `[ADDED]`
 
-Found as false positives when `qc_deck.py` was run against a real deck (`journal_club_2026-08-23_PHBO.pptx`) — these are legitimate, deliberate design colors that the base 8-color list above never named. Rather than leave the palette check either silently non-enforcing (never checking font colors) or permanently noisy (flagging real, intentional colors on every run), these three are named explicitly and the check stays CRITICAL-eligible for anything still outside the now-11-color set:
+These are legitimate, deliberate design colors that the base 8-color list above does not name. Rather than leave the palette check either silently non-enforcing (never checking font colors) or permanently noisy (flagging real, intentional colors on every run), these three are named explicitly and the check stays CRITICAL-eligible for anything still outside the now-11-color set:
 
 | Role | Hex | RGBColor | Why it exists |
 |------|-----|----------|----------------|
@@ -146,25 +128,25 @@ Found as false positives when `qc_deck.py` was run against a real deck (`journal
 | Strengths heading (Strengths & Limitations slide) | `#2C6E3F` dark green | `RGBColor(0x2C, 0x6E, 0x3F)` | Paired with the existing `#DBE8F7` "key findings" box fill's positive-framing counterpart — Strengths heading uses a green that reads as affirmative, matching the two-column Strengths/Limitations layout already specified in the pipeline. |
 | Limitations heading (Strengths & Limitations slide) | `#A53636` dark red | `RGBColor(0xA5, 0x36, 0x36)` | Paired with the existing `#FDE8E8` "warning" box fill — Limitations heading uses a red that reads as cautionary, consistent with the warning-box color already in the base palette. |
 
-`ALLOWED_HEX` in `qc_deck.py` includes these 3 alongside the base 8. Choice made explicitly here (per team-lead direction, option (a) over weakening the check to WARNING-only for font colors): **naming the colors keeps the palette check strict** rather than permanently downgrading a real check to avoid documenting three legitimate colors.
+`ALLOWED_HEX` in `qc_deck.py` includes these 3 alongside the base 8. Naming them is a deliberate choice over weakening the check to WARNING-only for font colors: **naming the colors keeps the palette check strict** rather than permanently downgrading a real check to avoid documenting three legitimate colors.
 
 ---
 
 ## 6. Geometry
 
-**Conversion factor (styling_guide.md's 960x540px @16:9 → 13.333x7.5in @16:9):** 960px / 13.333in = **72 px/in** exactly (and 540/7.5 = 72, confirms consistency). This is coincidentally the same as the CSS reference pixel-to-point ratio (96px/in webscreen standard is NOT what's used here — this guide's 960x540 canvas is a *slide-dimension* mapping, not a web-DPI mapping). **Do not use the web-standard 1px=0.75pt formula** — that assumes 96 DPI; this guide's own canvas gives 72 px/in, i.e. **1px in the CSS guide = 1pt on the actual slide** at this specific 960x540 authoring size. (Sanity check: CSS `--text-base: 20px` body → 20pt would be oversized against #3's measured 16pt real-deck body; this confirms the CSS guide's font sizes were never the ones actually implemented — #1/#3's pt values, not a mechanical px→pt conversion of #4, are authoritative for font size. The 1px=1pt factor is used ONLY for spacing/margin conversion in §4, not font size, since #1/#3 already give font sizes directly in pt.)
+**Conversion factor:** a 960x540 px authoring canvas maps to 13.333x7.5 in at **72 px/in**, so 1 px = 1 pt of spacing; the web-standard 1 px = 0.75 pt (96 DPI) is not used. This factor applies to spacing and margins only; font sizes are given directly in pt (section 2).
 
 | Parameter | Value |
 |-----------|-------|
 | Slide size | 13.333in x 7.5in (16:9 widescreen) |
 | Header bar height (content/figure slides) | Inches(1.1) |
-| Header bar margin-left / margin-top (title text inside bar) | Inches(0.4) / Inches(0.12) — `pptx_generation.md`; journal-ppt-team.md's own content-slide spec says title at left=0.5",top=0.15" for the **non-figure-template** header — use **0.4/0.12 as the figure-slide-template default, 0.5/0.15 for plain content slides** (both sources kept, distinguished by slide type, not merged into one number since they come from two different concrete templates already in use) |
-| Body/content top edge (no figure) | Inches(1.4) from top (journal-ppt-team.md:663) |
+| Header bar margin-left / margin-top (title text inside bar) | Inches(0.4) / Inches(0.12) for the figure-slide template; plain content slides use 0.5" / 0.15" (distinguished by slide type, not merged into one number) |
+| Body/content top edge (no figure) | Inches(1.4) from top |
 | Figure-slide subtitle position | top Inches(1.15), height Inches(0.4) (was 0.5) |
 | Figure-slide key-point start | top Inches(1.55), height Inches(1.7) for 3 one-line bullets (was 1.7 / 1.3; see §6.1) |
 | Left/right margin | Inches(0.3) minimum from edge (both left and right) |
 | Footer band | y = Inches(7.1) to Inches(7.4) (footer text at 7.1, nothing may cross into it) |
-| **Y-coordinate nothing may cross** | **Inches(7.0)** — hard floor for any content shape (figure, textbox, table); footer zone begins at 7.2 per `journal-ppt-team.md` overlap-prevention rule ("Figure must not extend below Y = 7.0"; QC re-states "No shape should extend below Y = slide_height - 0.5" = 7.0) |
+| **Y-coordinate nothing may cross** | **Inches(7.0)** — hard floor for any content shape (figure, textbox, table); footer zone begins at 7.2 (a figure must not extend below Y = 7.0; QC states it as no shape below slide height - 0.5 = 7.0) |
 | Figure-area fraction — single figure | 55-65% of slide area |
 | Figure-area fraction — full-width/multi-panel | 60-70% of slide (bottom band) |
 | Figure-area fraction — two figures side-by-side | 50% each |
@@ -173,7 +155,7 @@ Found as false positives when `qc_deck.py` was run against a real deck (`journal
 | Figure-to-text gap | >= 0.3in on all sides (overlap-prevention rule) |
 | Caption box height | Inches(0.5) (was 0.75; `journal_print` 0.9), starting Inches(0.06) below figure bottom |
 
-**Authors-slide geometry** (`Deck.authors_slide()` / `_logo_row()`, added 260912): logo row
+**Authors-slide geometry** (`Deck.authors_slide()` / `_logo_row()`): logo row
 top = Inches(4.75), band height = Inches(1.2), each logo centered within a `slot_w * 0.82`
 wide by `band_h` tall bounding box (constrain by whichever of width/height binds first,
 preserving aspect ratio) so wordmarks with very different native aspect ratios (a 7:1 wide
@@ -186,14 +168,14 @@ Inches(0.16) below the band, `footer` role, center-aligned within that logo's sl
 ## 7. Text-fit policy
 
 1. **`disable_autofit()` is mandatory on every text frame** (see §3) — `MSO_AUTO_SIZE` is explicitly NOT the mechanism used for line-spacing correctness; PowerPoint's native autofit and this skill's manual line_spacing are mutually exclusive, and this spec always chooses manual.
-2. `word_wrap = True` on every textbox (both `journal-ppt-team.md`'s Agent 6 checklist and `pptx` skill's generic QA agree).
-3. **When to shrink vs. cut** — priority order per `journal-ppt-team.md`'s Figure-First Layout decision tree (§2 "Layout decision tree" + "Text reduction rules"):
+2. `word_wrap = True` on every textbox .
+3. **When to shrink vs. cut** — priority order (Figure-First layout):
    - First: reduce bullet count (max 3 for figure-sidebar slides, single line each)
    - Second: move detail to speaker notes (never delete content — relocate it)
    - Third (only if figure is self-explanatory): drop to caption-only, zero bullets
-   - Font-size shrinking is **not** in the approved toolkit for body/bullet text — the type scale in §2 is closed; an agent must not invent a 13pt or 15pt to "make it fit." Only the caption/footer sizes (9-9.5pt) are treated as a fixed floor, never shrunk further (`pptx_generation.md`'s Agent 6 QC: "Zero fonts < 10pt excluding footer" — footer/caption are the sanctioned exception already inside the type scale).
-4. **Overflow estimation before rendering** (English text, no CJK metrics needed): use PIL `ImageFont.getbbox` or a simple char-count heuristic — `journal-ppt-team.md` gives the operative per-slide word budget instead of a pixel estimator: **max 40-50 words per slide** (excluding title/caption), **max 6-8 bullets**, **each figure-sidebar bullet <= 1 line**. Treat "1 line" as ~45-55 characters at 14pt in a ~5.5in-wide sidebar (Inches(5.5) at 14pt Arial ~ 9-10 chars/inch) — if a bullet string exceeds ~50 characters, shorten it at write time rather than letting PowerPoint wrap it to 2 lines.
-5. Picture minimum-size enforcement (Agent 6, `journal-ppt-team.md`): every inserted picture >= 3in in at least one dimension; if smaller, scale up via `Inches(5) / max(shape.width, shape.height)` maintaining aspect ratio — never stretch non-uniformly. **Exception: attribution logos** (`Deck.authors_slide()`'s institution/company logo row) are a different content class from a results/scheme figure and are exempt from this floor — a 4-6-logo row at legible badge size (style_spec.md §Authors-slide geometry below) would blow past the slide width if each logo were forced to 3in. `Deck._logo_row()` marks every logo picture's `shape.name` as `"logo:<stem>"` and `qc_deck.py`'s QC-11 reads that marker to apply the exemption — never rename a logo picture shape away from that prefix, or QC-11 will (correctly) flag it as an undersized figure.
+   - Font-size shrinking is **not** in the approved toolkit for body/bullet text — the type scale in §2 is closed; an agent must not invent a 13pt or 15pt to "make it fit." Only the caption/footer sizes (9-9.5pt) are treated as a fixed floor, never shrunk further (QC rule: zero fonts below 10 pt excluding footer; footer and caption are the sanctioned exceptions already inside the type scale).
+4. **Overflow estimation before rendering** (English text, no CJK metrics needed): use PIL `ImageFont.getbbox` or a simple char-count heuristic — the operative per-slide word budget replaces a pixel estimator: **max 40-50 words per slide** (excluding title/caption), **max 6-8 bullets**, **each figure-sidebar bullet <= 1 line**. Treat "1 line" as ~45-55 characters at 14pt in a ~5.5in-wide sidebar (Inches(5.5) at 14pt Arial ~ 9-10 chars/inch) — if a bullet string exceeds ~50 characters, shorten it at write time rather than letting PowerPoint wrap it to 2 lines.
+5. Picture minimum-size enforcement: every inserted picture >= 3in in at least one dimension; if smaller, scale up via `Inches(5) / max(shape.width, shape.height)` maintaining aspect ratio — never stretch non-uniformly. **Exception: attribution logos** (`Deck.authors_slide()`'s institution/company logo row) are a different content class from a results/scheme figure and are exempt from this floor — a 4-6-logo row at legible badge size (style_spec.md §Authors-slide geometry below) would blow past the slide width if each logo were forced to 3in. `Deck._logo_row()` marks every logo picture's `shape.name` as `"logo:<stem>"` and `qc_deck.py`'s QC-11 reads that marker to apply the exemption — never rename a logo picture shape away from that prefix, or QC-11 will (correctly) flag it as an undersized figure.
 
 ---
 
@@ -201,7 +183,7 @@ Inches(0.16) below the band, `footer` role, center-aligned within that logo's sl
 
 - **Species names**: always italic — *Escherichia coli*, first mention full then *E. coli* thereafter. Never roman.
 - **Gene names**: italic lowercase — *xylA*, *gldA*. **Protein/enzyme names**: roman, capitalized/all-caps — XylA, GDH (no italics).
-- **Origin-prefix italics on engineered-enzyme labels**: only the 2-letter genus prefix is italic, the rest roman — *Ec*Adh, *Bs*Ldh, *Sc*Pgk (single mathtext/run block, not two separate runs — matches the matplotlib `enz()` helper convention in `academic-term-rules` §20 and a project-local `FIGURE_STYLE.md`, kept consistent between figure and slide text). Do **not** italicize the whole token (`$Sc$Pgk` wrong) and do **not** bold the suffix.
+- **Origin-prefix italics on engineered-enzyme labels**: only the 2-letter genus prefix is italic, the rest roman — *Ec*Adh, *Bs*Ldh, *Sc*Pgk (single mathtext/run block, not two separate runs — matches the matplotlib enzyme-label helper convention in `academic-term-rules` §20, kept consistent between figure and slide text). Do **not** italicize the whole token (`$Sc$Pgk` wrong) and do **not** bold the suffix.
 - **D-/L- sugar stereodescriptors are roman, never italic** — D-glucose, L-arabinose (common confusion with the genus-prefix italic rule above; these are a different category).
 - **Sub/superscripts**: NAD⁺, NADP⁺, H₂O₂, CO₂, Mg²⁺, Km (K subscript m, K itself italic), kcat (k subscript cat, k italic), Vmax (V subscript max, V italic). Never plain-text `NAD+`, `H2O2`, `Km`, `kcat`.
 - **Units**: always a space between number and unit — 5 μM not 5uM, 30 °C not 30°C (space before ° too), 50 mM not 50mM. μ not u/µ-lookalike ASCII.
@@ -294,7 +276,7 @@ for i, slide in enumerate(prs.slides, start=1):
                 f"Slide {i}: picture below 3in minimum dimension"
 
     # QC-12: colors — every solid fill / font color must be from the resolved palette (§5)
-    ALLOWED_HEX = {"1A355E", "E86A1A", "333333", "2E5E9B", "666666",   # per THEME since 261004, see §10
+    ALLOWED_HEX = {"1A355E", "E86A1A", "333333", "2E5E9B", "666666",   # per THEME see §10
                    "DBE8F7", "FDE8E8", "FFFFFF"}
     # walk run.font.color.rgb and shape.fill.fore_color.rgb where color_type == MSO_THEME_COLOR.NONE
     # (implementation: wrap in try/except — not all shapes have an explicit solid fill)
@@ -311,30 +293,31 @@ Additional non-pptx-native checks (run separately, not python-pptx assertions):
   boundary-aware anchoring pipeline.md Phase 2 Step 5b already requires (a blind
   `str.replace` corrupts ordinary words), so this sub-check is tracked as a deferred unit,
   not silently dropped.
-  (b) origin-prefix italic candidate scan (`ORIGIN_PREFIX_CANDIDATE_RE`, added 260912):
+  (b) origin-prefix italic candidate scan (`ORIGIN_PREFIX_CANDIDATE_RE`):
   academic-term-rules §2's named 8-prefix table (Bs/Ec/Ps/Pf/Gc/Ao/Sc/Lp/Ag) is not
-  exhaustive — the IRED-deck build hit `AspRedAm` (3-letter prefix, not on that list). A
+  exhaustive — a label can carry a 3-letter prefix that is not on that list. A
   shape-based heuristic (`<CapLetter><1-3 lowercase><CapLetter><rest>`) catches the general
-  pattern instead of a fixed list, with a small allowlist (RedAm, IREDs, NADPH, NADH) for
+  pattern instead of a fixed list, with a small allowlist (NADPH, NADH, FADH) for
   measured false positives. **WARNING-only, never CRITICAL** — the heuristic cannot
   distinguish a genuine genus-prefix label from a coincidental CamelCase token, so it flags
   for human/Academic-QC-agent confirmation rather than asserting a verdict.
+- **QC-21** (caption placement, WARNING, implemented `qc_deck.py`): a figure slide whose textbox above the picture opens with a figure label (`Fig. N |`, `Fig. N:`, `Figure N`) while the caption box under the picture holds only a source line (`Author et al. 2024, Fig. 2`) = the paper caption was passed as `subtitle`; move it into `caption_text` (§6 caption box). `subtitle` is an optional one-line takeaway.
 - **QC-16** (markitdown content pass, from `pptx` skill QA): `python -m markitdown output.pptx | grep -iE "xxxx|lorem|ipsum|this.*(page|slide).*layout"` — any hit is a leftover-placeholder defect.
 - **QC-17** (visual, subagent-based, from `pptx` skill QA): render each slide to PNG (`scripts/thumbnail.py` or PowerPoint COM `Slide.Export`) and have a fresh-eyes subagent check overlap, overflow, low-contrast, uneven-gap issues per the `pptx` skill's visual-QA prompt template.
 
 ---
 
-## Summary of conflicts arbitrated
+## Summary of rulings
 
-1. **Colors**: `journal-ppt-team.md` (#1A355E/#E86A1A/#333333/#2E5E9B; the gray #888888 became #666666 on 261004) wins over `create_research_template.py` (#1F4E79 scheme) — the newer source explicitly instructs overriding the template's colors.
-2. **Body bullet size 14 vs 16pt**: not merged — kept as two roles (figure-sidebar=14pt, text-only-slide body=16pt), since both are independently attested by name in different sources for genuinely different layout contexts.
-3. **Line spacing values**: `journal-presentation-maker/SKILL.md` is the sole source (others are silent) — followed in structure; the body value moved 1.5 -> 2.0 on 261004 per memory S2 (2.0 body / 1.0 caption / 1.0-1.2 references, midpoint 1.15 chosen).
-4. **CSS px sizes vs pt sizes**: the CSS `styling_guide.md` font-size scale (14-48px) is NOT used for font sizing — it predates the pptx conversion and was never validated against the actual measured pt table in `pptx_generation.md`; only its *line-height ratios* (1.2-1.6) and *spacing scale* (8-48px, used at 1px=1pt for space_after) are carried forward.
-5. **Generic `pptx` skill's design guidance** (font pairing beyond Arial, no accent lines under titles) is ruled inapplicable — that skill targets general pitch decks and directly contradicts the academic-deck mandates (Arial-only, header bar as an intentional accent element) in the higher-authority sources.
+1. **Colors**: the navy/orange palette of section 5 (the gray #888888 became #666666 for contrast).
+2. **Body bullet size 14 vs 16 pt**: kept as two roles (figure-sidebar = 14 pt, text-only body = 16 pt).
+3. **Line spacing**: body 2.0 / caption 1.0 / references 1.15.
+4. **Font sizes**: only the section 2 list; web px sizes are never converted mechanically. Only spacing ratios (1 px = 1 pt) are reused.
+5. **Generic presentation design guidance** is inapplicable (Arial only; the header bar is an intentional accent element).
 
 ---
 
-## 6.1 Vertical budget at 2.0 line spacing (re-derived 261004)
+## 6.1 Vertical budget at 2.0 line spacing 
 
 Line height in PowerPoint = pt x 1.2 (conservative Arial factor; measured 1.15) x `line_spacing`.
 `Deck.fit_check()` and `Deck.key_points_height()` use the same formula, so the numbers below are
@@ -360,7 +343,7 @@ instead of silently overflowing (the old code upscaled past `Y_FLOOR`). Verified
 
 ---
 
-## 10. Themes (added 261004)
+## 10. Themes 
 
 `Deck(theme="navy_lab")`. A theme = palette + header style + a few layout flags (`Theme` dataclass,
 `THEMES` registry in `deck_builder.py`). The type scale (§2), line spacing (§3) and `space_after` (§4)
@@ -380,7 +363,7 @@ where a theme lists it in `extra_sizes` (`mono_one`, `swiss_grid`, `metric_first
 ### 10.1 Contrast discipline (all themes)
 
 Every text role must reach **>= 4.5:1** against every fill it can sit on, or **>= 3:1 only when the role is
->= 18 pt bold** (`required_contrast()`). Measured on 261004: accent #E86A1A on white = 3.23:1 and caption/footer
+>= 18 pt bold** (`required_contrast()`). Measured: accent #E86A1A on white = 3.23:1 and caption/footer
 #888888 on white = 3.54:1 (both below AA). Consequences: caption/footer are now #666666 (5.74:1); the orange
 accent is used only by `stat_number` (20 pt bold) and non-text graphics (title divider) — never for small text.
 `tests/test_themes.py` computes the ratio for every (role color, background) pair of every theme, and
@@ -388,13 +371,13 @@ accent is used only by `stat_number` (20 pt bold) and non-text graphics (title d
 
 ---
 
-## 11. Lab standards restored (memory S3 / S4 / S7)
+## 11. Required slide types and tools
 
 | Std | Rule | Implementation |
 |-----|------|----------------|
 | S3 | Reactions slide, journal mode, **directly after Background**, before Approach/Methods; reaction structures taken from the paper's figures, **zero bullets** | `Deck.reactions_slide(title, fig_paths, caption_text)` (1-3 figures side by side, pictures named `reaction:*`); `qc_deck.py` WARNs "S3" when a >=6-slide deck has no such picture (ignored with `--research-mode`) |
 | S4 | Comparison with prior work = the source figure embedded, never a text list of numbers | `Deck.prior_work_slide(title, fig_path, caption_text, note=None)` (pictures named `prior:*`) |
-| S7 | Figure extraction by PDF image block (`type == 1`), caption-free, 300 DPI | `scripts/extract_figures.py` (PyMuPDF); complements `~/.claude/skills/pptx/scripts/extract_figures.py` (whitespace auto/manual) and `paper_download.md` (`extract_image`), which stay as fallbacks for vector-only schemes |
+| S7 | Figure extraction by PDF image block (`type == 1`), caption-free, 300 DPI | `scripts/extract_figures.py` (PyMuPDF); whitespace-based cropping and `paper_download.md` (`extract_image`) stay as fallbacks for vector-only schemes |
 
 ### 10.2 Adding a theme (data-only recipe)
 
@@ -422,7 +405,7 @@ the title sits on `header_bg`), `headline` (plain title), `rule` (title + thin r
 `deco:sidebar`, exempt from the margin/floor check), `none` (no title drawn). Do not add sizes: `extra_sizes`
 must be a subset of `EXTRA_SIZES_DOC` (= {54}); `Theme.__post_init__` raises otherwise.
 
-### 10.3 Theme catalog (261004: 22 added from the marketing/brand survey)
+### 10.3 Theme catalog (22 added from a marketing/brand survey)
 
 Every theme has `family` (core | editorial | movement | brand | marketing | korean | research), `provenance` (see below), a one-line `description`
 (mood + best use) and `flat_note` (which decoration of the source style is NOT implemented: offset shadows,
@@ -434,7 +417,7 @@ rule/fill/shape, never by a text role; Highlight-Grey uses the darkened #B84F00.
 blueprint, carbon_dark) and tinted grounds (ft_salmon_paper, bauhaus, memphis, neo_minimal, ink_violet,
 miri_beige_navy, sanger_blue, nasa, carbon_light, metric_first) put figures on `Theme.plate` (generic, no name check).
 
-#### Provenance of the palettes (`Theme.provenance`, 261004)
+#### Provenance of the palettes (`Theme.provenance`)
 
 The 22 themes of 10.3 are color and header-style variants of ONE layout: they are not distinct designs. Each carries
 `provenance`, the honest answer to "where do these hex values come from?". `--list-themes` prints it.
@@ -451,7 +434,7 @@ The 22 themes of 10.3 are color and header-style variants of ONE layout: they ar
 Do not present a `described` or `unverified` theme as a faithful copy of its namesake. Structural variety comes from
 the layouts (`layouts_*.md`), not from themes. Evidence notes: a local style-research note (not shipped).
 
-### 10.4 Family `research` (261004, palettes read from real downloaded templates)
+### 10.4 Family `research` (palettes taken from public conference templates)
 
 `ucsd_navy_yellow` (UCSD thesis-defense template, MIT: navy #182B49, yellow #FFCD00 only as rule or fill),
 `k105_navy` (lab group-meeting template, MIT, origin unverified: slate navy #32497B, sky blue #5B9BD5 only as fill),

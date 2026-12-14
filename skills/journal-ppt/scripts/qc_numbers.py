@@ -2,13 +2,30 @@
 """
 qc_numbers.py -- number-verification gate for journal-ppt decks.
 
-Compares every numeric claim on the slides (NOT the speaker notes) against the
+Compares every numeric claim on the slides AND in the speaker notes against the
 numbers recorded in content_analysis.json, the "number-verification checkpoint"
 of references/pipeline.md (Phase 2 Step 5 / Step 7) and SKILL.md
 "Content-integrity rules".
 
 Usage:
-    python qc_numbers.py deck.pptx --source content_analysis.json [--ledger out.json] [--strict]
+    python qc_numbers.py deck.pptx --source content_analysis.json [--ledger out.json]
+                         [--strict] [--no-notes]
+
+WHAT A PASS DOES AND DOES NOT MEAN (read before trusting a CLEAN verdict)
+    A MATCH says the value exists somewhere in the source with a compatible unit.
+    It does NOT say the slide uses that value for the right thing: _match_exact()
+    compares value and unit, never meaning. An independent
+    verifier can find wrong claims this gate cannot catch, because most are
+    attribution errors (right number, wrong run / wrong index range / wrong item
+    count) and some live in the speaker notes.
+    Two things came out of that and are now part of the contract:
+      - the notes are scanned (scope='notes'); the presenter reads them aloud, so a
+        wrong number there is a wrong statement in the talk;
+      - every MATCH carries an `attribution` field (ok | ambiguous | unchecked, and
+        None for notes), reported as advisory. Attribution is still a human or
+        independent-verifier job -- this gate only says where it is unknown.
+
+Status per claim (slide or notes)
 
 Status per slide number
     MATCH             in source with same value+unit (unit conversion and honest
@@ -32,9 +49,12 @@ Exit codes (shared verification-gates contract)
     2 = BLIND: no source numbers, no slide numbers, unreadable/invalid inputs.
         Never read a 2 as a pass.
 
-The ledger JSON lists every slide number with slide, value, unit, context,
-status, source ref and nearest source candidate, plus the numbers ignored as
-trivial (with the rule that ignored them), so a verifier can audit the scope.
+The ledger JSON lists every claim with slide, scope (slide|notes), value, unit,
+context, status, source ref, attribution, matched_source_refs and the nearest
+source candidate, plus the numbers ignored as trivial (with the rule that ignored
+them), so a verifier can audit the scope. `notes_scanned` and `n_notes_claims`
+record whether the notes were covered at all: a ledger with notes_scanned false
+has left every spoken number unverified.
 """
 from __future__ import annotations
 
@@ -106,6 +126,58 @@ class Unit:
 NO_UNIT = Unit("", frozenset(), 1.0)
 
 
+def _is_hangul(ch: str) -> bool:
+    return "가" <= ch <= "힣" or "㄰" <= ch <= "㆏"
+
+
+# Korean unit words that a presenter writes after a number in the speaker notes.
+# Longest match wins, so '중량퍼센트' is read before '퍼센트'.
+_KO_UNITS: tuple[tuple[str, str], ...] = (
+    ("중량퍼센트", "%"), ("퍼센트포인트", "%"), ("퍼센트", "%"), ("프로", "%"),
+    ("그램퍼리터", "g/L"), ("그램", "g"), ("밀리리터", "mL"), ("리터", "L"),
+    ("시간", "h"), ("도씨", "°C"),
+    ("배", "fold"), ("나노미터", "nm"), ("마이크로미터", "um"), ("킬로그램", "kg"),
+)
+# Korean counters: the number is a tally ('캠페인 여덟 번', '1000개'), not a measurement.
+_KO_COUNTERS: tuple[str, ...] = (
+    "분의", "번째", "번", "개월", "개국", "개", "회", "차례", "명", "쪽", "장", "줄", "가지",
+    "건", "종", "군데", "단계", "차", "위", "항", "절", "판",
+)
+# Korean magnitude words. '2100억' is 2.1e11 and '4만 8천' is 48,000, but the source file
+# is written in English scale words ('$210 billion'), so expanding them here would invent
+# a claim that can never match. Ignore them explicitly instead of emitting a wrong value.
+_KO_MAGNITUDE: tuple[str, ...] = ("조", "억", "만", "천", "백", "십")
+# Date/ordinal particles: '2026년', '11월', '2일'.
+_KO_DATE: tuple[str, ...] = ("년대", "년", "월", "일자", "일")
+# Korean notes write the minus sign as a word: '마이너스 9.4퍼센트'.
+_KO_MINUS = re.compile(r"마이너스\s*(?=[0-9.])")
+
+
+def _korean_suffix(text: str, end: int):
+    """Read the Hangul run after a number.
+
+    Returns (unit, ignore_rule, new_end):
+      - (Unit, None, end_of_unit_word)  a real unit -> keep the claim
+      - (None, 'korean_counter'|'korean_magnitude'|'korean_date', end)  -> drop it
+      - (None, None, end)  plain particle ('를', '이', '에서') -> keep as a bare number
+    """
+    for word, canon in _KO_UNITS:
+        if text.startswith(word, end):
+            u = parse_unit(canon)
+            if u is not None:
+                return u, None, end + len(word)
+    for word in _KO_MAGNITUDE:
+        if text.startswith(word, end):
+            return None, "korean_magnitude", end
+    for word in _KO_COUNTERS:
+        if text.startswith(word, end):
+            return None, "korean_counter", end
+    for word in _KO_DATE:
+        if text.startswith(word, end):
+            return None, "korean_date", end
+    return None, None, end
+
+
 def parse_unit(text: str | None) -> Unit | None:
     """Parse '(µ)M', 'mg/mL', 's⁻¹·mM⁻¹', '%' ... Returns None when text is not
     a recognized unit (so 'salts' or 'ligands' are never mistaken for units)."""
@@ -160,6 +232,7 @@ class Num:
     # location (slide side)
     slide: int = 0
     shape: str = ""
+    scope: str = "slide"        # slide | notes -- where on the deck this claim was read
     context: str = ""
     paragraph: str = ""
     # location (source side)
@@ -190,7 +263,7 @@ _TOKEN_RE = re.compile(
 )
 _UNIT_RE = re.compile(
     rf"(?P<sp>{_SP}?)(?P<u>[A-Za-zµμ°%‰]+(?:\^?-?[0-9]+|[⁻⁺]?[{_SUPDIG}]+)?"
-    rf"(?:(?:[/·⋅*]|{_SP}(?=[A-Za-zµμ]+(?:\^-|⁻)))[A-Za-zµμ]+(?:\^?-?[0-9]+|[⁻⁺]?[{_SUPDIG}]+)?)*)"
+    rf"(?:(?:[/·⋅*]|{_SP}(?=[A-Za-zµμ]+(?:\^-|⁻|-[0-9])))[A-Za-zµμ]+(?:\^?-?[0-9]+|[⁻⁺]?[{_SUPDIG}]+)?)*)"
 )
 _PCT_RE = re.compile(rf"{_SP}?(?P<u>[%‰])")
 _DEG_RE = re.compile(rf"{_SP}?(?P<u>°{_SP}?[CF]|℃)(?![A-Za-z])")
@@ -270,7 +343,13 @@ def _find_unit(text: str, pos: int):
         unit = parse_unit(u_text)
         if unit is not None and not unit.empty:
             return unit, end, False
-        # 'mg/mL/x' style: retry with the part before the last separator
+        # 'mM mutant-2': a space-joined tail that is not a unit ("mA cm-2" is one, "mutant-2" is
+        # not) -> keep the unit before the last space instead of losing the whole unit
+        cut = max(u_text.rfind(c) for c in " \u2009\u00a0\u202f")
+        if cut > 0:
+            head = parse_unit(u_text[:cut])
+            if head is not None and not head.empty:
+                return head, m.start("u") + cut, False
         return None
     return None
 
@@ -325,8 +404,14 @@ def extract_numbers(text: str, *, whole_text_bare_ok: bool = True, small_bare_ok
             kind, forced_unit = "ph", "pH"
         else:
             # identifier guard: 'T4', 'Cas9', 'ZIF-8', 'BL21', '_3'
-            if s > 0 and (text[s - 1].isalpha() or text[s - 1] == "_" or
-                          (text[s - 1] in "-‑" and s > 1 and text[s - 2].isalpha())):
+            # a decimal number with a unit glued to a letter prefix ('Pk4.50 mA cm-2') is a
+            # measurement, not an identifier: split the prefix off
+            glued = False
+            if not is_sci and decimals and s > 0 and text[s - 1].isalpha():
+                fu = _find_unit(text, e)
+                glued = fu is not None and not fu[2]
+            if not glued and s > 0 and (text[s - 1].isalpha() or text[s - 1] == "_" or
+                                        (text[s - 1] in "-‑" and s > 1 and text[s - 2].isalpha())):
                 ignored.append({"raw": m.group(0), "rule": "identifier", "context": _clean_context(text, s, e)})
                 continue
         # sign
@@ -386,7 +471,22 @@ def extract_numbers(text: str, *, whole_text_bare_ok: bool = True, small_bare_ok
                     end = end2
         # unit-less number glued to letters or hyphen-modifier: '3D', '96-well', '2nd'
         if unit.empty and not forced_unit and not extras:
-            if end < len(text) and text[end].isalpha():
+            if end < len(text) and _is_hangul(text[end]):
+                # Korean speaker notes: Hangul after a digit is a unit or a particle,
+                # never an identifier suffix. str.isalpha() is True for Hangul, so the
+                # attached_letters rule below used to swallow EVERY number in the notes
+                # (most notes numbers were ignored). Read the Hangul
+                # run instead.
+                ko_unit, ko_rule, ko_end = _korean_suffix(text, end)
+                if ko_rule:
+                    ignored.append({"raw": m.group(0), "rule": ko_rule,
+                                    "context": _clean_context(text, s, e)})
+                    continue
+                if ko_unit is not None:
+                    unit, end, own_end = ko_unit, ko_end, ko_end
+                    if ko_unit.canon == "fold":
+                        kind = "fold"
+            elif end < len(text) and text[end].isalpha():
                 ignored.append({"raw": m.group(0), "rule": "attached_letters",
                                 "context": _clean_context(text, s, e)})
                 continue
@@ -475,7 +575,9 @@ def read_deck(path: str | Path):
     for si, slide in enumerate(prs.slides, 1):
         for sh in _iter_shapes(slide.shapes):
             name = sh.name
-            if _is_footer_placeholder(sh):
+            # source note = page/figure refs; footnote = abbreviation expansions / a units convention.
+            # Neither is a numeric claim about the paper's results.
+            if _is_footer_placeholder(sh) or name in ("source_note", "footnote"):
                 continue
             if getattr(sh, "has_text_frame", False) and sh.has_text_frame:
                 whole = sh.text_frame.text
@@ -493,8 +595,38 @@ def read_deck(path: str | Path):
     return units, notes, n_slides
 
 
+def extract_notes_numbers(notes: dict[int, str]) -> tuple[list[Num], list[dict]]:
+    """Extract numeric claims from the speaker notes (scope='notes').
+
+    The presenter says these numbers out loud, so an unverified notes number is a
+    wrong statement in the talk -- exactly the gap that let a wrong campaign
+    attribution ship in the speaker notes of a measured deck while the slide body
+    passed clean. Returns (claims, ignored) with the same shapes
+    extract_slide_numbers uses, so classify() can take either list unchanged.
+
+    The notes are Korean prose, so the trivial-number rules of extract_numbers()
+    (figure/table refs, years, citations, small bare integers) do most of the
+    filtering. Korean numerals ('2100억', '4만 8천') are NOT parsed
+    (they are dropped, see _KO_MAGNITUDE), a known gap.
+    """
+    claims: list[Num] = []
+    ignored: list[dict] = []
+    for si, text in sorted(notes.items()):
+        if not text or not text.strip():
+            continue
+        cs, ig = extract_numbers(_KO_MINUS.sub("-", text))
+        for c in cs:
+            c.slide, c.shape, c.scope = si, "notes", "notes"
+            claims.append(c)
+        for i in ig:
+            i.update({"slide": si, "shape": "notes", "scope": "notes"})
+            ignored.append(i)
+    return claims, ignored
+
+
 def extract_slide_numbers(path: str | Path):
-    """Extract numeric claims from slide text (never notes).
+    """Extract numeric claims from slide text (scope='slide'; notes are returned
+    separately so extract_notes_numbers() can classify them).
 
     Returns (claims, ignored, notes, n_slides, slide_text) where slide_text maps
     slide index -> concatenated visible text (used for caveat detection).
@@ -700,6 +832,13 @@ def build_source(data: dict) -> list[Num]:
     for j, e in enumerate(data.get("extra_numbers", []) or []):
         out.append(_structured(e["value"], e.get("unit"), e.get("operator"), f"extra_numbers[{j}]",
                                e.get("source", "")))
+        # Scan the prose of `source` too, exactly as validated_numbers[].source is scanned.
+        # Originally only the numeric `value` was read here, so a figure quoted in the
+        # prose ("the Methods quote the range as 0.86-0.90") was invisible to the gate --
+        # and a JSON number cannot carry trailing zeros (0.90 loads as 0.9), so the prose
+        # is the ONLY place a value's typed precision survives.
+        if e.get("source"):
+            add_text(e["source"], f"extra_numbers[{j}].source")
     # abstract-vs-results disagreement flagged in validation_warnings
     for j, w in enumerate(data.get("validation_warnings", []) or []):
         if _CONFLICT_RE.search(w):
@@ -921,16 +1060,76 @@ def _has_marker(c: Num, notes_text: str) -> bool:
     return False
 
 
+_ATTR_STOP = frozenset("""
+the a an and or of for to in on at by with from as is are was were be been that this these those
+its it their there than then so such not no which who whose when where while per via over under
+about into out up down off between each both all any some more most less least other another same
+value values number numbers total about approx approximately e.g eg i.e ie etc vs versus
+""".split())
+_ATTR_WORD = re.compile(r"[A-Za-z][A-Za-z0-9'%/+-]{2,}")
+# build_source() splits ONE source entry into several Num rows
+# (validated_numbers[3].value, .source, .claim, .alt_value, .alt_source). They are the
+# same claim, so collapse the field suffix before asking whether several ENTRIES matched.
+_ATTR_FIELD = re.compile(r"\.(value|alt_value|source|alt_source|claim)$")
+
+
+def _entry_ref(ref: str) -> str:
+    return _ATTR_FIELD.sub("", ref or "")
+
+
+def _content_words(text: str) -> set[str]:
+    """Lowercased content words of a context string, for attribution overlap."""
+    return {w.lower() for w in _ATTR_WORD.findall(text or "")} - _ATTR_STOP
+
+
+def _attribution(c: Num, matched: list[Num]) -> tuple[str, list[str]]:
+    """Say whether a MATCH is also attributed, not merely equal in value.
+
+    _match_exact() compares value and unit only, so a claim MATCHes any source
+    entry carrying the same number. That makes `source_ref` a value link, never a
+    provenance link: a '40' meaning a grid dimension was reported
+    MATCH against an unrelated source entry that also held 40. This check reads the two context strings
+    and reports:
+      ok         - the claim's context shares a content word with the source entry
+      ambiguous  - the value matched several source entries that disagree in wording
+      unchecked  - no shared content word, so which entry this came from is unknown
+    Advisory only (it never sets severity), and slide-scope only: the notes are
+    Korean while the source file is English, so a notes claim can never share a
+    content word and would be reported 'unchecked' every time (measured on the
+    measured deck). A terse slide fragment may also legitimately not repeat the
+    source's wording, which is why this never fails the run.
+    """
+    if c.scope != "slide":
+        return (None, sorted({_entry_ref(s.ref) for s in matched if s.ref}))
+    refs = sorted({_entry_ref(s.ref) for s in matched if s.ref})
+    cw = _content_words(c.context or c.raw)
+    # Only the entry's PROSE counts. s.ref is a JSON path ("validated_numbers[1]"),
+    # whose own tokens would otherwise look like shared vocabulary.
+    src_words = [_content_words(s.context or "") for s in matched]
+    if not cw or not any(src_words):
+        # Nothing on one side to compare with (a bare figure caption, or a source entry
+        # whose claim is just "3 h"). That is NOT a mismatch, it is not assessable --
+        # report None so the advisory band stays about real wording disagreements.
+        return (None, refs)
+    overlapping = [s for s, sw in zip(matched, src_words) if cw & sw]
+    if not overlapping:
+        return ("unchecked", refs)
+    if len({_entry_ref(s.ref) for s in overlapping if s.ref}) > 1:
+        return ("ambiguous", refs)
+    return ("ok", refs)
+
+
 def classify(claims: list[Num], source: list[Num], notes: dict[int, str] | None = None,
              slide_text: dict[int, str] | None = None) -> list[dict]:
-    """Classify every slide claim; returns ledger rows (dicts)."""
+    """Classify every claim (slide or notes scope); returns ledger rows (dicts)."""
     notes = notes or {}
     slide_text = slide_text or {}
     rows: list[dict] = []
     for c in claims:
-        row = {"slide": c.slide, "shape": c.shape, "raw": c.raw, "value": c.value, "unit": c.unit.canon,
-               "kind": c.kind, "operator": c.operator or None, "context": c.context}
+        row = {"slide": c.slide, "shape": c.shape, "scope": c.scope, "raw": c.raw, "value": c.value,
+               "unit": c.unit.canon, "kind": c.kind, "operator": c.operator or None, "context": c.context}
         status, reason, ref, cand = None, "", None, None
+        attribution, attr_refs = None, []
 
         # 1. MATCH (possibly onto a conflicting source number)
         matches = [(s, n) for s in source if (n := _match_exact(c, s)) is not None]
@@ -943,6 +1142,7 @@ def classify(claims: list[Num], source: list[Num], notes: dict[int, str] | None 
                 s, n = sorted(matches, key=lambda x: (x[0].conflict, x[1] != ""))[0]
                 status, reason, ref, cand = "MATCH", (n or "exact") + (
                     "; conflict caveated on slide" if s.conflict else ""), s.ref, s
+                attribution, attr_refs = _attribution(c, [m for m, _ in matches])
         else:
             # 2. strong near-miss -> DRIFT
             strong, weak = [], []
@@ -971,6 +1171,9 @@ def classify(claims: list[Num], source: list[Num], notes: dict[int, str] | None 
                     cand = min(comp, key=lambda s: _distance(c, s)) if comp else None
         row.update({"status": status, "severity": STATUS_SEVERITY[status], "reason": reason,
                     "source_ref": ref,
+                    # source_ref is a VALUE link, not provenance; `attribution` says whether
+                    # the context was also checked. None for non-MATCH rows.
+                    "attribution": attribution, "matched_source_refs": attr_refs,
                     "nearest_source": _candidate_json(cand, reason if status == "DRIFT" else "",
                                                       _distance(c, cand) if cand else None)})
         rows.append(row)
@@ -982,7 +1185,7 @@ def classify(claims: list[Num], source: list[Num], notes: dict[int, str] | None 
 # ---------------------------------------------------------------------------
 
 def run(deck: str | Path, source_path: str | Path, ledger_path: str | Path | None = None,
-        strict: bool = False) -> tuple[int, dict]:
+        strict: bool = False, scan_notes: bool = True) -> tuple[int, dict]:
     ledger: dict = {"tool": "qc_numbers", "deck": str(deck), "source": str(source_path)}
     try:
         source = load_source(source_path)
@@ -1003,7 +1206,11 @@ def run(deck: str | Path, source_path: str | Path, ledger_path: str | Path | Non
                        "claims": [], "ignored": ignored})
         _write_ledger(ledger, ledger_path)
         return EXIT_BLIND, ledger
-    rows = classify(claims, source, notes, slide_text)
+    note_claims, note_ignored = extract_notes_numbers(notes) if scan_notes else ([], [])
+    ledger["notes_scanned"] = bool(scan_notes)
+    ledger["n_notes_claims"] = len(note_claims)
+    rows = classify(claims + note_claims, source, notes, slide_text)
+    ignored = ignored + note_ignored
     counts: dict[str, int] = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
@@ -1037,6 +1244,10 @@ def format_report(ledger: dict) -> str:
     lines.append(f"slides={ledger['n_slides']} source_numbers={ledger['n_source_numbers']} "
                  f"claims={len(ledger['claims'])} ignored={len(ledger['ignored'])}")
     lines.append("counts: " + ", ".join(f"{k}={v}" for k, v in sorted(ledger["counts"].items())))
+    if ledger.get("notes_scanned"):
+        lines.append(f"speaker notes scanned: {ledger.get('n_notes_claims', 0)} numeric claim(s)")
+    else:
+        lines.append("speaker notes NOT scanned (--no-notes): their numbers are unverified")
     for sev in ("CRITICAL", "WARNING"):
         rows = [r for r in ledger["claims"] if r["severity"] == sev]
         if rows:
@@ -1044,8 +1255,33 @@ def format_report(ledger: dict) -> str:
             for r in rows:
                 nc = r.get("nearest_source")
                 near = f"  nearest source: {nc['value']:g} {nc['unit']} @ {nc['ref']}" if nc else ""
-                lines.append(f"  slide {r['slide']:>2} [{r['status']}] {r['raw']!r} ({r['reason']}){near}\n"
+                where = "notes" if r.get("scope") == "notes" else "slide"
+                lines.append(f"  {where} {r['slide']:>2} [{r['status']}] {r['raw']!r} ({r['reason']}){near}\n"
                              f"           ...{r['context']}...")
+    # Advisory: a MATCH proves the VALUE exists in the source, not that it is used
+    # in the right place. These rows are the ones whose attribution stayed unchecked.
+    unchecked = [r for r in ledger["claims"] if r.get("attribution") == "unchecked"]
+    ambiguous = [r for r in ledger["claims"] if r.get("attribution") == "ambiguous"]
+    n_notes_match = sum(1 for r in ledger["claims"]
+                        if r.get("scope") == "notes" and r.get("status") == "MATCH")
+    if unchecked or ambiguous or n_notes_match:
+        lines.append("\nATTRIBUTION -- advisory, never counted in the verdict.")
+        lines.append("  A MATCH proves the VALUE is in the source. It does NOT prove this slide uses it "
+                     "for the right thing;\n  that is what an independent verifier pass on this "
+                     "ledger is for .")
+        if unchecked:
+            lines.append(f"  UNCHECKED ({len(unchecked)}): the claim's wording shares no content word with "
+                         f"the source entry it matched.")
+            for r in unchecked:
+                refs = ", ".join(r.get("matched_source_refs") or []) or r.get("source_ref") or "?"
+                lines.append(f"    slide {r['slide']:>2} {r['raw']!r} -> {refs}\n"
+                             f"             ...{r['context']}...")
+        if ambiguous:
+            lines.append(f"  AMBIGUOUS ({len(ambiguous)}): the value matched several different source "
+                         f"entries; which one the slide means was not determined.")
+        if n_notes_match:
+            lines.append(f"  NOTES ({n_notes_match} MATCH): notes attribution is not checked at all "
+                         f"(Korean notes vs English source share no vocabulary).")
     lines.append(f"\nverdict: {ledger['verdict']} (exit {ledger['exit_code']})")
     return "\n".join(lines)
 
@@ -1061,8 +1297,10 @@ def main(argv=None) -> int:
     ap.add_argument("--source", required=True, help="content_analysis.json")
     ap.add_argument("--ledger", help="write the full ledger JSON here")
     ap.add_argument("--strict", action="store_true", help="WARNING findings also exit 1")
+    ap.add_argument("--no-notes", action="store_true",
+                    help="do not scan the speaker notes (their numbers then go unverified)")
     args = ap.parse_args(argv)
-    code, ledger = run(args.deck, args.source, args.ledger, args.strict)
+    code, ledger = run(args.deck, args.source, args.ledger, args.strict, scan_notes=not args.no_notes)
     print(format_report(ledger))
     return code
 

@@ -9,7 +9,7 @@ sent back by the presenter for things no earlier gate could see:
   * slide text ended in periods although the presenter wants none;
   * no Conclusions slide.
 All findings are WARNING (heuristics, never a verdict). The regex layer is deliberately cheap; it does NOT
-replace `Skill(avoid-ai-writing)` in detect mode (C-62), it makes sure the obvious cases cannot ship unseen.
+replace `Skill(avoid-ai-writing)` in detect mode, it makes sure the obvious cases cannot ship unseen.
 
 Rules
   P1 notes-residue   speaker notes mention drafting history, TODOs, or "I will add/verify before the talk"

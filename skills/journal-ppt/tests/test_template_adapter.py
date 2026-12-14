@@ -7,6 +7,7 @@ copied into the repository.
 """
 from __future__ import annotations
 
+import ast
 import copy
 import json
 import re
@@ -360,7 +361,13 @@ def test_theme_from_template_is_theme_shaped_and_contrast_checked(synth):
     assert t["all_pass"] and all(r["pass"] for r in t["contrast_report"])
     assert t["header_style"] in db.HEADER_STYLES
     # the draft pastes into THEMES unchanged: _theme() accepts it and builds a Theme
-    (theme,) = eval(ta.theme_entry_source(t, "Synth Theme"), {"_theme": db._theme})
+    # Parse instead of executing it: one `_theme(<literals>)` call in a 1-tuple.
+    tree = ast.parse(ta.theme_entry_source(t, "Synth Theme"), mode="eval").body
+    assert isinstance(tree, ast.Tuple) and len(tree.elts) == 1
+    call = tree.elts[0]
+    assert isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "_theme"
+    theme = db._theme(*[ast.literal_eval(a) for a in call.args],
+                      **{k.arg: ast.literal_eval(k.value) for k in call.keywords})
     assert isinstance(theme, db.Theme) and theme.name == "synth_theme"
 
 

@@ -39,15 +39,15 @@ def fig(tmp_path_factory):
 
 
 def build(theme, fig):
-    d = db.Deck(footer_right="Lee et al., 2026", theme=theme)
+    d = db.Deck(footer_right="Author et al., 2026", theme=theme)
     n = lambda s: d.notes(s, KO)           # noqa: E731
     n(d.layout("paper_card", title="Bayesian optimization of a three-enzyme cascade for rare-sugar synthesis",
-               authors="J. Lee, K. Kim, M. Park", journal="Nature Catalysis", year=2024,
+               authors="A. Presenter, B. Roe, C. Doe", journal="Nature Catalysis", year=2024,
                impact_factor="IF 42.8 (JCR 2023)", doi="10.1038/s41929-024-01234-5",
                keywords=["enzyme cascade", "Bayesian optimization", "cofactor recycling", "kinetics"],
                summary="Closed-loop optimization doubled the titer within 12 experiments.",
-               presenter="J. Lee", date="2026-10-04", venue="Lab meeting"))
-    n(d.layout("paper_card", title="A minimal card", journal="ACS Catal", year="2023", presenter="J. Lee",
+               presenter="A. Presenter", date="2026-10-04", venue="Lab meeting"))
+    n(d.layout("paper_card", title="A minimal card", journal="ACS Catal", year="2023", presenter="A. Presenter",
                date="2026-10-04"))
     n(d.layout("chapter_tracker", chapters=CHAPTERS, current=None, title="Outline"))
     n(d.layout("chapter_tracker", chapters=CHAPTERS, current=2,
@@ -55,11 +55,11 @@ def build(theme, fig):
     n(d.layout("chapter_tracker", chapters=CHAPTERS[:3], current=0))
     n(d.layout("figure_card", title="Titer rises with cofactor recycling", fig_path=fig, fig_no=3,
                caption="Time course of the cascade at 30 °C and pH 7.5.",
-               source="Source: Lee et al., Nat Catal 2024", takeaway="Recycling above 2 mM/min lifts the titer to 85%.",
+               source="Source: Author et al., Nat Catal 2024", takeaway="Recycling above 2 mM/min lifts the titer to 85%.",
                chapter=CHAPTERS[1]))
     if d.theme.allow_bullets:
         n(d.layout("figure_card", title="Reading the time course", fig_path=fig, fig_no="2a",
-                   caption="Product titer over 3 h.", source="Source: Lee et al., Nat Catal 2024",
+                   caption="Product titer over 3 h.", source="Source: Author et al., Nat Catal 2024",
                    takeaway="Initial rate is set by the first enzyme.",
                    notes=["Blue: control without recycling.", "Orange: with glucose dehydrogenase.",
                           "Plateau marks substrate depletion."]))

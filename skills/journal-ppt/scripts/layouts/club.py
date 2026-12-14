@@ -1,4 +1,4 @@
-"""Journal-club layouts (presenter preset, 261004).
+"""Journal-club layouts.
 
   thank_you   closing slide: one huge 'Thank you' (54 pt) and one line, nothing else.
 
@@ -15,7 +15,7 @@ from layouts import register
 
 @register("thank_you", kind="closing", extra_sizes=(STAT_BIG_PT,),
           summary="huge 'Thank you' plus one line, no kicker / paper line / presenter block",
-          source="journal-club presenter feedback 261004")
+          source="journal-club presenter feedback")
 def thank_you(deck, headline: str = "Thank you", subline: str = "for listening. Please ask me anything."):
     slide = deck.new_slide()
     deck._next_num()

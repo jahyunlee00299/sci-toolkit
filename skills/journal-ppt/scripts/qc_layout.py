@@ -2,7 +2,7 @@
 """
 qc_layout.py -- geometric / visual QC for journal-ppt decks.
 
-Catches six defect classes that the style-level QC (qc_deck.py) cannot see:
+Catches seven defect classes that the style-level QC (qc_deck.py) cannot see:
 
   L1 TEXT OVERFLOW  wrapped-text height estimated with real Arial metrics
                     (PIL ImageFont) vs the box, the Y=floor line and the shapes
@@ -13,6 +13,8 @@ Catches six defect classes that the style-level QC (qc_deck.py) cannot see:
   L4 STRUCTURE      hidden slides, content-less slides, placeholder strings.
   L5 ASPECT         picture shown at another aspect ratio than its pixels (stretched).
   L6 SLIDE ORDER    the references slide must close the talk (only Q&A, thanks, backup after it).
+  L7 EMPTY BAND     the content of a body slide stops far above the footer (the lower part of the slide is
+                    empty): WARNING only; a finished deck shipped with the lower third of five slides empty.
 
 Usage:
     python qc_layout.py deck.pptx [--theme NAME] [--json]      (exit 1 on CRITICAL)
@@ -918,6 +920,53 @@ def _l6(prs, out):
 
 
 # --------------------------------------------------------------------- API ---
+EMPTY_BAND_IN = 1.5          # L7: content ends more than this far above the floor -> WARNING
+HEADER_BOTTOM_IN = 1.5       # a full-bleed shape at the top that ends above this line is the header bar
+THANKS_RE = re.compile(r"\s*thank\s*you\b", re.I)
+
+
+def _content_reach(items, sw: float, floor: float) -> float | None:
+    """Lowest edge (inches) of the body content of a slide: pictures, tables, measured text ink and filled cards
+    below the header and above the footer. None when there is no body content."""
+    reach = None
+    for it in items:
+        if it.top >= floor - 0.05 or it.kind in ("line", "other"):
+            continue
+        if _is_fullbleed(it, sw) and it.top <= 0.1 and it.bottom <= HEADER_BOTTOM_IN:
+            continue                                   # the header bar
+        if it.kind == "text":
+            if it.top < 1.0:
+                continue                               # the title inside the header zone
+            if not it.shape.text_frame.text.strip():
+                continue
+            bottom = (it.ink[3] if it.ink else it.bottom)
+        else:
+            if it.kind == "card" and it.top < 1.0:
+                continue
+            bottom = it.bottom
+        reach = bottom if reach is None else max(reach, bottom)
+    return reach
+
+
+def _l7(slide, items, slide_no, n_slides, sw, floor, out):
+    """L7: a body slide whose content ends more than EMPTY_BAND_IN above the floor leaves its lower part empty.
+    Not applied to the first slide (title), the closing thank-you slide, the references slide or a hidden slide."""
+    if slide_no == 1 or slide._element.get("show") == "0":
+        return
+    texts = [it.shape.text_frame.text for it in items if it.kind == "text"]
+    if any(THANKS_RE.match(t) for t in texts) or any(REFS_RE.match(t) for t in texts if t.strip()):
+        return
+    reach = _content_reach(items, sw, floor)
+    if reach is None:
+        return
+    gap = floor - reach
+    if gap > EMPTY_BAND_IN:
+        out.append(Finding(WARNING, slide_no, 0, "(slide)", "L7.empty_band",
+                           f"content ends at {reach:.2f} in; the lower {gap:.1f} in above the {floor:.1f} in floor is empty "
+                           f"(enlarge the figure or crop to fewer panels, add what the figure shows beside or under it, "
+                           f"or use a layout that fills the slide)"))
+
+
 REF_H_IN = 7.5               # slide height the 7.0in floor was defined for (13.333 x 7.5 in)
 
 
@@ -930,7 +979,7 @@ def scaled_floor(sh_in: float) -> float:
 
 
 def check_layout(prs, theme: str | None = None, floor_in: float | None = None,
-                 rules=("L1", "L2", "L3", "L4", "L5", "L6"), external_template: bool = False) -> list[Finding]:
+                 rules=("L1", "L2", "L3", "L4", "L5", "L6", "L7"), external_template: bool = False) -> list[Finding]:
     """Run the geometric QC on an open Presentation; returns Findings.
 
     floor_in=None derives the Y floor from the slide height (scaled_floor). external_template
@@ -954,6 +1003,8 @@ def check_layout(prs, theme: str | None = None, floor_in: float | None = None,
             _l4(slide, items, n, floor_in, out)
         if "L5" in rules:
             _l5(items, n, out)
+        if "L7" in rules:
+            _l7(slide, items, n, len(prs.slides), sw, floor_in, out)
     if "L6" in rules:
         _l6(prs, out)
     return out

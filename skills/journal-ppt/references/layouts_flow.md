@@ -40,6 +40,6 @@ the edge (shapes are named `deco:*`). Overlaps use alpha transparency on a palet
 
 ## Known limits
 * Pictograms of the Cell graphical abstract and the hexagon / molecule corner art of the Slidesgo grid are not
-  reproduced (no native shape), see ppt_layout_grammars_261004.md.
+  reproduced (no native shape).
 * Color is never the only carrier of `kind` (shape style plus text tag).
 * With 3 steps the lower third of the rail slide stays empty by design; use a takeaway band or figure there.

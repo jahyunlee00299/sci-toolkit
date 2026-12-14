@@ -1,8 +1,7 @@
 # Paper download (journal mode, Agent 1)
 
-> Moved here verbatim on 2026-10-02 from the retired `commands/journal-ppt-team.md`
-> (config repo copy, the PDF-first / Unpaywall-first revision) so the logic this skill
-> reuses no longer depends on the retired command. Off-campus (EZproxy) access is
+> Paper-download procedure for journal mode (PDF-first / Unpaywall-first). It is self-contained
+> in this skill. Off-campus (EZproxy) access is
 > quota-tracked: log each off-campus download so the quota stays visible.
 
 ## Agent 1: Paper Downloader [Sonnet] — journal mode only
@@ -50,9 +49,9 @@ curl -s "https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/?ids=<DOI>&format=js
 curl -L -o paper.pdf "https://pmc.ncbi.nlm.nih.gov/articles/<PMCID>/pdf/"
 ```
 
-**Tier 4: Korea University EZproxy (authenticated)**
+**Tier 4: institutional EZproxy (authenticated)**
 ```
-proxy_url = f"https://oca.korea.ac.kr/link.n2s?url=https://doi.org/<DOI>"
+proxy_url = f"https://<your-proxy-host>/login?url=https://doi.org/<DOI>"
 ```
 Only if above tiers fail.
 

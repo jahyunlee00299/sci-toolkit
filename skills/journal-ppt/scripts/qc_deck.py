@@ -28,7 +28,7 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 ALLOWED_FONT_SIZES = {9, 9.5, 11, 12, 14, 16, 18, 26, 30}
 ALLOWED_FONT_SIZES_RESEARCH = ALLOWED_FONT_SIZES | {20}
-ALLOWED_LINE_SPACING = {1.0, 1.15, 2.0}   # 1.5 retired 261004 (body = 2.0, memory S2)
+ALLOWED_LINE_SPACING = {1.0, 1.15, 2.0}   # 1.5 retired (body = 2.0, lab standard)
 ALLOWED_SPACE_AFTER_PT = {0, 2, 6, 12, 16}
 REQUIRED_FONT = "Arial"
 HANGUL_RE = re.compile(r'[가-힣㄰-㆏]')
@@ -36,32 +36,71 @@ HANGUL_RE = re.compile(r'[가-힣㄰-㆏]')
 # read from core_properties.keywords ("journal-ppt-theme:<name>"), overridable with --theme,
 # fallback navy_lab. navy_lab keeps its 3 sanctioned derived colors (header-bar subtitle tint,
 # Strengths green, Limitations red -- style_spec.md §5). The old #888888 caption/footer gray was
-# retired on 261004 (3.54:1 on white, below WCAG AA 4.5:1) in favor of #666666.
+# retired (3.54:1 on white, below WCAG AA 4.5:1) in favor of #666666.
 from deck_builder import (THEMES, DEFAULT_THEME, THEME_KEYWORD_PREFIX,  # noqa: E402
                           contrast_ratio, required_contrast)
 ALLOWED_HEX = set(THEMES[DEFAULT_THEME].allowed_hex)   # legacy name: the navy_lab set
 THEME_KEYWORD_RE = re.compile(re.escape(THEME_KEYWORD_PREFIX) + r"([A-Za-z0-9_\-]+)")
 
+# QC-21 (WARNING): the paper's figure caption put in Deck.figure_slide(subtitle=...) (rendered
+# ABOVE the bullets) while the caption box under the figure holds only the source line.
+# Shape roles are not stored in the pptx, so this is geometric: a textbox entirely above the
+# largest picture vs a textbox starting within 0.6 in below it.
+FIG_LABEL_RE = re.compile(r"^\s*(?:Supplementary\s+|Extended\s+Data\s+)?Fig(?:ure)?s?\.?\s*S?\d+[A-Za-z]?\b",
+                          re.IGNORECASE)
+SOURCE_ONLY_RE = re.compile(
+    r"^[^|:\n]{1,60}?\b(?:19|20)\d{2}[a-z]?\)?[,;.]?\s*"
+    r"(?:Supplementary\s+|Extended\s+Data\s+)?Fig(?:ure)?s?\.?\s*S?\d+[A-Za-z]?(?:[,\s&\-–]+[A-Za-z0-9]{1,3})*\.?$",
+    re.IGNORECASE)
+
+
+def caption_in_subtitle(slide) -> bool:
+    """True when a textbox above the main picture opens with a figure label (Fig. N | / Fig. N: /
+    Figure N) and every non-empty line of the textbox right under the picture is a bare source
+    line ("Author et al. 2024, Fig. 2")."""
+    pics = [sh for sh in slide.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE
+            and not (sh.name or "").startswith("logo:")]
+    if not pics:
+        return False
+    pic = max(pics, key=lambda sh: sh.width * sh.height)
+    pic_top, pic_bot, tol = pic.top, pic.top + pic.height, Inches(0.05)
+    above, below = [], []
+    for sh in slide.shapes:
+        if sh is pic or not sh.has_text_frame or not sh.text_frame.text.strip():
+            continue
+        if sh.top + sh.height <= pic_top + tol and sh.top >= Inches(0.9):
+            above.append(sh.text_frame.text)
+        elif pic_bot - tol <= sh.top <= pic_bot + Inches(0.6):
+            below.append(sh.text_frame.text)
+    if not any(FIG_LABEL_RE.match(t) for t in above):
+        return False
+    for t in below:
+        lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
+        if lines and all(SOURCE_ONLY_RE.match(ln) for ln in lines):
+            return True
+    return False
+
+
 # QC-15: origin-prefix italic flag (academic-term-rules SKILL.md §2 -- the
 # 2-letter genus-abbreviation prefix on an engineered-enzyme label is italic,
-# the protein-name suffix is roman: EcAdh, BsLdh, AoRedAm). The named 8-prefix
-# table there (Bs/Ec/Ps/Pf/Gc/Ao/Sc/Lp/Ag) is NOT exhaustive -- the IRED-deck
-# case (AspRedAm, "Asp" for Aspergillus, 260912) used a 3-letter prefix not on
-# that list. A hardcoded prefix list would have missed it; a fully generic
+# the protein-name suffix is roman: EcMdh, BsLdh, AoMdh). The named 8-prefix
+# table there (Bs/Ec/Ps/Pf/Gc/Ao/Sc/Lp/Ag) is NOT exhaustive -- a label can use a
+# 3-letter prefix (e.g. "Asp" for Aspergillus) that is not on
+# that list. A hardcoded prefix list would miss it; a fully generic
 # "any leading capitalized run before another capital" regex would false-fire
-# on ordinary all-caps tokens (IRED, RedAm alone, NADPH, RF). So this check is
+# on ordinary all-caps tokens (ATPase, NADPH, RF). So this check is
 # heuristic and FLAG-ONLY (WARNING, never CRITICAL): it looks for a token of
 # the shape <2-4 lowercase-after-cap letters><CamelCase word starting with a
-# capital>, e.g. AspRedAm, EcAdh, BsLdh, and reports it as "confirm italic"
+# capital>, e.g. AspMdh, EcMdh, BsLdh, and reports it as "confirm italic"
 # rather than asserting a verdict -- a human (or the Academic QC agent,
 # pipeline.md Phase 4) still has to judge whether it is really a genus-prefix
 # label and not a coincidental CamelCase token.
 ORIGIN_PREFIX_CANDIDATE_RE = re.compile(r'\b([A-Z][a-z]{1,3})([A-Z][A-Za-z0-9]{2,})\b')
 # tokens that are legitimate CamelCase-looking words on their own and should
 # never be flagged even though they match the shape (measured false positives
-# from the IRED deck run: enzyme-class abbreviations, not origin-prefixed
+# from an earlier deck run: enzyme-class abbreviations, not origin-prefixed
 # labels)
-ORIGIN_PREFIX_ALLOWLIST = {"RedAm", "IREDs", "NADPH", "NADH"}
+ORIGIN_PREFIX_ALLOWLIST = {"NADPH", "NADH", "FADH"}
 
 Y_FLOOR = Inches(7.0)
 # Footer text legitimately sits below Y_FLOOR (style_spec.md §6 puts the footer band at
@@ -251,6 +290,7 @@ def qc_deck(pptx_path: str, research_mode: bool = False,
     picture_too_small = 0
     off_palette_colors = set()
     origin_prefix_candidates = 0
+    caption_misplaced = 0
     total_logos = 0
 
     # -- Value-dispersion tracking (independent of any named rule) --------
@@ -438,6 +478,13 @@ def qc_deck(pptx_path: str, research_mode: bool = False,
                             r.warn(f"Slide {i}: contrast {ratio:.2f}:1 < {need}:1 for #{hexc} on "
                                    f"#{bg} ({psz}pt, text={run.text[:30]!r})")
 
+        # QC-21: paper caption placed in the subtitle above the figure (see caption_in_subtitle)
+        if caption_in_subtitle(slide):
+            caption_misplaced += 1
+            r.warn(f"Slide {i}: paper caption placed in the subtitle above the figure; move it into "
+                   f"caption_text under the figure (style_spec caption box; "
+                   f"Deck.figure_slide docstring: subtitle = one-line takeaway, caption_text = caption + source)")
+
         # QC-10: speaker notes
         if slide.has_notes_slide:
             notes_text = slide.notes_slide.notes_text_frame.text
@@ -486,7 +533,9 @@ def qc_deck(pptx_path: str, research_mode: bool = False,
     elif not research_mode and n_slides >= 6:
         r.warn("S3: no reactions slide (Deck.reactions_slide(), pictures named 'reaction:*') -- "
                "journal-mode decks must show the paper's reaction structures right after "
-               "Background (memory standard S3); ignore in research mode")
+               "Background (lab standard); ignore in research mode")
+    if caption_misplaced == 0:
+        r.ok("QC-21: no paper caption sits in a figure-slide subtitle above the picture")
     if origin_prefix_candidates == 0:
         r.ok("QC-15: no origin-prefix-shaped tokens found (nothing to confirm)")
 
@@ -532,7 +581,7 @@ def qc_deck(pptx_path: str, research_mode: bool = False,
 
 
 # -- QC-19: language gate (language-gate skill) ---------------------------------------------
-# Korean/English-only policy (261004). Slide body: foreign script = CRITICAL, English
+# Korean/English-only policy. Slide body: foreign script = CRITICAL, English
 # spelling (British variants, known misspellings), accents and Latin-script foreign prose =
 # WARNING (Hangul in the body stays QC-8's CRITICAL). Speaker notes: foreign script =
 # CRITICAL, Korean spelling/spacing and English spelling = WARNING. Imported through the
@@ -606,7 +655,7 @@ def _merge_language(r: Report, prs) -> None:
 
 def _merge_prose(r: Report, prs) -> None:
     """QC-20: speaker-notes residue / count / duplicate sentences, slide AI-isms, trailing periods, conclusions
-    slide, hidden appendix (qc_prose.py; all WARNING, never a verdict -- avoid-ai-writing detect still owns C-62)."""
+    slide, hidden appendix (qc_prose.py; all WARNING, never a verdict -- avoid-ai-writing detect still owns the full pass)."""
     try:
         from qc_prose import check_prose, prefs_from_deck
     except ImportError:
@@ -639,24 +688,45 @@ def _merge_layout(r: Report, prs, theme_name: str, external_template: bool = Fal
              f"({len(findings)} warning-level)")
 
 
-def _merge_numbers(r: Report, pptx_path: str, source: str, ledger: str | None, strict: bool) -> None:
+def _merge_numbers(r: Report, pptx_path: str, source: str, ledger: str | None, strict: bool,
+                   scan_notes: bool = True) -> None:
     """Fold qc_numbers (slide numbers vs content_analysis.json) into the report."""
     try:
         from qc_numbers import run as run_numbers, EXIT_BLIND
     except ImportError:
         r.warn("qc_numbers.py not importable: number cross-check did NOT run")
         return
-    code, led = run_numbers(pptx_path, source, ledger, strict)
+    code, led = run_numbers(pptx_path, source, ledger, strict, scan_notes=scan_notes)
     if code == EXIT_BLIND:
         r.warn(f"qc_numbers BLIND (not a pass, nothing was verified): {led.get('error')}")
         return
     for row in led["claims"]:
-        msg = f"Slide {row['slide']}: [{row['status']}] {row['raw']!r} ({row['reason']})"
+        where = f"Slide {row['slide']} notes" if row.get("scope") == "notes" else f"Slide {row['slide']}"
+        msg = f"{where}: [{row['status']}] {row['raw']!r} ({row['reason']})"
         if row["severity"] == "CRITICAL":
             r.crit(msg)
         elif row["severity"] == "WARNING":
             r.warn(msg)
-    r.ok(f"qc_numbers: {len(led['claims'])} claims, counts {led.get('counts')}")
+    n_notes = led.get("n_notes_claims", 0)
+    if led.get("notes_scanned"):
+        r.ok(f"qc_numbers: {len(led['claims'])} claims (incl. {n_notes} from speaker notes), "
+             f"counts {led.get('counts')}")
+    else:
+        r.warn("qc_numbers: speaker notes NOT scanned, so the numbers the presenter reads aloud "
+               "are unverified")
+    # Attribution is advisory: a MATCH proves the value is in the source, not that the
+    # slide uses it for the right thing. Say so rather than letting PASS imply provenance.
+    unchecked = [x for x in led["claims"] if x.get("attribution") == "unchecked"]
+    ambiguous = [x for x in led["claims"] if x.get("attribution") == "ambiguous"]
+    if unchecked:
+        for x in unchecked[:10]:
+            refs = ", ".join(x.get("matched_source_refs") or []) or x.get("source_ref") or "?"
+            r.warn(f"Slide {x['slide']}: [ATTRIBUTION-UNCHECKED] {x['raw']!r} matched {refs} by value only; "
+                   f"its wording shares no word with that entry")
+    if unchecked or ambiguous:
+        r.ok(f"qc_numbers attribution: {len(unchecked)} unchecked, {len(ambiguous)} ambiguous "
+             f"-- a MATCH is a value check, not provenance; hand the ledger to "
+             f"an independent verifier pass for attribution")
 
 
 def main():
@@ -671,6 +741,8 @@ def main():
                      help="content_analysis.json: enables the slide-number cross-check (qc_numbers)")
     ap.add_argument("--ledger", default=None, help="write the number ledger JSON here")
     ap.add_argument("--strict-numbers", action="store_true", help="number warnings also exit 1")
+    ap.add_argument("--no-notes", action="store_true",
+                    help="do not cross-check numbers in the speaker notes (they then go unverified)")
     ap.add_argument("--external-template", action="store_true",
                      help="deck built on a third-party template (see template_adapter.py): skip the "
                           "closed palette / Arial-only / type-scale / spacing / dispersion checks, keep "
@@ -692,9 +764,10 @@ def main():
     if args.no_language:
         report.warn("language-gate NOT RUN (--no-language): foreign-script/spelling unchecked")
     if args.source:
-        _merge_numbers(report, args.pptx_path, args.source, args.ledger, args.strict_numbers)
+        _merge_numbers(report, args.pptx_path, args.source, args.ledger, args.strict_numbers,
+                       scan_notes=not args.no_notes)
     else:
-        report.warn("qc_numbers NOT RUN: no --source content_analysis.json, so slide numbers are unverified (C-40)")
+        report.warn("qc_numbers NOT RUN: no --source content_analysis.json, so slide numbers are unverified")
     print(report.render(args.pptx_path))
     sys.exit(1 if report.critical else 0)
 

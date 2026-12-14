@@ -8,7 +8,7 @@ least resistance: callers pick a *role* (title / body / bullet / caption / ...)
 rather than picking a raw pt value, so off-scale sizes are structurally hard to
 introduce. `disable_autofit()` is wired into every text-adding helper so line
 spacing can never be silently dropped (the single most common defect measured
-in the 2026-08-23 session that this skill was built to fix).
+in the decks this skill was built to fix).
 
 Themes (style_spec.md §10): `Deck(theme="navy_lab")` selects one of five presets
 that differ ONLY in palette, header style and a few layout flags. The type
@@ -20,7 +20,7 @@ Usage:
 
     deck = Deck()                       # theme="navy_lab"
     deck.title_slide("Paper Title", "Authors et al.", "Journal Year", "DOI: ...",
-                      presenter="J. Lee", date="2026-08-23")
+                      presenter="A. Presenter", date="2026-01-15")
     s = deck.content_slide("Background & Motivation")
     deck.bullets(s, ["Point one.", "Point two."], role="body")
     deck.notes(s, "Korean speaker notes go here.")
@@ -39,6 +39,11 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.oxml.ns import qn
 from lxml import etree
+
+try:
+    from sci_text import normalize
+except ImportError:  # imported as a package module
+    from .sci_text import normalize
 
 try:
     from PIL import Image as PILImage
@@ -98,7 +103,7 @@ STAT_BIG_PT = 54   # the single size added by the theme work; allowed only via T
 EXTRA_SIZES_DOC = frozenset({STAT_BIG_PT})   # the explicitly documented set a Theme.extra_sizes may draw from
 
 # --- Line spacing (style_spec.md §3) -- role -> multiplier ----------------
-# 260930 user decision: body-class text is 2.0 (memory standard S2); 1.5 is retired.
+# lab standard: body-class text is 2.0 (lab standard); 1.5 is retired.
 LINE_SPACING = {
     "title_bar": 1.0, "title_main": 1.0,
     "subtitle": 1.0, "fig_subtitle": 1.0,
@@ -140,7 +145,7 @@ KEY_POINT_H = Inches(1.7)               # was 1.3; 3 single-line bullets at 2.0 
 FIG_TOP_WITH_POINTS = Inches(3.3)       # was 3.1; KEY_POINT_TOP + KEY_POINT_H + 0.05
 FIG_TOP_NO_POINTS = Inches(1.3)         # figure-only slide (assertion-evidence)
 MARGIN = Inches(0.3)
-CLUB_MARGIN = Inches(0.4)   # journal-club preset: left/right page margin (whitespace brief, 261004)
+CLUB_MARGIN = Inches(0.4)   # journal-club preset: left/right page margin
 FOOTER_TOP = Inches(7.1)
 FOOTER_BOTTOM = Inches(7.4)
 Y_FLOOR = Inches(7.0)          # nothing may cross this
@@ -150,6 +155,8 @@ MIN_FIG_W_SIDE = Inches(5.5)
 MIN_FIG_W_FULL = Inches(9.0)
 MIN_FIG_H = Inches(3.0)
 FIG_TEXT_GAP = Inches(0.3)
+SIDE_COL_GAP = Inches(0.4)       # figure -> key-point column (side layout)
+SIDE_COL_MIN_W = Inches(4.2)     # narrowest key-point column that still wraps to <=3 lines/bullet
 PLATE_PAD = Inches(0.07)
 LINE_HEIGHT_FACTOR = 1.2       # Arial single-line height / pt (conservative; real = 1.15)
 BOX_PAD = Inches(0.1)          # default textbox top+bottom inset (0.05 + 0.05)
@@ -608,7 +615,7 @@ def contrast_pairs(theme) -> list:
 def disable_autofit(text_frame) -> None:
     """Disable spAutoFit/normAutofit so PowerPoint honors manual line spacing.
     MUST run before set_line_spacing() on the same text frame, or PowerPoint
-    silently ignores the spacing (measured defect, both 2026-08-23 decks)."""
+    silently ignores the spacing (measured defect)."""
     bodyPr = text_frame._txBody.find(qn('a:bodyPr'))
     if bodyPr is not None:
         for child in bodyPr.findall(qn('a:spAutoFit')):
@@ -757,7 +764,7 @@ class Deck:
         p.space_after = Pt(sa)
 
         run = p.add_run()
-        run.text = text
+        run.text = normalize(text)
         run.font.name = self.theme.font
         run.font.size = Pt(spec["pt"])
         run.font.bold = spec["bold"]
@@ -803,7 +810,7 @@ class Deck:
             is_last = (i == len(items) - 1)
             p.space_after = Pt(last_space_after if is_last else sa)
             run = p.add_run()
-            run.text = bullet_char + text
+            run.text = bullet_char + normalize(text)
             run.font.name = self.theme.font
             run.font.size = Pt(spec["pt"])
             run.font.bold = spec["bold"]
@@ -874,7 +881,7 @@ class Deck:
             set_line_spacing(p, LINE_SPACING["title_bar"])
             p.space_after = Pt(SPACE_AFTER["title_bar"])
             run = p.add_run()
-            run.text = title
+            run.text = normalize(title)
             spec = self._spec("title_bar")
             run.font.name = self.theme.font
             run.font.size = Pt(spec["pt"])
@@ -908,11 +915,40 @@ class Deck:
         total_pt += SPACE_AFTER["sidebar_bullet"] * max(0, len(items) - 1)
         return int(Pt(total_pt)) + BOX_PAD
 
+    def _side_layout(self, fig_path: str, subtitle: str, key_points: list[str]):
+        """Decide whether a figure slide puts the key points in a right-hand column.
+        Stacked bullets above a tall or near-square figure cap it near 50% of the slide
+        height while leaving the sides empty (measured on real decks: 44-50%).
+        Side layout applies only when the figure at full free height still leaves
+        SIDE_COL_MIN_W for the column; wide figures stay stacked. Returns None or a dict."""
+        if not key_points or not self.theme.allow_bullets or PILImage is None:
+            return None
+        with PILImage.open(fig_path) as img:
+            ow, oh = img.size
+        pad = PLATE_PAD if self.theme.plate is not None else 0
+        top = (FIG_SUBTITLE_TOP + FIG_SUBTITLE_H + Inches(0.05)) if subtitle else FIG_TOP_NO_POINTS
+        max_h = Y_FLOOR - self.theme.caption_h - CAPTION_GAP - top - 2 * pad
+        if max_h < MIN_FIG_H:
+            return None
+        fig_w = int(ow * max_h / oh) + 2 * pad
+        fig_w_max = SLIDE_W - HEADER_TITLE_LEFT_FIG * 2 - SIDE_COL_GAP - SIDE_COL_MIN_W - 2 * pad
+        if fig_w - 2 * pad > fig_w_max:
+            return None
+        return {"fig_w_max": fig_w_max}
+
     def figure_slide(self, title: str, subtitle: str, key_points: list[str],
                       fig_path: str, caption_text: str):
         """Figure-first slide following the Figure-First Layout rules. The figure
         top is derived from the real wrapped height of the bullets (2.0 spacing)
-        and add_figure() refuses a layout that leaves less than MIN_FIG_H."""
+        and add_figure() refuses a layout that leaves less than MIN_FIG_H.
+
+        caption_text = the PAPER'S FIGURE CAPTION (short form) followed by the source line, one
+            string with "\n" between lines, e.g. "Fig. 2 | Yield vs potential.\n
+            Author et al. 2024, Fig. 2". It goes in the caption box 0.06 in below the figure
+            (style_spec §6 "Caption box"; caption line -> source line gap 2 pt, "et al." bold, 9.5 pt).
+        subtitle = optional ONE-LINE takeaway/claim shown above the bullets (role fig_subtitle).
+            Not the caption, never "Fig. N |"; pass "" to omit. qc_deck QC-21 WARNs when a
+            figure-labelled caption sits in the subtitle and the caption box holds only a source."""
         if key_points and not self.theme.allow_bullets:
             raise StyleError(f"theme {self.theme.name!r}: figure_slide takes no key_points "
                              f"(assertion-evidence); put the claim in the headline")
@@ -925,6 +961,20 @@ class Deck:
             self.add_textbox(slide, HEADER_TITLE_LEFT_FIG, FIG_SUBTITLE_TOP,
                               SLIDE_W - 2 * HEADER_TITLE_LEFT_FIG, FIG_SUBTITLE_H,
                               subtitle, role="fig_subtitle")
+
+        side = self._side_layout(fig_path, subtitle, key_points)
+        if side is not None:
+            fig_top = (FIG_SUBTITLE_TOP + FIG_SUBTITLE_H + Inches(0.05)) if subtitle else FIG_TOP_NO_POINTS
+            anchor = self.add_figure(slide, fig_path, top=fig_top, left=HEADER_TITLE_LEFT_FIG,
+                                      max_width=side["fig_w_max"])
+            col_left = anchor[0] + anchor[2] + SIDE_COL_GAP
+            col_w = SLIDE_W - HEADER_TITLE_LEFT_FIG - col_left
+            self.bullets(slide, key_points[:3], role="sidebar_bullet", left=col_left,
+                         top=fig_top + Inches(0.2), width=col_w,
+                         height=self.key_points_height(key_points[:3], col_w / 914400 - 0.2))
+            if caption_text:
+                self.caption(slide, caption_text, anchor, box_left=anchor[0], box_width=anchor[2])
+            return slide
 
         if key_points:
             pts = key_points[:3]
@@ -1023,7 +1073,7 @@ class Deck:
         y1 = max(b[1] + b[3] for b in placed)
         return (x0, top, x1 - x0, y1 - top)
 
-    def caption(self, slide, text: str, anchor):
+    def caption(self, slide, text: str, anchor, box_left=None, box_width=None):
         """anchor = (left, top, w, h) tuple from add_figure()/add_figure_row().
         With a prefs preset the caption is plain (not italic, not bold), centered, at the preset size."""
         left, top, w, h = anchor
@@ -1033,7 +1083,8 @@ class Deck:
         plain = bool(cp)
         cap_h = Inches(0.62) if (plain and len(lines) > 1) else self.theme.caption_h
         cap_h = min(cap_h, max(Inches(0.3), Y_FLOOR - cap_top))
-        cap_box = slide.shapes.add_textbox(MARGIN, cap_top, SLIDE_W - 2 * MARGIN, cap_h)
+        cap_box = slide.shapes.add_textbox(MARGIN if box_left is None else box_left, cap_top,
+                                           SLIDE_W - 2 * MARGIN if box_width is None else box_width, cap_h)
         tf = cap_box.text_frame
         tf.word_wrap = True
         disable_autofit(tf)
@@ -1045,7 +1096,7 @@ class Deck:
             if plain and cp.get("align", "center") == "center":
                 p.alignment = PP_ALIGN.CENTER
             run = p.add_run()
-            run.text = line
+            run.text = normalize(line)
             run.font.name = self.theme.font
             run.font.size = Pt(cp.get("pt", spec["pt"]) if plain else spec["pt"])
             run.font.italic = cp.get("italic", True) if plain else True
@@ -1055,7 +1106,7 @@ class Deck:
                 run.font.color.rgb = self.theme.palette["body"]
         return cap_box
 
-    # -- lab-standard slides (memory S3 / S4) -------------------------------
+    # -- lab-standard slides (reactions / prior-work) -------------------------------
 
     def reactions_slide(self, title: str, fig_paths: list[str], caption_text: str):
         """S3: reaction structures taken from the paper's own figures (Fig 1 / Scheme 1
@@ -1115,9 +1166,8 @@ class Deck:
             laid out in an evenly-spaced row with a COMMON bounding band so
             very different aspect ratios (a square university crest next to
             a wide wordmark) still read as one consistent row. Get logos via
-            `logo_fetch.fetch_institution_logo()` -- do not hand-roll a
-            second download path. (logo_fetch.py is not committed yet as of
-            2026-10-02; until it is, pass PNGs you saved yourself.)
+            a logo-fetch helper if your setup has one, otherwise pass PNGs you
+            saved yourself.
         corresponding: optional "Name (email)" line, rendered dimmer below
             the affiliation bullets.
 
@@ -1154,8 +1204,8 @@ class Deck:
         logo heights. Adds a caption label under each logo at 'footer' role.
         On a themed plate (dark_seminar) each logo sits on its own light plate.
 
-        This is the exact pattern validated on the IRED journal-club deck
-        (260912): constrain by both max width and max height, take whichever
+        This is the pattern validated on a journal-club deck:
+        constrain by both max width and max height, take whichever
         binds.
         """
         if PILImage is None:
@@ -1193,18 +1243,48 @@ class Deck:
                                   slot_w, Inches(0.3), label, role="footer",
                                   align=PP_ALIGN.CENTER)
 
-    def table_slide(self, title: str, headers: list[str], rows: list[list[str]]):
+    def table_slide(self, title: str, headers: list[str], rows: list[list[str]], row_h_in: float | None = None,
+                    subtitle: str | None = None, key_points: list[str] | None = None,
+                    col_widths_in: list[float] | None = None, center_from_col: int | None = None,
+                    bold_cols: tuple = (), bold_rows: tuple = ()):
+        """Table slide. A table on its own reads as a data dump (presenter feedback), so `subtitle` (one line
+        takeaway) and `key_points` (<= 3 one-line bullets) can sit above it; the table then starts below them and
+        its rows shrink to fit above Y_FLOOR (StyleError below 0.3 in per row).
+        col_widths_in: column widths in inches (the table is centered); center_from_col: first column index whose
+        cells are center-aligned (numbers); bold_cols / bold_rows: 0-based body column / row indexes in bold."""
+        if key_points and (len(key_points) > 3 or not self.theme.allow_bullets):
+            raise StyleError("table_slide: key_points takes up to 3 bullets and needs a theme that allows bullets")
         slide = self.content_slide(title, plain=True)
         pal = self.theme.palette
         n_cols = len(headers)
         n_rows = len(rows) + 1
         top = BODY_TOP_NO_FIGURE
+        if subtitle:
+            self.add_textbox(slide, HEADER_TITLE_LEFT_FIG, FIG_SUBTITLE_TOP,
+                             SLIDE_W - 2 * HEADER_TITLE_LEFT_FIG, FIG_SUBTITLE_H, subtitle, role="fig_subtitle")
+            top = FIG_SUBTITLE_TOP + FIG_SUBTITLE_H + Inches(0.05)
+        if key_points:
+            box_h = self.key_points_height(key_points)
+            self.bullets(slide, key_points, role="sidebar_bullet", left=HEADER_TITLE_LEFT_FIG, top=KEY_POINT_TOP,
+                         width=SLIDE_W - 2 * HEADER_TITLE_LEFT_FIG, height=box_h)
+            top = KEY_POINT_TOP + box_h + Inches(0.1)
+        if (subtitle or key_points) and row_h_in is None:
+            row_h_in = min(0.45, (Y_FLOOR - top) / 914400 / n_rows)
+            if row_h_in < 0.3:
+                raise StyleError("table_slide: too many rows to fit under the text; cut rows or key_points")
         avail_h = min(Y_FLOOR - top, Inches(0.4) * n_rows + Inches(0.3))
-        table = slide.shapes.add_table(n_rows, n_cols, MARGIN, top,
-                                        SLIDE_W - 2 * MARGIN, avail_h).table
+        frame = slide.shapes.add_table(n_rows, n_cols, MARGIN, top, SLIDE_W - 2 * MARGIN, avail_h)
+        table = frame.table
         col_w = int((SLIDE_W - 2 * MARGIN) / n_cols)
         for ci in range(n_cols):
             table.columns[ci].width = col_w
+        if col_widths_in:
+            if len(col_widths_in) != n_cols:
+                raise StyleError("table_slide: col_widths_in needs one width per column")
+            for ci, w in enumerate(col_widths_in):
+                table.columns[ci].width = Inches(w)
+            frame.width = Inches(sum(col_widths_in))
+            frame.left = int((SLIDE_W - frame.width) / 2)
 
         hdr_spec = self._spec("table_header")
         for ci, hdr in enumerate(headers):
@@ -1219,7 +1299,7 @@ class Deck:
             set_line_spacing(p, LINE_SPACING["table_header"])
             p.space_after = Pt(SPACE_AFTER["table_header"])
             run = p.add_run()
-            run.text = hdr
+            run.text = normalize(hdr)
             run.font.name = self.theme.font
             run.font.size = Pt(hdr_spec["pt"])
             run.font.bold = True
@@ -1236,14 +1316,20 @@ class Deck:
                 tf = cell.text_frame
                 disable_autofit(tf)
                 p = tf.paragraphs[0]
-                p.alignment = PP_ALIGN.LEFT
+                p.alignment = PP_ALIGN.CENTER if (center_from_col is not None and ci >= center_from_col) else PP_ALIGN.LEFT
                 set_line_spacing(p, LINE_SPACING["table_cell"])
                 p.space_after = Pt(SPACE_AFTER["table_cell"])
                 run = p.add_run()
-                run.text = str(val)
+                run.text = normalize(str(val))
                 run.font.name = self.theme.font
                 run.font.size = Pt(cell_spec["pt"])
                 run.font.color.rgb = cell_spec["color"]
+                if ci in bold_cols or ri in bold_rows:
+                    run.font.bold = True
+        if row_h_in:   # explicit row height: the frame height then matches what PowerPoint will draw (QC L1.box)
+            for r in table.rows:
+                r.height = Inches(row_h_in)
+            frame.height = Inches(row_h_in) * n_rows
         return slide
 
     def references_slide(self, refs: list[str], highlight_index: int | None = None):
@@ -1259,7 +1345,7 @@ class Deck:
             set_line_spacing(p, LINE_SPACING["reference"])
             p.space_after = Pt(SPACE_AFTER["reference"] if i < len(refs) - 1 else 0)
             run = p.add_run()
-            run.text = f"[{i + 1}] {ref}"
+            run.text = f"[{i + 1}] {normalize(ref)}"
             run.font.name = self.theme.font
             run.font.size = Pt(spec["pt"])
             run.font.bold = (i == highlight_index)
@@ -1269,7 +1355,7 @@ class Deck:
     def _footer(self, slide, num: int):
         self.add_textbox(slide, MARGIN, FOOTER_TOP, Inches(1.0), Inches(0.3),
                           str(num), role="footer")
-        if self.footer_right:
+        if self.footer_right and (self.prefs.get("footer") or {}).get("right_citation", True):
             self.add_textbox(slide, SLIDE_W - Inches(5.0), FOOTER_TOP, Inches(4.7),
                               Inches(0.3), self.footer_right, role="footer",
                               align=PP_ALIGN.RIGHT)
@@ -1283,8 +1369,8 @@ class Deck:
     def morph(self, slide, option: str = "byObject", dur_ms: int = 1500):
         """Set a PowerPoint Morph transition ON this slide (it animates FROM the previous slide).
         python-pptx has no API for it, so the p159:morph element is written as XML inside an
-        mc:AlternateContent block with a fade fallback for viewers without Morph. Verified
-        2026-10-04: PowerPoint 16 reads the transition (EntryEffect set, duration 1.5 s) and
+        mc:AlternateContent block with a fade fallback for viewers without Morph. Verified:
+        PowerPoint 16 reads the transition (EntryEffect set, duration 1.5 s) and
         keeps the element on re-save. Playback itself is not testable headless.
         option: byObject | byWord | byChar. Charts and tables do not morph."""
         if option not in ("byObject", "byWord", "byChar"):
@@ -1307,6 +1393,132 @@ class Deck:
             anchor = el.find("{%s}cSld" % ns_p)
         anchor.addnext(etree.fromstring(xml))
         return slide
+
+    def source_note(self, slide, text: str, prefix: str | None = None):
+        """Per-slide source (figure/table/page of the presented paper) at the far bottom right, in the footer band.
+        The slide number stays bottom left; the paper itself is not cited in the footer (everyone knows it).
+        The shape is named 'source_note' so qc_numbers skips it (page numbers are not claims)."""
+        pre = prefix if prefix is not None else (self.prefs.get("source_note") or {}).get("prefix", "Source: ")
+        w = Inches(10.0)
+        box = self.add_textbox(slide, SLIDE_W - MARGIN - w, FOOTER_TOP, w, Inches(0.3), pre + text,
+                               role="reference", align=PP_ALIGN.RIGHT, line_spacing=1.0)
+        box.name = "source_note"
+        return box
+
+    def footnote(self, slide, text: str):
+        """A small left-aligned note in the footer band: abbreviation expansions, a units convention, a
+        measurement caveat -- what a reader needs once and the slide body should not carry. 9 pt footer
+        role, starting after the slide number. The shape is named 'footnote' so qc_numbers skips it (an
+        expansion is not a numeric claim).
+
+        Expansions belong here or in the speaker notes, never spelled out in a block title or a bullet:
+        an authors slide that lists institute acronyms with nothing telling
+        the audience what they stand for is opaque to the room.
+
+        The band is one row, so this note negotiates with whatever already holds the right side. A
+        source_note is narrowed to the space left over. StyleError is raised when either text then needs
+        more than one line, or when the right side is held by the footer citation instead -- deliberately,
+        because two overlapping text boxes are a CRITICAL qc_layout finding, and the conflict is worth
+        reporting here where the text can still be shortened."""
+        text = (text or "").strip()
+        if not text:
+            raise StyleError("footnote text must be a non-empty string")
+        from qc_layout import text_width_pt
+        pt = _validate_role("footer")["pt"]
+        x0 = MARGIN + Inches(1.1)                      # clear of the slide-number box (0.3 - 1.3 in)
+        right = SLIDE_W - MARGIN
+        gap = Inches(0.2)
+        avail = right - x0
+
+        others = [sh for sh in slide.shapes
+                  if sh.top is not None and sh.top >= Y_FLOOR
+                  and sh.left is not None and sh.left + sh.width > x0]
+        if len(others) > 1:
+            raise StyleError("footer band already holds more than one shape to the right of the slide "
+                             "number; footnote() can only share the band with a source_note")
+        neighbour = others[0] if others else None
+        if neighbour is not None and neighbour.name != "source_note":
+            raise StyleError("the footer band's right side is held by the footer citation, not a "
+                             "source_note; drop it (prefs footer.right_citation: false) before adding a "
+                             "footnote -- the band is one row")
+
+        want = Inches(text_width_pt(text, self.theme.font, False, pt) / 72.0 + 0.24)
+        width = min(want, avail) if neighbour is not None else avail
+        if width > avail:
+            width = avail
+        box = self.add_textbox(slide, x0, FOOTER_TOP, width, Inches(0.3), text,
+                               role="footer", align=PP_ALIGN.LEFT, line_spacing=1.0)
+        box.name = "footnote"
+        if self.fit_check(text, "footer", width / 914400 - 0.2)["lines"] > 1:
+            raise StyleError(f"footnote needs more than one line in the {width / 914400:.2f} in the footer "
+                             f"band offers; shorten it or move the expansions to the speaker notes")
+
+        if neighbour is not None:
+            n_left = x0 + width + gap
+            n_width = right - n_left
+            if n_width <= Inches(0.5):
+                raise StyleError("footnote leaves no room for the source_note on the same row; shorten "
+                                 "one of them or move the expansions to the speaker notes")
+            n_text = neighbour.text_frame.text
+            if self.fit_check(n_text, "reference", n_width / 914400 - 0.2)["lines"] > 1:
+                raise StyleError(f"the source_note {n_text!r} no longer fits on one line in the "
+                                 f"{n_width / 914400:.2f} in left beside the footnote; shorten one of them")
+            neighbour.left, neighbour.width = int(n_left), int(n_width)
+        return box
+
+    def italic_prefix(self, token: str, prefix: str):
+        """Italicize only the origin prefix of an enzyme label wherever `token` occurs in slide text
+        (academic-term-rules: *Ec*Adh, not *EcMdh*). Call before save()."""
+        import copy
+        a = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+        for sl in self.prs.slides:
+            for sh in sl.shapes:
+                if not sh.has_text_frame:
+                    continue
+                for p in sh.text_frame.paragraphs:
+                    for r in list(p.runs):
+                        if token in r.text:
+                            pre, _, post = r.text.partition(token)
+                            r.text = pre
+                            it, rest = copy.deepcopy(r._r), copy.deepcopy(r._r)
+                            it.find(a + "t").text = prefix
+                            it.find(a + "rPr").set("i", "1")
+                            rest.find(a + "t").text = token[len(prefix):] + post
+                            r._r.addnext(it)
+                            it.addnext(rest)
+
+    def _typography(self):
+        """Save-time pass: `^{-1}` tokens become real superscript runs (M^{-1} s^{-1}), and a space before a degree
+        sign becomes a no-break space so '90 °C' never splits across lines."""
+        import copy
+        import re
+        a = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+        paras = []
+        for sl in self.prs.slides:
+            for sh in sl.shapes:
+                if sh.has_text_frame:
+                    paras += list(sh.text_frame.paragraphs)
+                if getattr(sh, "has_table", False) and sh.has_table:
+                    for row in sh.table.rows:
+                        for c in row.cells:
+                            paras += list(c.text_frame.paragraphs)
+        for p in paras:
+            for r in list(p.runs):
+                if " \u00b0" in r.text:
+                    r.text = r.text.replace(" \u00b0", "\u00a0\u00b0")
+                if "^{" in r.text:
+                    parts = [x for x in re.split(r"(\^\{[^}]*\})", r.text) if x]
+                    first_sup = parts[0].startswith("^{")
+                    r.text = "" if first_sup else parts[0]
+                    last = r._r
+                    for part in (parts if first_sup else parts[1:]):
+                        new = copy.deepcopy(r._r)
+                        sup = part.startswith("^{")
+                        new.find(a + "t").text = part[2:-1] if sup else part
+                        if sup:
+                            new.find(a + "rPr").set("baseline", "30000")
+                        last.addnext(new)
+                        last = new
 
     def notes(self, slide, text: str):
         """Set Korean speaker notes on a slide (any language accepted here --
@@ -1371,7 +1583,7 @@ class Deck:
         finally:
             self._layout_sizes = set()
 
-    # -- journal-club structure (prefs preset; 261004 measured preferences) --------------------
+    # -- journal-club structure (prefs preset) --------------------
 
     def _hairline(self, slide, left, top, width):
         return self._autoshape(slide, left, top, width, Pt(1), self.theme.palette["caption"],
@@ -1442,6 +1654,7 @@ class Deck:
     def save(self, path: str):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.prs.core_properties.keywords = THEME_KEYWORD_PREFIX + self.theme.name
+        self._typography()
         if (self.prefs.get("slide_text") or {}).get("trailing_period") is False:
             self._strip_trailing_periods()
         used = sorted(getattr(self, "_layouts_used", ()))

@@ -24,15 +24,15 @@ FAMILY = ("pipeline_rail", "walkthrough_highlight", "numbered_grid_agenda", "geo
 MC_NS = "{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent"
 
 STEPS = [
-    dict(label="Sucrose", sublabel="Substrate, 100 mM", duration="0 min", kind="substrate", note="pH 7.5, 30 °C"),
-    dict(label="Sucrose phosphorylase", sublabel="SP, 0.5 mg/mL", duration="30 min", kind="enzyme",
+    dict(label="Glucose", sublabel="Substrate, 100 mM", duration="0 min", kind="substrate", note="pH 7.5, 30 °C"),
+    dict(label="Hexokinase", sublabel="HK, 0.5 mg/mL", duration="30 min", kind="enzyme",
          note="kcat 52 s⁻¹"),
-    dict(label="Glucose 1-phosphate", sublabel="Intermediate", duration="10 min", kind="substrate"),
-    dict(label="Glucose mutase PGM", sublabel="PGM, 0.2 mg/mL", duration="45 min", kind="enzyme",
+    dict(label="Glucose 6-phosphate", sublabel="Intermediate", duration="10 min", kind="substrate"),
+    dict(label="G6P dehydrogenase", sublabel="G6PDH, 0.2 mg/mL", duration="45 min", kind="enzyme",
          note="Mg²⁺ 5 mM"),
     dict(label="NAD⁺ / NADH", sublabel="Cofactor recycling", duration="2–3 h", kind="cofactor",
          note="LDH regenerates"),
-    dict(label="Galactose isomerase", sublabel="L-AI, 0.3 mg/mL", duration="4–5 h", kind="enzyme",
+    dict(label="Lactate dehydrogenase", sublabel="LDH, 0.3 mg/mL", duration="4–5 h", kind="enzyme",
          note="60 °C"),
     dict(label="Product P", sublabel="Product, 42 g/L", duration="6 h", kind="product", note="Yield 0.42 g/g"),
 ]
@@ -202,8 +202,8 @@ def test_walkthrough_and_rail_share_shape_names_for_morph(active):
 def test_dimmed_cards_are_label_only_and_active_card_has_details():
     s = _layout("walkthrough_highlight", steps=STEPS, active=3)
     txt = {sh.name: sh.text_frame.text for sh in s.shapes if sh.name.startswith("!!pr_text_")}
-    assert "PGM, 0.2 mg/mL" in txt["!!pr_text_3"] and "ENZYME" in txt["!!pr_text_3"]
-    assert txt["!!pr_text_0"] == "Sucrose"
+    assert "G6PDH, 0.2 mg/mL" in txt["!!pr_text_3"] and "ENZYME" in txt["!!pr_text_3"]
+    assert txt["!!pr_text_0"] == "Glucose"
 
 
 def test_divider_variants_are_visibly_different():
