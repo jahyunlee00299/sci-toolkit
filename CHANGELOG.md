@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.191] — 2026-12-15
+
+- scientific-validation: add provenance, concordance, solver-tolerance, readout, constant and claim-vs-source axes with gate scripts and tests
+
 ## [1.2.190] — 2026-12-15
 
 - publication-figures: port the spec gate, lint upgrades, print-width helpers, caption, AI-tell and magic-number lints with tests

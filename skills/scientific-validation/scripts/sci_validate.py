@@ -17,14 +17,15 @@ CHECKS (each -> PASS / CAUTION / FAIL with evidence)
   4. residual_runs  : residuals look like noise (Wald-Wolfowitz runs test) (needs residuals)
   5. dof            : #free params not saturating #data points (overfitting heuristic)
   6. identifiability: CV / correlation flags                       (needs stderr or corr)
+  7. condition_number: eigenvalue ratio of the corr matrix (>1e3 CAUTION, >1e6 or singular FAIL)  (needs corr)
 
 INPUT (JSON)  -- pass --json path/to/results.json  OR pipe JSON on stdin
 {
-  "params":     {"kcat_gdh": 12.3, "km_b_gdh": 0.009, "effectiveness_factor": 1.4, ...},
-  "bounds":     {"kcat_gdh": [0.1, 500], "km_b_gdh": [0.01, 10], ...},      # optional
-  "stderr":     {"kcat_gdh": 0.5, "km_b_gdh": 0.02, ...},                   # optional, for CV
+  "params":     {"kcat_a": 12.3, "km_s": 0.009, "effectiveness_factor": 1.4, ...},
+  "bounds":     {"kcat_a": [0.1, 500], "km_s": [0.01, 10], ...},      # optional
+  "stderr":     {"kcat_a": 0.5, "km_s": 0.02, ...},                   # optional, for CV
   "corr":       [[1.0, 0.97], [0.97, 1.0]],                                 # optional, param-param corr matrix
-  "corr_names": ["kcat_gdh", "km_b_gdh"],                                   # names for corr matrix rows
+  "corr_names": ["kcat_a", "km_s"],                                   # names for corr matrix rows
   "residuals":  [0.1, -0.2, 0.05, ...],                                     # optional, ordered along the curve
   "n_data":     42,                                                         # optional, #independent data points
   "ranges":     {"my_param": [lo, hi]},                                     # optional, extend/override PHYSICAL_RANGES
@@ -37,7 +38,7 @@ INPUT (JSON)  -- pass --json path/to/results.json  OR pipe JSON on stdin
 }
 
 EXIT CODE: 0 = pass/caution only; 1 = a real scientific FAIL (gate should block);
-          2 = bad invocation / unparseable input; 3 = a check crashed (tool/input error, NOT science).
+          2 = bad invocation / unparsable input; 3 = a check crashed (tool/input error, NOT science).
 Verdict + per-check evidence printed as a table AND emitted as JSON (--emit-json).
 """
 import sys
@@ -57,24 +58,20 @@ except (AttributeError, ValueError):
 
 # ── Starter physical-range table. Extend per system via "ranges" in the input JSON. ──────────
 # Format: name_token -> (lo, hi, unit, note). Matching is on whole name tokens (see _classify_range),
-# so "kcat_gdh", "kcat_nox" both match key "kcat", but "kma_x" does NOT match "km". Longest key wins.
+# so "kcat_a", "kcat_x" both match key "kcat", but "kma_x" does NOT match "km". Longest key wins.
 PHYSICAL_RANGES = {
     # generic kinetics
-    "kcat":                 (0.1, 500.0, "1/s",  "dehydrogenase kcat_true ~1-50; <0.1 or >500 suggests Vmax(mM/s) unit error"),
+    "kcat":                 (0.1, 500.0, "1/s",  "textbook window 0.1-500 1/s; outside suggests a Vmax(mM/s) vs kcat(1/s) unit error"),
     "km":                   (0.001, 50.0, "mM",  "Km typically 0.01-10 mM"),
-    "vmax_futile":          (0.0, 0.05, "mM/s",  ">0.05 non-physical for a futile cycle"),
-    # whole-cell / cascade (starter values; override per system via the "ranges" input)
+    # bounded quantities (override or extend per system via the "ranges" input)
     "effectiveness_factor": (0.1, 1.0, "-",      "effectiveness factor CANNOT exceed 1.0"),
-    "alpha":                (0.5, 10.0, "-",     "alpha_pntab ~1-5; >10 non-physical"),
-    "qo2_basal":            (0.01, 1.0, "mmol/gDCW/h", "basal qO2 ~0.05-0.30; >1.0 caution"),
-    "kla":                  (0.0001, 50.0, "1/h", "kLa; pinned at 0.0001 or upper bound = bound-hit"),
     "yield":                (0.0, 1.0, "frac",   "fractional yield in [0,1]"),
 }
 
 
 def _name_tokens(name):
     """Split a parameter name into word tokens, lowercased, separating on _, -, spaces and digits
-    (so 'kcat_gdh', 'km_b_gdh', 'qo2_basal' tokenize cleanly; 'kma_x'->['kma','x'] won't match 'km')."""
+    (so 'kcat_a', 'km_s' tokenize cleanly; 'kma_x'->['kma','x'] won't match 'km')."""
     out, cur = [], []
     for ch in name.lower():
         if ch.isalpha():
@@ -287,6 +284,65 @@ def check_identifiability(d):
     return (worst, "identifiability concerns", rows)
 
 
+def _sym_eigenvalues(m, tol=1e-12, max_sweeps=100):
+    """Eigenvalues of a small real symmetric matrix by cyclic Jacobi rotations (stdlib only,
+    this script avoids a numpy dependency). Intended for parameter-count sized matrices (<~50)."""
+    n = len(m)
+    a = [list(map(float, row)) for row in m]
+    for _ in range(max_sweeps):
+        off = sum(a[i][j] ** 2 for i in range(n) for j in range(n) if i != j)
+        if off < tol * tol:
+            break
+        for p in range(n - 1):
+            for q in range(p + 1, n):
+                if abs(a[p][q]) < 1e-300:
+                    continue
+                theta = (a[q][q] - a[p][p]) / (2.0 * a[p][q])
+                t = (1.0 if theta >= 0 else -1.0) / (abs(theta) + math.sqrt(theta * theta + 1.0))
+                c = 1.0 / math.sqrt(t * t + 1.0)
+                s = t * c
+                for k in range(n):
+                    akp, akq = a[k][p], a[k][q]
+                    a[k][p], a[k][q] = c * akp - s * akq, s * akp + c * akq
+                for k in range(n):
+                    apk, aqk = a[p][k], a[q][k]
+                    a[p][k], a[q][k] = c * apk - s * aqk, s * apk + c * aqk
+    return [a[i][i] for i in range(n)]
+
+
+def check_condition_number(d):
+    """NONMEM-style condition number: largest / smallest eigenvalue of the parameter-estimate
+    CORRELATION matrix. Reported on the correlation matrix (not the Jacobian) so the familiar
+    '>1000 = ill-conditioned' rule of thumb applies. Pairwise |corr| > 0.95 misses a near-linear
+    dependency spread over three or more parameters; this catches it.
+    Convention taken from pkpd-modeling/fit_compartmental.py (synthetic-sciences/openscience,
+    Apache-2.0); re-implemented here, no code copied."""
+    corr, names = d.get("corr"), d.get("corr_names", [])
+    if not corr:
+        return ("CAUTION", "no corr matrix supplied — condition number not assessed (pass corr + corr_names)", [])
+    n = len(corr)
+    if any((not isinstance(r, (list, tuple))) or len(r) != n for r in corr):
+        return ("ERROR", "corr must be a square matrix", [])
+    flat = [x for r in corr for x in r]
+    if any((not isinstance(x, (int, float))) or isinstance(x, bool) or not math.isfinite(x) for x in flat):
+        return ("FAIL", "corr contains non-finite/non-numeric entries — estimates are degenerate", [])
+    if n < 2:
+        return ("PASS", "single parameter — condition number is 1", [])
+    sym = [[(corr[i][j] + corr[j][i]) / 2.0 for j in range(n)] for i in range(n)]
+    eig = sorted(_sym_eigenvalues(sym))
+    lo, hi = eig[0], eig[-1]
+    detail = [f"  eigenvalues (corr matrix): min={lo:.3g}, max={hi:.3g}, n={n}"]
+    if lo <= 1e-12:
+        return ("FAIL", "correlation matrix is singular — at least one parameter combination is not identifiable", detail)
+    cond = hi / lo
+    detail.append(f"  condition number = {cond:.3g}")
+    if cond > 1e6:
+        return ("FAIL", f"condition number {cond:.2g} > 1e6 — estimates are numerically unidentifiable", detail)
+    if cond > 1e3:
+        return ("CAUTION", f"condition number {cond:.2g} > 1000 — ill-conditioned (NONMEM rule of thumb); look for a multi-parameter trade-off", detail)
+    return ("PASS", f"condition number {cond:.2g} <= 1000", detail)
+
+
 def check_mass_balance(d):
     """Conservation: do the measured species sum to the conserved t0 total within tolerance?
     A model / dataset where mass (carbon, cofactor pool) doesn't close is wrong or mis-extracted,
@@ -370,6 +426,7 @@ def main():
         ("Axis1 physical_range", lambda: check_physical_range(d, ranges)),
         ("Axis1 bound_hit",      lambda: check_bound_hit(d)),
         ("Axis1 identifiability", lambda: check_identifiability(d)),
+        ("Axis1 condition_number", lambda: check_condition_number(d)),
         ("Axis2 residual_runs",  lambda: check_residual_runs(d)),
         ("Axis2 dof",            lambda: check_dof(d)),
         ("Axis3 unit_sanity",    lambda: check_unit_sanity(d)),
@@ -379,7 +436,10 @@ def main():
     any_error = False
     for label, fn in check_fns:
         try:
-            checks.append((label, fn()))
+            result = fn()
+            if result[0] == "ERROR":  # a check that reports bad input must reach exit 3, not exit 0
+                any_error = True
+            checks.append((label, result))
         except Exception as e:
             any_error = True
             checks.append((label, ("ERROR", f"check crashed: {type(e).__name__}: {e}", [])))

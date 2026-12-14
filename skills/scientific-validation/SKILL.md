@@ -21,7 +21,7 @@ metadata:
 
 ## When to use (full list)
 
-- A fit / regression / ODE calibration just produced parameters (kcat, Km, alpha, kLa, ...) or a curve
+- A fit / regression / ODE calibration just produced parameters (kcat, Km, a rate constant, ...) or a curve
 - A Bayesian optimization / NSGA / Pareto run produced an optimum to be reported
 - A model number (the cost metric, titer, yield, E-factor, ΔG) is about to go into a manuscript / report / docx
 - Raw experimental data is being extracted / stored / version-controlled, or a mass balance must
@@ -31,15 +31,15 @@ metadata:
   "validate fit", "sanity check", "physical plausibility", "scientific validation",
   "mass balance", "질량 보존", "raw 저장", "raw 버전관리", "컬럼 확정",
   "/scientific-validation", "/sci-validate"
-- You delegated a fit to a remote/home machine and got numbers back (remote/delegated numbers are
+- You delegated a fit to a remote machine and got numbers back (remote/delegated numbers are
   PROVISIONAL until this gate + an independent 1-line reproduction agree)
 
-Do NOT use for: running the fit itself (kinetic-bo-pipeline), generic code review (code-review),
+Do NOT use for: running the fit itself, generic code review,
 manuscript reference auditing (manuscript-pipeline).
 
 A converged fit is **not** a correct fit. High R², optimizer "SUCCESS", and "all checks PASS"
-self-reports have all shipped wrong science (a single-basis number that drifted across re-runs; a
-filled-in figure that failed arithmetic verification). This skill is the adversarial gate that runs
+self-reports have all shipped wrong science (a number that changes basis between re-runs; a
+figure that fails an arithmetic re-check). This skill is the adversarial gate that runs
 between "the number exists" and "the number is trusted."
 
 **Core stance — be the skeptic.** Default to "this is wrong until each axis passes." A number that
@@ -72,7 +72,29 @@ A number is only as trustworthy as the bytes it came from. Before anything else,
 - **Versioning the result, not just the raw.** When the fit is re-run on new raw or new params,
   bump a version (v4a→v4b…) and keep the old one — never overwrite a reported number in place.
 
-## The four scientific axes
+### Axis 0.5 — Freeze the provenance BEFORE arguing about the value
+
+A plausibility argument about a number whose origin is not pinned is wasted work: you can spend
+a whole session defending a value the current code no longer produces. Before judging whether a
+number is *right*, state where it came from:
+
+1. **Which script / cell / run produced it**: the path plus the invocation, not "the model".
+2. **Gate and parameter state**: which switches were on or off for that run (a preset, a scenario
+   flag, a recycle toggle). The same script yields different numbers under different presets.
+3. **Which branch, and is it the canonical one**: a number from a feature branch is not the project's number.
+4. **Machine**: a remote or delegated number stays PROVISIONAL until reproduced locally.
+5. **Which document version** it was quoted into, if it is already in a draft.
+6. **Does the proxy respond to the swept variable**: if the reported quantity is a proxy, confirm
+   it moves when the input moves, or the sweep proved nothing.
+
+FAIL here = stop. Do not move on to the physical-plausibility axes until the provenance is fixed.
+
+## The scientific axes
+
+> Axes 1-4 judge the **fitted** result. Axis 3.5 judges the **comparison** of model and data.
+> The extended axes (solver tolerance, readout discipline, model constants, parameter coupling,
+> claim versus source, PDF identity) judge what surrounds the fit; they live in
+> `references/extended-axes.md`.
 
 ### Axis 1 — Physical plausibility + identifiability
 Every fitted parameter must (a) land inside its physical range, (b) NOT sit on a search bound, and
@@ -83,10 +105,9 @@ Every fitted parameter must (a) land inside its physical range, (b) NOT sit on a
   that file when a new parameter class appears. (A lab may keep further domain windows in its own
   kinetics/BO pipeline skill; that skill is not part of this package, so do not send the reader to it.)
   Examples:
-  - `kcat_true` (dehydrogenase): **1–50 s⁻¹**; <0.1 or >500 → suspect Vmax(mM/s)-vs-kcat(1/s) unit error.
+  - `kcat`: **0.1–500 s⁻¹**; outside → suspect Vmax(mM/s)-vs-kcat(1/s) unit error.
   - `Km` (mM): typically 0.01–10; <0.01 or >50 → caution.
-  - `effectiveness_factor`: 0.15–1.0; >1.0 is **non-physical** (can't exceed unity).
-  - `alpha_pntab`: 1–5; `qo2_basal`: 0.05–0.30; `kLa`: not pinned at 0.0001 or upper limit.
+  - `effectiveness_factor`: 0.1–1.0; >1.0 is **non-physical** (can't exceed unity).
 - **Bound-hit.** A parameter converging to its lower/upper search bound means the optimum is OUTSIDE the
   box → the value is meaningless. Flag any |param − bound| / bound < 1%. (`sci_validate.py` does this if
   you pass bounds.)
@@ -94,6 +115,9 @@ Every fitted parameter must (a) land inside its physical range, (b) NOT sit on a
   - huge correlation in the covariance / Hessian (|corr| > 0.95),
   - a parameter with a confidence interval wider than its own value (CV > ~50%),
   - fixing param A makes param B run away to non-physical (a compensation pattern across fit versions).
+  - a **condition number** of the estimate correlation matrix > 1000 (NONMEM rule of thumb): catches a
+    near-linear dependency spread over 3+ parameters that every pairwise |corr| < 0.95 misses.
+    `sci_validate.py` computes it when you pass `corr` + `corr_names` (>1e3 CAUTION; >1e6 or singular FAIL).
   If a parameter isn't identifiable, fix it (literature value) and refit — don't report its fitted value.
 
 ### Axis 2 — Goodness-of-fit done right (folded into the physical axis)
@@ -121,33 +145,45 @@ R² alone is not evidence. Check:
   NOT from one-off calls passing args by hand (one missing arg silently shifts the whole result).
   If the number will be canonical, it must trace to that script.
 
+### Axis 3.5 — Evaluation-condition concordance
+
+Before overlaying or comparing model against experiment, or any two datasets, confirm all three.
+A comparison across mismatched conditions is worse than none: it is confidently wrong.
+
+- **Conditions match.** Same cofactor, temperature, substrate basis, dimensionality. A model run
+  under one condition set does not validate data taken under another.
+- **Metric definitions match.** `conversion`, `selectivity` and `yield` are different quantities;
+  confirm both sides compute the same one on the same denominator.
+- **The formula matches its own definition.** Read the code that produced each side. A metric
+  named `yield` that divides by the wrong basis is a silent mismatch no unit check will catch.
+
+If any of the three is unclear, do not guess: read the raw source or ask.
+
 ### Axis 4 — Independent reproduction
 - **Re-run is the ground truth.** A delegated/remote number is PROVISIONAL until reproduced on your
   primary machine with a 1-line re-run that matches. Mismatch → discard the number and trace the parameter
-  (a real case: a delegated cost figure could not be reproduced locally because a key cost term had been dropped).
+  (typical case: a delegated figure that cannot be reproduced locally because an input term was dropped).
 - **Robustness.** Refit from a different seed / different initial guess. A real optimum re-converges to
   the same basin; a fragile one wanders. Report the spread.
 - **Cross-check against an independent estimate** where one exists (literature kcat, thermodynamic ΔG
   sign from eQuilibrator, a back-of-envelope mass balance).
 
-#### Axis 4a — The reproduction must not have side effects (260721)
+#### Axis 4a — The reproduction must not have side effects
 
-Reproducing a claim must not *perform* the thing being claimed. Two real failures, same day:
+Reproducing a claim must not *perform* the thing being claimed. Two failure modes:
 
-**Never call a side-effecting function to test its guard.** Verifying a duplicate-send guard by
-calling `dispatch(card, "send", None)` posted a real comment to a live project-tracker task — the "simulation"
-was the actual send path. Deleted immediately, but the verification of a guard against duplicate
-sends *caused* a duplicate send.
-- Call the **guard/predicate function alone** (`_check_duplicate_send`, `_content_hash`) — pure, no I/O out.
+**Never call a side-effecting function to test its guard.** For example, calling a real upload function to test its
+duplicate guard acts on live state: the "simulation" is the real action.
+- Call the **guard/predicate function alone** (for example a `is_duplicate(item)` predicate or a hash helper) — pure, no I/O out.
 - Inject a **fake state file** and assert the verdict; never touch live state.
 - If the entry point must be exercised, pass the **non-acting branch** (`action="skip"`) or mock the outbound call.
-- Writes to shared state (`queue.json`, ledgers, remote APIs): **back up → dry-run → simulate the
+- Writes to shared state (queue files, ledgers, remote APIs): **back up → dry-run → simulate the
   post-state in memory → only then apply.** A dry-run that only lists targets is not enough; simulate
   what the change *does* (e.g. re-derive each record's routing after the edit) before writing.
 
 **Absence of a name is not absence of a feature.** Grepping for a function named `*meta*` returned
 nothing, so a guard was reported as unimplemented. It existed as a module-level regex constant
-(`_INTERNAL_MEMO_RE`) and worked correctly. Verify by **behaviour, not by identifier**: feed the known
+(a module-level `BLOCK_RE`) and worked correctly. Verify by **behaviour, not by identifier**: feed the known
 failing input and the known-good inputs, and check the verdicts. Report "not implemented" only after
 a behavioural probe fails.
 
@@ -156,18 +192,33 @@ work; a false PASS ships a defect. State which one a check can produce, and test
 **both** its trigger case and its regression case (must-block AND must-not-block) — a guard that
 blocks everything passes a must-block test.
 
+## Extended axes (read `references/extended-axes.md` when they apply)
+
+- **Axis 4 addendum, solver tolerance**: a recycle or iteration loop's tolerance is a variable; prove it reaches the loop, then re-judge at a tightened tolerance.
+- **Axis 4b, readout discipline**: table axes, comparison direction, conversion round trips, displayed vs raw values, generalizing from a fixed axis. Tool: `scripts/readout_gate.py`.
+- **Axis 5, model-constant legality**: hardcoded constants need a nameable ceiling and must be checked in their own source conditions.
+- **Axis 6, parameter coupling**: one quantity written in two places drifts; re-measure downstream quantities after any design change.
+- **Axis 7, claim versus source**: block false CONTRADICTED verdicts (measurand, basis, scope, quote). Tool: `scripts/claim_gate.py`.
+- **Axis 7b, PDF identity**: a right DOI does not make the downloaded file the right paper. Tool: `scripts/pdf_identity_check.py`.
+
 ## Workflow
 
 ```
-0. Raw integrity FIRST: run scripts/check_raw.py on the raw file(s) (or --dir on the data folder).
+0. Provenance FIRST (Axis 0.5): pin script + invocation, gate/parameter state, branch (canonical?),
+   machine (remote = PROVISIONAL) and, if the number is a proxy, that it responds to the swept
+   variable. Do not argue about a value whose origin is not fixed.
+0b. Raw integrity: run scripts/check_raw.py on the raw file(s) (or --dir on the data folder).
    Untracked/uncommitted raw → stop and version-control it before trusting any derived number.
    Confirm the column map by header label.
 1. Locate the result artifact (results.json / params file / fit object / BO summary). Load it
    DIRECTLY — do not trust a prose summary of it.
-2. Run scripts/sci_validate.py on it (auto-checks: physical ranges, bound-hits, residual runs test,
-   DOF, unit-sanity, mass-balance closure). It emits a PASS/FAIL/CAUTION per check + JSON.
+2. Run scripts/sci_validate.py on it (auto-checks: physical ranges, bound-hits, identifiability,
+   condition number, residual runs test, DOF, unit-sanity, mass-balance closure). It emits a PASS/FAIL/CAUTION per check + JSON.
 3. For axes the script can't fully judge (identifiability covariance, SSOT provenance, independent
    reproduction) — do them yourself, with evidence, per the axis notes above.
+3a. Axis 3.5 before overlaying model on experiment; Axis 4b (`scripts/readout_gate.py`) on any number
+   read from a table, converted, compared against a threshold or generalized from a sweep; Axis 5/6
+   for hardcoded constants and duplicated parameters (see `references/extended-axes.md`).
 4. If ANY axis FAILs, or any two checks contradict each other, the overall verdict is FAIL/REJECT —
    even if everything else is green. State exactly which axis failed and why.
 5. Report a compact table: axis | verdict | evidence. End with one of:
@@ -189,6 +240,13 @@ reject unless a majority fail to refute . One verifier ≠ verification.
 - Trusting a delegated/remote number before an independent reproduction.
 - Building a canonical value from a hand-assembled one-off call instead of the SSOT script.
 - Reading rawdata columns / units by assumption instead of confirming in code.
+- Validating only the fitted parameters and never the hardcoded constants around them (Axis 5): a fit report cannot flag a recovery that exceeds its thermodynamic ceiling, because nothing fitted it.
+- Accepting a non-monotonic swept curve without explaining it, or judging at the solver's default tolerance (Axis 4 addendum).
+- Assuming a setting took effect because the object reports it: read it back from the component that uses it, and confirm the result moves when you loosen it.
+- Quoting the favourable run when two tolerances disagree: disagreement means unquotable.
+- Citing a literature constant without checking it in its own conditions, or reading only the happy path of a guard (Axis 5).
+- Changing a design variable and re-reading only that variable (Axis 6).
+- Identifying a table column by what its numbers look like instead of by its header string; converting a unit without converting back; concluding "equal" from formatted output; writing "all" or "never" while an axis was held fixed (Axis 4b).
 ```
 
 ## Related skills
