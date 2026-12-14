@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.169] — 2026-12-15
+
+- capability_diff: escape the percent sign in --help so argparse can render it
+
 ## [1.2.168] — 2026-11-23
 
 - experiment-hub: FLOW bench sheet, water folded into the substrate sub-mix, sub-mix spare in tube units

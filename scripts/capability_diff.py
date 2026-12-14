@@ -188,7 +188,7 @@ def main() -> int:
     ap.add_argument("old", help="original file or folder")
     ap.add_argument("new", help="new version's file or folder")
     ap.add_argument("--shrink-limit", type=float, default=DEFAULT_SHRINK_LIMIT,
-                    help=f"shrink-warning threshold (default {DEFAULT_SHRINK_LIMIT:.0%})")
+                    help=f"shrink-warning threshold (default {DEFAULT_SHRINK_LIMIT:.0%}%)")
     ap.add_argument("--quiet", action="store_true", help="print only losses")
     args = ap.parse_args()
 
