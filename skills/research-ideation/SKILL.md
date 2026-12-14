@@ -40,7 +40,7 @@ Phase 1: Brainstorm  →  Phase 2: Critical Evaluation
 - Generate 5–10 candidate ideas from the observation
 - Explore interdisciplinary connections (biochemistry ↔ engineering ↔ computation)
 - Challenge core assumptions: "What if X is not the cause?"
-- Identify analogues from other fields
+- Identify analogs from other fields
 
 **Output:** Ranked list of ideas with rationale
 
