@@ -237,6 +237,50 @@ def test_rule7_raw_data_and_legacy_link(chain, capsys):
     assert lint(cfg, capsys)[0] == 0
 
 
+def test_rule11_run_exp_must_declare_raw(chain, capsys):
+    root, cfg = chain
+    path = root / "experiments/2026/EXP-261001-01.md"
+    edit(path, lambda fm, b: ({**fm, "status": "active", "raw_data": []}, b))
+    code, lines, _ = lint(cfg, capsys)
+    assert code != 0
+    assert sum(l.startswith("RULE11 EXP-261001-01") for l in lines) == 1
+
+    (root / "data" / "run.csv").write_text("x", encoding="utf-8")
+    edit(path, lambda fm, b: ({**fm, "raw_data": ["data/run.csv"]}, b))
+    assert lint(cfg, capsys)[0] == 0
+
+
+def test_rule11_draft_is_exempt(chain, capsys):
+    root, cfg = chain
+    edit(root / "experiments/2026/EXP-261001-01.md",
+         lambda fm, b: ({**fm, "status": "draft", "raw_data": []}, b))
+    assert not any(l.startswith("RULE11") for l in lint(cfg, capsys)[1])
+
+
+def test_machine_is_recorded_on_new(lab, capsys, monkeypatch):
+    root, cfg = lab
+    monkeypatch.setenv("LAB_RECORD_MACHINE", "bench-pc-7")
+    run(cfg, "new", "prot", "--title", "p", capsys=capsys)
+    run(cfg, "new", "exp", "--title", "a", "--protocol", "PROT-001@v1", capsys=capsys)
+    from lab_record_lib.parse import parse
+    for rel in ("protocols/PROT-001_v1.md", *(p.relative_to(root).as_posix()
+                                              for p in (root / "experiments/2026").glob("EXP-*.md"))):
+        fm, _ = parse(read_text(root / rel))
+        assert fm["machine"] == "bench-pc-7", rel
+    assert lint(cfg, capsys)[0] == 0
+
+
+def test_machine_recorded_on_new_prot_version(lab, capsys, monkeypatch):
+    root, cfg = lab
+    monkeypatch.setenv("LAB_RECORD_MACHINE", "laptop-a")
+    run(cfg, "new", "prot", "--title", "p", capsys=capsys)
+    monkeypatch.setenv("LAB_RECORD_MACHINE", "desktop-b")
+    run(cfg, "new", "prot", "--from-prot", "PROT-001", "--reason", "r", capsys=capsys)
+    from lab_record_lib.parse import parse
+    assert parse(read_text(root / "protocols/PROT-001_v1.md"))[0]["machine"] == "laptop-a"
+    assert parse(read_text(root / "protocols/PROT-001_v2.md"))[0]["machine"] == "desktop-b"
+
+
 # ---------------------------------------------------------------- rule 1 (closed = append-only)
 def test_rule1_hash_mode(chain, capsys):
     root, cfg = chain

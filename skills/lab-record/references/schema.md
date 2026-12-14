@@ -1,6 +1,6 @@
-# lab-record — Record Schema (v0.2, 261001)
+# lab-record — Record Schema (v0.2)
 
-Decisions fixed 261001: Markdown files (not a Notion DB) · no migration of old records ·
+Design decisions: Markdown files (not a Notion DB) · no migration of old records ·
 notifications off.
 
 One lineage, four record types. Every record is a Markdown file with YAML frontmatter, stored
@@ -39,6 +39,7 @@ type: exp                 # prot | exp | disc | dec
 title: "Cascade run, 50 uL, additive A sweep"
 status: draft             # draft | active | closed | superseded
 owner: <person-key>       # key into the people map (shared + local config), never a real name in records
+machine: <hostname>       # host that wrote the record; filled by `new` (LAB_RECORD_MACHINE overrides)
 project: <YOUR_PROJECT>   # free tag; maps to a Notion project only via local config
 created: 2026-10-01
 updated: 2026-10-01
@@ -60,6 +61,8 @@ links: []                 # extra typed links, see below
 
 Path values (`raw_data`, `workbook`, `matrix_config`, `links[].path`) resolve against the root;
 a value starting with `@/` resolves against the record's own `project` folder (see §5).
+Every path value (and every catalog entry path) must also lie inside the shared library, the synced
+folder holding the root (`<library>/lab-records`; `../Primers.xlsx` is inside), or RULE14 fires.
 
 ## 3. Type-specific fields
 
@@ -102,7 +105,7 @@ Body: observations, outliers flagged (experiment-hub Mode 4), quick numbers. No 
 mode: M1                  # M1 interpret | M2 compare-literature | M3 discussion-structure | meeting
 about: [EXP-261001-02, EXP-260928-01]   # required, >=1 EXP (or PROT for method debates)
 participants: [<person-key>, ...]
-context_checklist:        # research-discussion M1 mandatory context; missing = "unknown", never assumed
+context_checklist:        # mandatory M1 context; missing = "unknown", never assumed
   T: ok
   pH: ok
   enzyme_conc: unknown
@@ -114,7 +117,7 @@ literature: ["doi:10.xxxx/..."]          # APA in body, DOI here
 open_questions: ["..."]
 ```
 Body: free discussion text; for M3 the 7-step Discussion skeleton; Interaction Matrix when
->=3 species in the reaction (research-discussion rule).
+>=3 species in the reaction (the M1 interaction-matrix rule).
 
 ### DEC — decision (research ADR)
 
@@ -164,6 +167,32 @@ next:                     # what this decision spawns — closes the loop
 9. Catalog paths exist: every `catalog.json` entry whose path is missing ->
    `RULE9 catalog <kind>:<name> path missing: <path>`, reported once even if no record uses it.
 
+10. **Numbers match their CSV (opt-in).** A record with a `numbers_check:` block (`csv: [paths/globs]`, `col`
+   default `reaction_mM`, `checks: [{where, stat: mean|sd|n|min|max, expect, tol}]`) is recomputed from the CSVs;
+   rows are de-duplicated by `sample` across files. `where` keys match CSV columns exactly; `sample_in: [ids]`
+   selects by sample. Violations: value differs by more than `tol` (default 0.006), no row matches, `sd` with n < 2,
+   a missing or unreadable CSV (reported as BLIND, never a pass), a malformed spec. Records without the block are
+   not checked.
+
+11. **A run declares where its raw data is.** An EXP whose `status` has left `draft` has been
+   run, so its measurements exist somewhere; an empty `raw_data` is a RULE11 violation. Rule 7
+   checks the paths that are declared, so without this one a record could stay silent and pass.
+   The raw itself need not live under the root — `@/...` points into the project folder, which
+   is where instrument exports and gel images usually belong. What is forbidden is leaving the
+   location unwritten, which is how a run ends up findable only by the person who ran it.
+   `draft` is exempt: a plan written before the bench has no raw yet.
+
+14. **Cited files lie inside the shared library.** Every path value (`raw_data`, `workbook`,
+   `matrix_config`, `links[].path`) and every `catalog.json` entry path must resolve inside the
+   library = the folder that contains the root (`<library>/lab-records`, so the library is the parent of the root). Judged on the path,
+   never on existence: a Desktop, Downloads, `scratch` or temp file, another user's `C:/Users/<u>/`
+   home, an instrument or other drive (`F:/...`, `C:/InstrumentSoftware/...`) or another OneDrive
+   (`OneDrive - <other tenant>`) is a violation even where the file exists. `C:/x` and `/mnt/c/x` are
+   the same place, so Windows and WSL agree; an absolute path into the SAME synced library under
+   another user's home passes. Message: `RULE14 <id> <field> path <p> is outside the shared library,
+   kind: <kind>. ...`; fix = copy the file into the project folder, cite it as `@/...`, write the old
+   location in the body as text. Backslash and `@/`-escape paths keep their RULE7 message only.
+
 ## 5. Layout and configuration
 
 ```
@@ -199,7 +228,7 @@ ancestor directory containing `lab-record.config.json`). Merge: shared supplies 
 `people`; local overrides per key (people) and per field (a project's fields); local-only keys are
 added. So a member's local file can be just `{"people": {"person1": "My Name"}}`.
 
-`projects.<key>` fields: `folder` (path relative to the root, e.g. `"../4. API Synthesis"`),
+`projects.<key>` fields: `folder` (path relative to the root, e.g. `"../ProjectA"`),
 `asana_project` (digits-only gid string or `null`; any other value -> exit 2 at load; the example
 file uses `null` so the template loads). Path values must use `/` separators (a backslash is a
 RULE7/RULE9 violation; a `folder` containing one -> exit 2). A local `folder: null` does not erase
@@ -209,7 +238,7 @@ resolve against the root, and may point outside it (e.g. `../Primers.xlsx`). A `
 leave the project folder: `@/../x`, `@//x`, `@/C:/x` -> `escapes project folder` (RULE7 for
 records, RULE9 for catalog entries). Asana is read-only context here — see SKILL.md.
 
-Notifications are off everywhere (design decision 261001). Writing a record never
+Notifications are off everywhere (a design decision). Writing a record never
 posts anywhere; Notion/Asana follow-ups appear only as `DEC.next kind: task` proposals. A `notify`
 or `projects.*.notion_project` key in a config is ignored (stderr note).
 
@@ -221,7 +250,7 @@ Named lab materials that records point at by name instead of free text:
  "standard": {"<name>": {"path": "<root-relative path>"}},
  "sheet":    {"<name>": {"path": "../Primers.xlsx"}}}
 ```
-Kinds: `enzyme | standard | sheet` (`path` required) and the domain kinds `compound | reaction`
+Kinds: `enzyme | standard | sheet` (`path` required) and the domain kinds `compound | reaction | cascade`
 (`path` optional). `path` resolves like any path (`@/` = the entry's own `project` folder). An
 unknown top-level kind is skipped with a `WARN` on stderr (forward compatibility). Unknown
 `project` key, a malformed known field, an ambiguous name/alias within a kind, or malformed JSON
@@ -237,17 +266,20 @@ unknown top-level kind is skipped with a `WARN` on stderr (forward compatibility
 | enzyme | `organism`, `uniprot`, `ec`, `catalyzes` [reaction names], `cofactor` [compound names], `code_ids` [identifiers used in code], `mass_da`, `length_aa` (only if stated; used by `bio-claims`) |
 | compound | `smiles`, `inchikey`, `formula`, `cofactor` (bool), `regenerated_by` [reaction names], `ids` {pubchem, chebi, kegg} |
 | reaction | `equation` (text with compound names), `substrates` / `products` [{name, coef}], `enzyme`, `cofactors` [{name, to, coef}] (`to` = the converted form, e.g. NADPH -> NADP+; `coef` optional, default 1, applies to both forms), `rhea`, `reversible` (bool), `keq` {value, pH, ionic_strength, temperature_K, pMg, source} |
+| cascade | `steps` [{reaction, order}] (int; equal orders = parallel branches), `roles` [{compound, role}] (role = `substrate \| intermediate \| product \| byproduct \| cofactor \| cosubstrate`), `regeneration` [{reaction, regenerates}] (`regenerates` = compound name), `note` |
 | any | `related` [{name, rel, status, basis}], rel = `probably_same \| same \| distinct \| variant_of \| member_of`, status = `unconfirmed \| confirmed` |
 
 `related` is NOT an alias: alias resolution and the ambiguity check ignore it. `member_of` links a
 specific protein to an activity-level entry whose folder holds several homologs; use it instead of `same` when the catalog
 entry names an activity, not one sequence. A compound's role
-(substrate / intermediate / product) is not stored on the compound; roles belong to a cascade
-(no cascade kind yet).
+(substrate / intermediate / product) is not stored on the compound; roles belong to a `cascade`.
 
 Lint additions: RULE12 every name inside an entry resolves (`related` within its own kind,
 `reaction.enzyme` / `substrates` / `products` / `cofactors` (`name` and `to`), `enzyme.catalyzes` /
-`cofactor`, `compound.regenerated_by`; aliases count). RULE13 (needs RDKit): SMILES parses,
+`cofactor`, `compound.regenerated_by`, `cascade.steps` / `roles` / `regeneration`; aliases count).
+Cascade logic (also RULE12): every role compound takes part (substrate, product or cofactor `name`/`to`) in a step or
+regeneration reaction; an `intermediate` is produced by one step and consumed by a strictly later `order`; a
+regeneration reaction produces its `regenerates` compound (as product or cofactor `to`). RULE13 (needs RDKit): SMILES parses,
 `inchikey` and `formula` match the SMILES, and a reaction is element-balanced (C, O, N, P exact; H up
 to the implicit protons, i.e. delta H = delta charge, cofactors included) when every participant has a
 SMILES. Whatever cannot run is printed to stderr as `BLIND ...` (RDKit missing, or a participant without
@@ -259,7 +291,7 @@ missing a condition (or `equation`) is emitted commented out with a `# BLIND:` l
 values are a cross-check only and are never written back into the catalog.
 
 Notebook files written before adopting lab-record are NOT migrated
-(design decision 261001). New records start in this format; an old file is cited from a new record
+(a design decision). New records start in this format; an old file is cited from a new record
 via `links: [{rel: "legacy", path: "<relative path>"}]` — lint checks only that the path exists.
 The root is any folder the user picks; the skill text never hardcodes one.
 
@@ -279,12 +311,12 @@ The root is any folder the user picks; the skill text never hardcodes one.
 | experiment-hub Mode 1 (protocol), Mode 10/1a (matrix) | PROT + `matrix/`; scripts unchanged |
 | experiment-hub Mode 4 (record), 7 (compare) | EXP; compare = query over EXP with same `protocol` |
 | experiment-hub Mode 2/3/5/6 | stay in experiment-hub (analysis, not records) |
-| research-discussion M1/M2/M3 | DISC (`mode`) |
-| research-discussion M4 (record) | `lab_record.py new` + lint; the old auto Notion/Telegram logging is dropped |
-| research-discussion "action items → Asana" | DEC.next `kind: task` (proposal only) |
+| earlier discussion modes M1/M2/M3 | DISC (`mode`) |
+| earlier discussion mode M4 (record) | `lab_record.py new` + lint; automatic posting to external trackers is dropped |
+| earlier "action items → tracker" step | DEC.next `kind: task` (proposal only) |
 | (none) | DEC — new |
 
-## Prior art (261001 survey of public repositories; star counts verified the same day)
+## Prior art (survey of public repositories)
 
 No surveyed tool links method records to discussion/decision records. Borrowed: append-only
 edits + provenance block + permission profiles (tum-research-data-hub/elabmcp, MIT); skill

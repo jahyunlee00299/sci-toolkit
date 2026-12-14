@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
+import platform
 import re
 from pathlib import Path
 from string import Template
@@ -26,6 +28,14 @@ def _clean_title(title: str) -> str:
     if not title:
         raise LabRecordError("--title must not be empty")
     return title
+
+
+def _machine() -> str:
+    """Host that wrote this record. Two people on several machines share one library, so
+    `owner` says who and `machine` says from where — a file moved in from "the local
+    Desktop" is otherwise untraceable. `LAB_RECORD_MACHINE` overrides the hostname."""
+    name = (os.environ.get("LAB_RECORD_MACHINE") or platform.node() or "").strip()
+    return name or "unknown"
 
 
 def _default_owner(cfg: Config, owner: str | None):
@@ -77,6 +87,7 @@ def new_record(cfg: Config, typ: str, title: str, *, protocol=None, about=(), fr
                 raise LabRecordError(f"id {key} already exists: {', '.join(p.name for p in others)}")
         text = _render(typ, {
             "id": rid, "title": _j(title), "title_plain": title, "owner": _j(owner),
+            "machine": _j(_machine()),
             "project": _j(project), "created": day.isoformat(), "supersedes": "null",
             "version": _j(version), "changed_from": "null", "change_reason": '""',
             "protocol": _j(protocol), "about": _j(list(about)), "from_ids": _j(list(from_ids)),
@@ -103,7 +114,7 @@ def new_prot_version(cfg: Config, prot_id: str, *, title=None, reason="", day=No
         fm = dict(old.fm)
         fm.update(version=nxt, changed_from=old.version, change_reason=reason or "",
                   status="draft", created=day.isoformat(), updated=day.isoformat(),
-                  supersedes=old.key)
+                  supersedes=old.key, machine=_machine())
         if title:
             fm["title"] = _clean_title(title)
         note = f"- {nxt} ({day.isoformat()}): {reason or 'new version'}\n"

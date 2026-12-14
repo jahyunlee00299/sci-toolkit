@@ -32,7 +32,10 @@ are off by design: writing a record never posts to Notion, Asana or Telegram.
 
 **Project folders and `@/`.** With `projects.<key>.folder` set, a path value such as
 `raw_data: ["@/sub/run.csv"]` (also `workbook`, `matrix_config`, `links[].path`) means "inside this
-record's project folder". Set `project:` on the record, or lint flags it (RULE7).
+record's project folder". Set `project:` on the record, or lint flags it (RULE7). Cite only files
+inside the shared library (RULE14 refuses Desktop, Downloads, scratch, temp, another user's home,
+instrument drives and other OneDrives, even when the file exists here): copy it in, cite it as
+`@/...`, and write the original location in the record body as text.
 
 **Sync-conflict copies.** OneDrive/Dropbox conflict files (`EXP-...-DESKTOP-AB12.md`, `... (1).md`)
 are reported by lint RULE8 (duplicate id / filename ≠ id). Resolve by diffing the two, keeping the
@@ -44,7 +47,7 @@ original.
 `links: [{rel: enzyme, name: "<name or alias>"}]` (rel = `enzyme | standard | sheet`) instead of
 free text; lint checks that the name resolves and the file exists, RULE9 flags stale catalog paths.
 "이 효소 쓴 실험" → `uses <name>`; overview → `catalog [--kind K]`. The catalog also holds domain
-knowledge: kinds `compound` and `reaction` (no file path needed), enzyme fields (organism, uniprot,
+knowledge: kinds `compound`, `reaction` and `cascade` (steps/roles/regeneration; no file path needed), enzyme fields (organism, uniprot,
 ec, catalyzes, cofactor, code_ids) and `related` (not an alias). RULE12/13 check references and, with
 RDKit, SMILES / InChIKey / element balance (else `BLIND` on stderr). `bio-claims [--out FILE]` emits a
 bio-constants claims TOML (cross-check only). Fields: `references/schema.md` §5b.
@@ -140,11 +143,28 @@ Numbers taken from a paper are verified against the paper, not restated from mem
 - When writing a PROT/EXP, link enzymes, standards and sheets by catalog name, not free text.
 - A protocol bug found later → `impact PROT-xxx@vN` lists every run and decision to revisit.
 
+## Numbers in a record must match their CSV (RULE10)
+
+A number typed into an EXP/DISC (means, SD, yields) is a stale-copy candidate. For any table of
+means/SD that comes from quantification CSVs, add an opt-in `numbers_check:` block to the EXP
+frontmatter (`csv` list, `col`, `checks[{where, stat, expect, tol}]`; `where: {sample_in: [..]}`
+selects by sample id). `lint` then recomputes each value and fails on a mismatch, an empty match
+or a missing CSV (BLIND is never a pass). Spec: `references/schema.md` section 4 rule 10 and
+`scripts/lab_record_lib/numbers_check.py`. Run `lint` after every new CSV is added and before a
+DISC/DEC quotes a number. A run that has left `draft` must also name its raw data (RULE11); `new`
+stamps each record with the writing `machine:` (override with `LAB_RECORD_MACHINE`) so a file that
+turns up on a shared drive can be traced to its host.
+
 ## Related skills
 
 - **experiment-hub** — condition design (Mode 1 references, Mode 2 DoE/RSM, Mode 10 reaction
   matrix / pipetting workbook), trendlines (M5), pattern analysis (M6), run-vs-run deltas (M7).
   Its outputs land here as PROT / EXP.
+- **experiment-hub Mode 8 (`references/plan-intake.md`)** — the pre-run half of this skill. A
+  PROT/EXP records what was done; plan intake decides whether the plan should have been run at
+  all (one deciding quantity, a pass line drawn before the run, three-value readouts). An EXP whose
+  readout sheet has blank cells is the failure that reference exists for: `judgment_sheet_check.py`
+  flags it.
 - **lab-data-analysis** · **stats-workflow** — analysis feeding an EXP or DISC.
 - **doe-and-replication** — the design, seed, pydoe version and replicate level (technical vs independent preparation) belong in the EXP record; **uncertainty-and-units** — what the `±` in a recorded result is.
 - **research-search** · **literature-review** — literature for M1/M2.

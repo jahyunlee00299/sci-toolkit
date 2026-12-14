@@ -4,6 +4,7 @@ type: disc
 title: $title
 status: draft
 owner: $owner
+machine: $machine
 project: $project
 created: $created
 updated: $created

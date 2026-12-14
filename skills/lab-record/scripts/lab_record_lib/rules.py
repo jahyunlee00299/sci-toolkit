@@ -1,4 +1,4 @@
-"""Lint rules (schema section 4, rules 1-9). One small function per rule."""
+"""Lint rules (schema section 4, rules 1-14). One small function per rule."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -8,6 +8,7 @@ from typing import Callable, NamedTuple
 from .baseline import baseline_for
 from . import catalog as cat
 from . import chem
+from . import numbers_check
 from . import paths
 from .config import is_digits
 from .model import BARE_PROT, Index, Record, as_list, iter_refs
@@ -163,6 +164,30 @@ def rule9_catalog_paths(ctx: Context) -> list[Violation]:
     return out
 
 
+def rule10_numbers_match_csv(ctx: Context) -> list[Violation]:
+    out = []
+    for r in ctx.records:
+        for msg in numbers_check.check_record(r, ctx.root, ctx.projects):
+            out.append(Violation(10, r.key, msg))
+    return out
+
+
+def rule11_run_exp_declares_raw(ctx: Context) -> list[Violation]:
+    """An EXP that has left `draft` has been run, so its raw data exists somewhere. Rule 7
+    checks the paths that ARE declared; nothing checked that any were. Raw may live outside
+    this library (`@/...` in the project folder) — what is forbidden is leaving it unstated,
+    which is how a run ends up with its measurements findable only by the person who ran it."""
+    out = []
+    for r in ctx.records:
+        if r.type != "exp" or r.status == "draft":
+            continue
+        if not as_list(r.fm.get("raw_data")):
+            out.append(Violation(11, r.key,
+                                 f"status {r.status!r} but raw_data is empty "
+                                 "(declare the files, `@/...` for the project folder)"))
+    return out
+
+
 def _ref(ctx: Context, owner: cat.Entry, field_: str, kind: str, name) -> list[Violation]:
     if ctx.catalog.resolve(kind, name) is None:
         return [Violation(12, "catalog", f"{owner.label} {field_} {name!r} is not a {kind} in the catalog")]
@@ -170,7 +195,8 @@ def _ref(ctx: Context, owner: cat.Entry, field_: str, kind: str, name) -> list[V
 
 
 def rule12_catalog_references(ctx: Context) -> list[Violation]:
-    """Names inside catalog entries must resolve (aliases count; `related` is not an alias)."""
+    """Names inside catalog entries must resolve (aliases count; `related` is not an alias); a cascade's
+    roles and regeneration must also agree with its reactions (`_cascade_logic`)."""
     out: list[Violation] = []
     if not ctx.catalog:
         return out
@@ -191,6 +217,52 @@ def rule12_catalog_references(ctx: Context) -> list[Violation]:
             for c in d.get("cofactors", []):
                 out += _ref(ctx, e, "cofactors", "compound", c["name"])
                 out += _ref(ctx, e, "cofactors.to", "compound", c["to"])
+        elif e.kind == "cascade":
+            out += [v for s in d.get("steps", []) for v in _ref(ctx, e, "steps", "reaction", s["reaction"])]
+            out += [v for r in d.get("roles", []) for v in _ref(ctx, e, "roles", "compound", r["compound"])]
+            for g in d.get("regeneration", []):
+                out += _ref(ctx, e, "regeneration", "reaction", g["reaction"])
+                out += _ref(ctx, e, "regeneration.regenerates", "compound", g["regenerates"])
+            out += _cascade_logic(ctx, e)
+    return out
+
+
+def _rxn_io(ctx: Context, name) -> tuple[set, set] | None:
+    """(consumed, produced) compound entry ids of a catalog reaction, cofactor `name`/`to` included."""
+    r = ctx.catalog.resolve("reaction", name)
+    if r is None:
+        return None
+    ids = lambda items, key: {id(c) for it in items if (c := ctx.catalog.resolve("compound", it[key]))}  # noqa: E731
+    d = r.data
+    return (ids(d.get("substrates", []), "name") | ids(d.get("cofactors", []), "name"),
+            ids(d.get("products", []), "name") | ids(d.get("cofactors", []), "to"))
+
+
+def _cascade_logic(ctx: Context, e: cat.Entry) -> list[Violation]:
+    """Roles and regeneration of a cascade against the chemistry of its (resolved) reactions."""
+    out: list[Violation] = []
+    d = e.data
+    step_io = [(s["order"], s["reaction"], io) for s in d.get("steps", []) if (io := _rxn_io(ctx, s["reaction"]))]
+    regen_io = [(g["reaction"], io) for g in d.get("regeneration", []) if (io := _rxn_io(ctx, g["reaction"]))]
+    pool = set().union(*(c | p for _, _, (c, p) in step_io), *(c | p for _, (c, p) in regen_io))
+    for role in d.get("roles", []):
+        comp = ctx.catalog.resolve("compound", role["compound"])
+        if comp is None:
+            continue  # unresolved name is reported by the reference check
+        if id(comp) not in pool:
+            out.append(Violation(12, "catalog", f"{e.label} role {role['compound']!r} ({role['role']}) is not "
+                                                f"a participant of any step or regeneration reaction"))
+        elif role["role"] == "intermediate":
+            made = [o for o, _, (_, p) in step_io if id(comp) in p]
+            used = [o for o, _, (c, _) in step_io if id(comp) in c]
+            if not made or not any(u > m for m in made for u in used):
+                out.append(Violation(12, "catalog", f"{e.label} intermediate {role['compound']!r} must be "
+                                                    f"produced by one step and consumed by a later step"))
+    for g in d.get("regeneration", []):
+        comp, io = ctx.catalog.resolve("compound", g["regenerates"]), _rxn_io(ctx, g["reaction"])
+        if comp is not None and io is not None and id(comp) not in io[1]:
+            out.append(Violation(12, "catalog", f"{e.label} regeneration {g['reaction']!r} does not produce "
+                                                f"{g['regenerates']!r}"))
     return out
 
 
@@ -251,6 +323,25 @@ def rule13_catalog_chemistry(ctx: Context) -> list[Violation]:
     return out
 
 
+def rule14_paths_in_library(ctx: Context) -> list[Violation]:
+    """Every cited path (record path values and catalog entries) must lie inside the shared library
+    (the folder holding the record root), whether or not the file exists here. RULE7 only asks
+    'does it exist on the machine running lint', which a Desktop or instrument path satisfies."""
+    out = []
+    for r in ctx.records:
+        for label, raw in paths.iter_path_values(r):
+            problem = paths.library_problem(ctx.root, ctx.projects, r.fm.get("project"), raw)
+            if problem:
+                out.append(Violation(14, r.key, f"{label} path {raw} {problem}"))
+    for e in (ctx.catalog.entries if ctx.catalog else []):
+        if e.path is None:
+            continue
+        problem = paths.library_problem(ctx.root, ctx.projects, e.project, e.path, "catalog entry")
+        if problem:
+            out.append(Violation(14, "catalog", f"{e.label} path {e.path} {problem}"))
+    return out
+
+
 def blind_notes(ctx: Context) -> list[str]:
     """Checks that could not run, as `BLIND ...` lines (stderr, exit code unchanged)."""
     notes: list[str] = []
@@ -275,8 +366,8 @@ def blind_notes(ctx: Context) -> list[str]:
 RULES: list[Callable[[Context], list[Violation]]] = [
     rule1_closed_append_only, rule2_references_resolve, rule3_prot_pinned, rule4_no_orphans,
     rule5_checklist_values, rule6_people_keys, rule7_paths_exist,
-    rule8_duplicates_and_conflict_copies, rule9_catalog_paths,
-    rule12_catalog_references, rule13_catalog_chemistry,  # 10-11 live in the lab repo only
+    rule8_duplicates_and_conflict_copies, rule9_catalog_paths, rule10_numbers_match_csv,
+    rule11_run_exp_declares_raw, rule12_catalog_references, rule13_catalog_chemistry, rule14_paths_in_library,
 ]
 
 

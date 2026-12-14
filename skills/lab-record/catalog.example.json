@@ -45,5 +45,27 @@
       ],
       "note": "FICTIONAL example reaction: shows the fields only; no enzyme catalyses it here and no Keq is claimed."
     }
+  },
+  "cascade": {
+    "EXAMPLE-fictional-one-step": {
+      "steps": [
+        {
+          "reaction": "EXAMPLE-fictional-isomerisation",
+          "order": 1
+        }
+      ],
+      "roles": [
+        {
+          "compound": "Ethanol",
+          "role": "substrate"
+        },
+        {
+          "compound": "Dimethyl ether",
+          "role": "product"
+        }
+      ],
+      "regeneration": [],
+      "note": "FICTIONAL cascade: shows steps/roles/regeneration only."
+    }
   }
 }

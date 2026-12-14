@@ -1,10 +1,10 @@
 """Catalog of named lab materials: `<root>/catalog.json` (optional; absent = empty).
 
 {"enzyme": {"<name>": {"project": "<key>", "path": "@/x", "aliases": [...], "note": "..."}},
- "standard": {...}, "sheet": {...}, "compound": {...}, "reaction": {...}}
+ "standard": {...}, "sheet": {...}, "compound": {...}, "reaction": {...}, "cascade": {...}}
 Records link an entry with `links: [{rel: <kind>, name: "<name or alias>"}]`.
 `path` resolves like any record path (`@/` = the entry's own project folder, else root-relative);
-it is required for enzyme/standard/sheet and optional for the domain kinds compound/reaction.
+it is required for enzyme/standard/sheet and optional for the domain kinds compound/reaction/cascade.
 Domain fields (enzyme organism/cofactor/..., compound smiles/..., reaction equation/keq/..., and
 `related`) are format-checked here; their cross-references and chemistry are linted in rules.py.
 An unknown top-level kind is skipped with a warning (`Catalog.warnings`), never an error.
@@ -22,7 +22,8 @@ from .parse import LabRecordError, read_text
 
 CATALOG_NAME = "catalog.json"
 PATH_KINDS = ("enzyme", "standard", "sheet")  # `path` required
-DOMAIN_KINDS = ("compound", "reaction")  # `path` optional
+DOMAIN_KINDS = ("compound", "reaction", "cascade")  # `path` optional
+CASCADE_ROLES = ("substrate", "intermediate", "product", "byproduct", "cofactor", "cosubstrate")
 KINDS = PATH_KINDS + DOMAIN_KINDS
 REL_VALUES = ("probably_same", "same", "distinct", "variant_of", "member_of")
 REL_STATUS = ("unconfirmed", "confirmed")
@@ -121,6 +122,26 @@ def _check_keq(where: str, raw) -> None:
         raise LabRecordError(f"{where}.keq.source must be a string")
 
 
+def _check_cascade(where: str, raw: dict) -> None:
+    """steps [{reaction, order}], roles [{compound, role}], regeneration [{reaction, regenerates}]."""
+    for key, fields in (("steps", ("reaction",)), ("roles", ("compound",)),
+                        ("regeneration", ("reaction", "regenerates"))):
+        if key not in raw:
+            continue
+        if not isinstance(raw[key], list):
+            raise LabRecordError(f"{where}.{key} must be a list of objects")
+        for i, item in enumerate(raw[key]):
+            if not isinstance(item, dict):
+                raise LabRecordError(f"{where}.{key}[{i}] must be an object")
+            for f in fields:
+                if not (isinstance(item.get(f), str) and item[f].strip()):
+                    raise LabRecordError(f"{where}.{key}[{i}] needs a non-empty `{f}`")
+            if key == "steps" and (isinstance(item.get("order"), bool) or not isinstance(item.get("order"), int)):
+                raise LabRecordError(f"{where}.steps[{i}].order must be an integer")
+            if key == "roles" and item.get("role") not in CASCADE_ROLES:
+                raise LabRecordError(f"{where}.roles[{i}].role must be one of {', '.join(CASCADE_ROLES)}")
+
+
 def _check_domain(where: str, kind: str, raw: dict) -> None:
     """Format-only checks of the domain fields; unknown extra fields are tolerated."""
     for key in ("catalyzes", "cofactor", "code_ids", "regenerated_by"):
@@ -140,6 +161,8 @@ def _check_domain(where: str, kind: str, raw: dict) -> None:
         raise LabRecordError(f"{where}.ids must be an object of strings")
     if "related" in raw:
         _check_related(where, raw["related"])
+    if kind == "cascade":
+        _check_cascade(where, raw)
     if kind == "reaction":
         for key in ("substrates", "products"):
             if key in raw:

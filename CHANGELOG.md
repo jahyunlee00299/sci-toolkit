@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.175] — 2026-12-15
+
+- lab-record: port RULE10/11/14, cascade catalog kind, machine stamp and tests
+
 ## [1.2.174] — 2026-12-15
 
 - experiment-hub: x1.2 enzyme surplus and 8 uL dead volume, plan-intake mode, judgment_sheet_check, extension pitfalls

@@ -72,9 +72,9 @@ def test_old_shaped_catalog_loads(tmp_path, capsys):
 
 
 def test_unknown_kind_warns_and_skips(tmp_path, capsys):
-    root, cfg = make(tmp_path, {"cascade": {"C": {}}, "enzyme": {"A": {"path": "../f.pdf"}}})
+    root, cfg = make(tmp_path, {"pathway": {"C": {}}, "enzyme": {"A": {"path": "../f.pdf"}}})
     code, out, err = run_lint(cfg, capsys)
-    assert code == 0 and "WARN" in err and "cascade" in err
+    assert code == 0 and "WARN" in err and "pathway" in err
     assert main(["catalog", "--config", str(cfg)]) == 0
 
 
