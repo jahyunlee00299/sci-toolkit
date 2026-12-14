@@ -1,6 +1,6 @@
 ---
 name: code-quality
-description: Enforce SOLID principles, file/class size limits, and systematic refactoring. Activate when writing new code, reviewing for design issues, or refactoring existing projects. Replaces and integrates code-excellence, solid-principles, simplify skills.
+description: Enforce SOLID principles, file/class size limits, and systematic refactoring. Activate when writing new code, reviewing for design issues, or refactoring existing projects. To tidy a finished diff use the bundled simplify; to hunt bugs use code-review.
 ---
 
 # Code Quality — Meta-Skill
@@ -103,7 +103,7 @@ change.
 responses:
 
 1. Requirements that are **missing or only partly implemented**.
-2. Behaviour in the diff that **nobody asked for** (scope creep). Deleting this
+2. Behavior in the diff that **nobody asked for** (scope creep). Deleting this
    is usually cheaper than reviewing it.
 3. Requirements that **look implemented but appear wrong**.
 
