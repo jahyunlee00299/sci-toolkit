@@ -1,0 +1,15 @@
+{
+  "schema": "academic-poster/preset/1",
+  "extends": "a0_portrait_proposal",
+  "name": "a1_portrait",
+  "page": {"w_cm": 59.4, "h_cm": 84.1, "confirmed": false,
+           "source": "UNCONFIRMED option (A1, 59.4 x 84.1 cm); use only if the venue or course notice says A1",
+           "note": "Use only if the notice says A1; otherwise ask"},
+  "grid": {"margin_l_cm": 2.2, "margin_r_cm": 2.2, "gap_cm": 1.0, "header_h_cm": 10.0, "columns_n": 2, "col_gutter_cm": 1.5},
+  "type": {"roles": {"title": {"pt": 54}, "authors": {"pt": 32}, "affil": {"pt": 24}, "contact": {"pt": 20}, "heading": {"pt": 36},
+                     "subhead": {"pt": 28}, "body": {"pt": 24}, "caption": {"pt": 18}, "reference": {"pt": 18},
+                     "takeaway": {"pt": 32}, "footer": {"pt": 18}, "sim_label": {"pt": 20}, "limitations": {"pt": 20}},
+           "min_pt": {"any": 16, "title": 44, "authors": 24, "affil": 20, "contact": 18, "heading": 28, "subhead": 24,
+                      "body": 20, "caption": 16, "reference": 16, "footer": 16, "sim_label": 18, "limitations": 18}},
+  "budget_words": {"total": 450, "per_section": 70, "caption_each": 35}
+}

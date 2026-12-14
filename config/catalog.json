@@ -37,7 +37,10 @@
   },
   "connectors": {
     "_note": "External service connectors — scripts/connectors/. Unlike skills, these require credentials.json, and are draft-first/write-guarded. On install, copy scripts/connectors/ as a whole (they share the common _credentials.py) TOGETHER WITH scripts/sci_http.py and scripts/_stdio.py, which they import from the parent folder.",
-    "_shared_files": ["scripts/sci_http.py", "scripts/_stdio.py"],
+    "_shared_files": [
+      "scripts/sci_http.py",
+      "scripts/_stdio.py"
+    ],
     "mail": {
       "role": "Mail draft-first (IMAP read + SMTP draft, triple-gated send)",
       "needs": "IMAP/SMTP account + app password"
@@ -407,6 +410,72 @@
       "role": "Protocol versions, run logs, discussion and decision records linked into one traceable chain",
       "requires": [],
       "size_kb": 71
+    },
+    "novelty-check": {
+      "category": "validation",
+      "role": "Novelty-claim check: split a 'first / not reported' claim into target and method axes, search each separately and cross-domain (OpenAlex, PubMed, optional KCI), then verify the hits adversarially",
+      "requires": [],
+      "size_kb": 23
+    },
+    "researcher-finder": {
+      "category": "literature",
+      "role": "Find researchers (OpenAlex, ORCID, Semantic Scholar), list their papers with DOI and open-access status, download OA PDFs, and discover researchers from university faculty pages; key-less fallback chain",
+      "requires": [],
+      "size_kb": 77
+    },
+    "repo-method-audit": {
+      "category": "validation",
+      "role": "Audit a research method in your own repo against analog studies and their code: locate it, two-round OpenAlex sweep, keyword pre-filter, prior-art code teardown, limits from your own outputs, P0..Pn plan",
+      "requires": [],
+      "size_kb": 25
+    },
+    "repo-refactor-gate": {
+      "category": "validation",
+      "role": "Decide mechanically whether a repo can be refactored safely yet: test-harness doctor, unmerged-branch triage, structure scan; number pinning is left to regress-check and provenance-check",
+      "requires": [],
+      "size_kb": 40
+    },
+    "scholar-evaluation": {
+      "category": "validation",
+      "role": "ScholarEval-style scored evaluation of papers, proposals and thesis chapters across eight dimensions, with a weighted score calculator",
+      "requires": [],
+      "size_kb": 45
+    },
+    "spoken-plan-restructure": {
+      "category": "documents",
+      "role": "Restructure a spoken, dictated or fragmented plan into a structured document with a source-coverage ledger: every sentence traced or dropped with a reason, numbers and dates preserved, unclear parts turned into questions",
+      "requires": [],
+      "size_kb": 39
+    },
+    "avoid-ai-visuals": {
+      "category": "figures",
+      "role": "Audit figures, charts, thumbnails and slides for AI/template tells and propose different chart or layout forms; set-level form-variety check and a pptx deck audit",
+      "requires": [],
+      "size_kb": 49
+    },
+    "cascade-scheme-renderer": {
+      "category": "figures",
+      "role": "Render enzymatic cascade reaction schemes as publication PNGs: RDKit monochrome molecules plus matplotlib arrows, cofactor arcs and labels",
+      "requires": [],
+      "size_kb": 33
+    },
+    "manuscript-scaffold": {
+      "category": "paper-writing",
+      "role": "Turn fragments (slides, raw data, figures, notes) into a first-pass manuscript skeleton in submission-format Word: IMRAD headings wired to results with traced evidence and confidence markers, plus a question bank",
+      "requires": [],
+      "size_kb": 124
+    },
+    "academic-poster": {
+      "category": "figures",
+      "role": "Build, QC and review single-page conference posters at true print size (editable pptx, PNG/PDF render, one QC gate), including proposal posters with clearly labeled simulated data",
+      "requires": [],
+      "size_kb": 179
+    },
+    "journal-reformat": {
+      "category": "paper-writing",
+      "role": "Convert a finished manuscript docx from one journal's format to another's as a re-runnable pipeline: compliance report, back-matter order, EndNote style switch and numbered citations, and an invariant check that no word, number or cited record changed",
+      "requires": [],
+      "size_kb": 164
     }
   },
   "presets": {
@@ -417,7 +486,10 @@
         "manuscript-pipeline",
         "endnote-citation-injection",
         "publication-figures",
-        "language-gate"
+        "language-gate",
+        "scholar-evaluation",
+        "manuscript-scaffold",
+        "journal-reformat"
       ]
     },
     "literature": {
@@ -430,7 +502,9 @@
         "pubmed-database",
         "biorxiv-database",
         "literature-review",
-        "paper-extract"
+        "paper-extract",
+        "novelty-check",
+        "researcher-finder"
       ]
     },
     "molbio": {
@@ -458,7 +532,10 @@
         "scientific-validation",
         "statsmodels",
         "markdown-mermaid-writing",
-        "analysis-code-testing"
+        "analysis-code-testing",
+        "avoid-ai-visuals",
+        "cascade-scheme-renderer",
+        "academic-poster"
       ]
     },
     "documents": {
@@ -469,12 +546,13 @@
         "xlsx",
         "pdf",
         "markitdown",
-        "paper-extract"
+        "paper-extract",
+        "spoken-plan-restructure"
       ]
     },
     "all": {
       "label": "Install everything",
-      "desc": "All 54 skills",
+      "desc": "All 65 skills",
       "skills": [
         "__ALL__"
       ]

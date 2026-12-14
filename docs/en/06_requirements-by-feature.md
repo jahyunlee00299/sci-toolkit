@@ -45,6 +45,17 @@ These features work right away with only your subscription login. Most features 
 | `lab-data-analysis` | Lab data analysis and safety information | [PubChem](https://pubchem.ncbi.nlm.nih.gov) free API |
 | `paper-extract` | Extract tables, figures, and body text from papers | Already-installed libraries |
 | `language-gate` | Korean/English-only gate: foreign script, British spelling, typos, Korean spelling and spacing | Standard library (codespell and pyspellchecker optional) |
+| `journal-reformat` | Convert a finished manuscript docx to another journal's format, with a compliance report and a no-content-change check | `lxml`, `pyyaml`, the `endnote-citation-injection` skill. Windows Word + EndNote only for the citation-update step |
+| `academic-poster` | Build, QC and review single-page conference posters at true print size (editable pptx, render, QC gate) | python-pptx, `pillow`, `fonttools`. PowerPoint or LibreOffice to render. `pymupdf` optional |
+| `manuscript-scaffold` | Turn fragments (slides, raw data, figures, notes) into a manuscript skeleton and a question bank in Word | `python-docx`. `--prose` needs the `manuscript-pipeline` scripts |
+| `cascade-scheme-renderer` | Render enzymatic cascade schemes as publication PNGs (RDKit molecules, arrows, cofactor arcs) | `rdkit`, `matplotlib`, `numpy`, `pillow` |
+| `avoid-ai-visuals` | Audit figures, charts and slides for AI/template tells and propose different chart forms | Same as `publication-figures`. python-pptx only for the deck audit (optional) |
+| `spoken-plan-restructure` | Restructure a dictated or fragmented plan without losing or inventing anything | Standard library |
+| `scholar-evaluation` | Scored evaluation of papers, proposals and thesis chapters across eight dimensions | Standard library |
+| `repo-refactor-gate` | Mechanical go/no-go before a refactor: test harness, unmerged branches, structure scan | Standard library, git, pytest in the target repo |
+| `repo-method-audit` | Audit a research method in your repo against analog studies and their code | Standard library, git, bash, internet (OpenAlex) |
+| `researcher-finder` | Find researchers, list their papers with DOI and OA status, download OA PDFs, walk faculty pages | `requests`, `beautifulsoup4`, internet. No API key needed |
+| `novelty-check` | Novelty-claim check: target and method axes searched separately, hits verified adversarially | Standard library, internet (OpenAlex). KCI key optional (`KCI_API_KEY`) |
 | `research-ideation` | Ideas and hypotheses | Pure thinking workflow |
 | `research-search` | Search meta-router (papers, preprints, web) | All free, no key needed |
 | `pdf` | PDF handling (basic features) | Pure Python (OCR is the only exception ↓) |

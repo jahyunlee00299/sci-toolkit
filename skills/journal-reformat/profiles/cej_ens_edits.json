@@ -1,0 +1,318 @@
+{
+ "_comment": [
+  "Edits applied to the installed CEJ.ens by scripts/ens_build.py (reproducible: EndNote or a style update may reset the file).",
+  "Target form is the Chemical Engineering Journal reference list in the Guide for Authors (check the current guide before reuse):",
+  "  [1] A. Author, B. Author, Title, J. Sci. Commun. 163 (2020) 51 - 59. https://doi.org/10.xxxx/xxxxx.",
+  "  [5] Organization Name, Report title. http://..., 2023 (accessed 13 March 2023).",
+  "Field ids are the per-type ids of RefTypeTable.xml (ens_style.py templates prints them by name).",
+  "A field that is empty in a record drops its own prefix and suffix, so every element carries its OWN leading punctuation.",
+  "`flag` is element tag 1093 (meaning not named); values copied from another Elsevier style where an element has an analogue there."
+ ],
+ "page_numbers": {
+  "tag": "1005",
+  "value": 3,
+  "note": "1 = first page only (the style as installed); 3 and 0 both printed the full range on every cited record (3 is the default of new EndNote styles)."
+ },
+ "templates": {
+  "Journal Article": [
+   {
+    "field": 2,
+    "suffix": ", "
+   },
+   {
+    "field": 4,
+    "suffix": ", "
+   },
+   {
+    "field": 6,
+    "suffix": " "
+   },
+   {
+    "field": 7,
+    "suffix": " "
+   },
+   {
+    "field": 3,
+    "prefix": "(",
+    "suffix": ")"
+   },
+   {
+    "field": 5,
+    "prefix": " "
+   },
+   {
+    "field": 43,
+    "prefix": ". https://doi.org/",
+    "flag": 1
+   },
+   {
+    "field": 0,
+    "prefix": ".",
+    "flag": 1
+   }
+  ],
+  "Web Page": [
+   {
+    "field": 2,
+    "suffix": ", "
+   },
+   {
+    "field": 4
+   },
+   {
+    "field": 6,
+    "prefix": ", "
+   },
+   {
+    "field": 12,
+    "prefix": ", "
+   },
+   {
+    "field": 20,
+    "prefix": ". "
+   },
+   {
+    "field": 3,
+    "prefix": ", "
+   },
+   {
+    "field": 51,
+    "prefix": " (accessed ",
+    "suffix": ")"
+   },
+   {
+    "field": 0,
+    "prefix": "."
+   }
+  ],
+  "Report": [
+   {
+    "field": 2,
+    "suffix": ", "
+   },
+   {
+    "field": 4
+   },
+   {
+    "field": 6,
+    "prefix": ", "
+   },
+   {
+    "field": 16,
+    "prefix": ", "
+   },
+   {
+    "field": 8,
+    "prefix": ", "
+   },
+   {
+    "field": 12,
+    "prefix": ", "
+   },
+   {
+    "field": 11,
+    "prefix": ", "
+   },
+   {
+    "field": 3,
+    "prefix": ", "
+   },
+   {
+    "field": 20,
+    "prefix": ". "
+   },
+   {
+    "field": 51,
+    "prefix": " (accessed ",
+    "suffix": ")"
+   },
+   {
+    "field": 0,
+    "prefix": "."
+   }
+  ],
+  "Conference Proceedings": [
+   {
+    "field": 2,
+    "suffix": ", "
+   },
+   {
+    "field": 4
+   },
+   {
+    "field": 6,
+    "prefix": ", in: "
+   },
+   {
+    "field": 11,
+    "prefix": ", "
+   },
+   {
+    "field": 12,
+    "prefix": ", "
+   },
+   {
+    "field": 3,
+    "prefix": ", "
+   },
+   {
+    "field": 5,
+    "prefix": ", p.^pp. "
+   },
+   {
+    "field": 43,
+    "prefix": ". https://doi.org/"
+   },
+   {
+    "field": 0,
+    "prefix": "."
+   }
+  ],
+  "Conference Paper": [
+   {
+    "field": 2,
+    "suffix": ", "
+   },
+   {
+    "field": 4
+   },
+   {
+    "field": 6,
+    "prefix": ", in: "
+   },
+   {
+    "field": 11,
+    "prefix": ", "
+   },
+   {
+    "field": 12,
+    "prefix": ", "
+   },
+   {
+    "field": 3,
+    "prefix": ", "
+   },
+   {
+    "field": 5,
+    "prefix": ", p.^pp. "
+   },
+   {
+    "field": 43,
+    "prefix": ". https://doi.org/"
+   },
+   {
+    "field": 0,
+    "prefix": "."
+   }
+  ],
+  "Patent": [
+   {
+    "field": 2,
+    "suffix": ", "
+   },
+   {
+    "field": 4
+   },
+   {
+    "field": 8,
+    "prefix": ", "
+   },
+   {
+    "field": 12,
+    "prefix": ", "
+   },
+   {
+    "field": 3,
+    "prefix": ", "
+   },
+   {
+    "field": 0,
+    "prefix": "."
+   }
+  ],
+  "Generic": [
+   {
+    "field": 2,
+    "suffix": ", "
+   },
+   {
+    "field": 4
+   },
+   {
+    "field": 6,
+    "prefix": ", "
+   },
+   {
+    "field": 12,
+    "prefix": ", "
+   },
+   {
+    "field": 11,
+    "prefix": ", "
+   },
+   {
+    "field": 3,
+    "prefix": ", "
+   },
+   {
+    "field": 5,
+    "prefix": ", p.^pp. "
+   },
+   {
+    "field": 20,
+    "prefix": ". "
+   },
+   {
+    "field": 51,
+    "prefix": " (accessed ",
+    "suffix": ")"
+   },
+   {
+    "field": 0,
+    "prefix": "."
+   }
+  ]
+ },
+ "text_replacements": [
+  {
+   "path": "1003/1034/1075/1081",
+   "was": ", et al.",
+   "text": " et al.",
+   "why": "Elsevier in-text form is 'Author et al. [12]'; the style printed 'Author, et al. [12]' for every narrative (@@author-year) citation"
+  },
+  {
+   "path": "1003/1038/1081",
+   "was": ", et al.",
+   "text": " et al.",
+   "why": "Elsevier in-text form is 'Author et al. [12]'; the style printed 'Author, et al. [12]' for every narrative (@@author-year) citation"
+  },
+  {
+   "path": "1003/1036/10d2",
+   "was": "-",
+   "text": "–",
+   "why": "number ranges take an en dash; the style printed [16-18] with a hyphen-minus"
+  }
+ ],
+ "bit_clears": [
+  {
+   "under": "1003/1033",
+   "tags": [
+    "0012",
+    "0026"
+   ],
+   "bits": 32,
+   "expect": 3,
+   "why": "[guide] numbers in square brackets in line with the text; the number template set bit 32 (superscript) on the number and both brackets, so every citation printed raised"
+  },
+  {
+   "under": "1003/1041",
+   "tags": [
+    "0012",
+    "0026"
+   ],
+   "bits": 32,
+   "expect": 3,
+   "why": "same for the author-number template that prints narrative 'Author et al. [12]' (@@author-year markers): ' [' run, number and ']' were superscript"
+  }
+ ]
+}

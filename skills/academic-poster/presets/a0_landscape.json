@@ -1,0 +1,28 @@
+{
+  "schema": "academic-poster/preset/1",
+  "name": "a0_landscape",
+  "family": "results",
+  "lang": "en",
+  "qc_only": true,
+  "house_style": false,
+  "page": {"w_cm": 118.9, "h_cm": 84.1, "orientation": "landscape", "confirmed": false,
+           "source": "ISO 216 A0 (1189 x 841 mm) landscape; no venue notice read",
+           "observed_sizes": []},
+  "layout": "columns",
+  "grid": {"margin_l_cm": 2.5, "margin_r_cm": 2.5, "gap_cm": 1.5, "min_margin_cm": 1.5, "columns_n": 3,
+           "inset_lr_cm": 0.25, "inset_tb_cm": 0.13},
+  "type": {
+    "family": "Arial", "family_ko": "Malgun Gothic",
+    "roles": {"title": {"pt": 85, "bold": true}, "authors": {"pt": 44}, "affil": {"pt": 32}, "heading": {"pt": 48, "bold": true},
+              "body": {"pt": 28}, "caption": {"pt": 22}, "reference": {"pt": 22}},
+    "allowed_pt": [20, 22, 24, 28, 32, 36, 40, 44, 48, 54, 60, 72, 85, 100],
+    "min_pt": {"any": 20, "title": 60, "authors": 32, "affil": 24, "heading": 36, "body": 24,
+               "caption": 20, "reference": 20, "footer": 20}
+  },
+  "palette": {"accent": "1F4E79", "frame": "1F4E79", "text": "222222", "muted": "555555", "bg": "FFFFFF"},
+  "sections_default": ["abstract", "introduction", "results", "conclusion", "references"],
+  "budget_words": {"total": 800},
+  "image": {"data": {"warn": 150, "crit": 100}, "logo": {"warn": 150, "crit": 72}, "info": 300},
+  "caption_style": {"label": "Figure", "label_bold": true},
+  "lexicon": ["results_en"]
+}

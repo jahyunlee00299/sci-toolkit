@@ -4,6 +4,22 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.202] — 2026-12-15
+
+- skills: add eleven skills (novelty-check, researcher-finder, repo-method-audit, repo-refactor-gate, scholar-evaluation, spoken-plan-restructure, avoid-ai-visuals, cascade-scheme-renderer, manuscript-scaffold, academic-poster, journal-reformat) with new textbook examples and tests
+
+## [1.2.201] — 2026-12-15
+
+- comments: write the six-digit date tags as ISO dates; sentinel treats the role word for research professor as a role, not a name
+
+## [1.2.200] — 2026-12-15
+
+- ref_fetch: try the other open-access copies when the best PDF link answers with an HTML page, and record every attempt
+
+## [1.2.199] — 2026-12-15
+
+- literature-review: move the per-database access notes to references so SKILL.md fits the size cap; drop the grandfather entry
+
 ## [1.2.198] — 2026-12-15
 
 - language-gate: add the Korean/English-only text gate (foreign script, American spelling, Korean orthography) with hand-written fixtures; journal-ppt QC-19 now finds it

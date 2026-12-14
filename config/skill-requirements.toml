@@ -3,6 +3,15 @@
 # tests/test_skill_requirements.py fails when this file lags the scripts.
 # Skills without scripts/ have no entry. Windows-only packages: pywin32.
 
+[academic-poster]
+packages = ["fonttools", "pillow", "pptx"]
+# fonttools: import fontTools
+# pillow: import PIL
+
+[avoid-ai-visuals]
+packages = ["pptx"]
+# pptx: optional, only scripts/deck_audit.py
+
 [avoid-ai-writing]
 packages = []
 
@@ -11,6 +20,10 @@ packages = []
 
 [biorxiv-database]
 packages = []
+
+[cascade-scheme-renderer]
+packages = ["matplotlib", "numpy", "pillow", "rdkit"]
+# pillow: import PIL
 
 [conda-env-manager]
 packages = ["pyyaml"]
@@ -30,6 +43,10 @@ packages = ["lxml", "pillow", "pptx", "pymupdf"]
 # pillow: import PIL
 # pymupdf: import fitz
 
+[journal-reformat]
+packages = ["lxml", "pyyaml"]
+# pyyaml: import yaml
+
 [lab-record]
 packages = []
 
@@ -46,8 +63,15 @@ packages = ["defusedxml", "pymupdf", "python-docx", "pywin32", "pyyaml"]
 # pywin32: import win32com
 # pyyaml: import yaml
 
+[manuscript-scaffold]
+packages = ["python-docx"]
+# python-docx: import docx
+
 [markitdown]
 packages = ["markitdown", "openai"]
+
+[novelty-check]
+packages = []
 
 [openalex-database]
 packages = ["requests"]
@@ -64,7 +88,20 @@ packages = ["cycler", "matplotlib", "numpy", "pillow", "scikit-image"]
 # pillow: import PIL
 # scikit-image: import skimage
 
+[repo-method-audit]
+packages = []
+
+[repo-refactor-gate]
+packages = []
+
 [research-lookup]
+packages = []
+
+[researcher-finder]
+packages = ["beautifulsoup4", "requests"]
+# beautifulsoup4: import bs4
+
+[scholar-evaluation]
 packages = []
 
 [scientific-validation]
@@ -73,6 +110,9 @@ packages = ["PyPDF2"]
 [sequence-verification]
 packages = ["biopython"]
 # biopython: import Bio
+
+[spoken-plan-restructure]
+packages = []
 
 [stats-workflow]
 packages = []

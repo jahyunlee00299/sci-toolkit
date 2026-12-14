@@ -1,10 +1,22 @@
 {
   "_comment": "Intended toolkit-vs-runtime skill differences. Written by `scripts/skill_drift.py --declare`; each entry is pinned to both copies' fingerprints and goes stale when either side changes.",
   "skills": {
+    "academic-poster": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "16bb64ef42d37cfd",
+      "runtime_fp": "1203b29f833b0084",
+      "declared": "2026-12-15"
+    },
     "academic-term-rules": {
       "reason": "The toolkit copy keeps its own reference file contents rather than a byte copy of the reference copy: examples are textbook (E. coli, malate/lactate dehydrogenase, glucose), incident tags and site-specific paths are removed, the NAD/NADP regex and file-extension whitelist stay in step with `manuscript-pipeline/scripts/body_typo_lint.py`, caption and citation-order script pointers target toolkit skills, and the runtime's `scripts/mslint/` linter is not shipped because it depends on skills the toolkit does not carry.",
       "toolkit_fp": "92114894174c1939",
       "runtime_fp": "1c8f06b95c843e1d",
+      "declared": "2026-12-15"
+    },
+    "avoid-ai-visuals": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "94cc8c21e4c969b8",
+      "runtime_fp": "076e24d5be16172b",
       "declared": "2026-12-15"
     },
     "avoid-ai-writing": {
@@ -18,6 +30,12 @@
       "toolkit_fp": "4b41b697515988d4",
       "runtime_fp": "1a923957bf762f1d",
       "declared": "2026-12-14"
+    },
+    "cascade-scheme-renderer": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "46573e5aae12d536",
+      "runtime_fp": "5448f9a61b80d23d",
+      "declared": "2026-12-15"
     },
     "code-quality": {
       "reason": "Toolkit is ahead: its review-mode section (Standards and Spec axes reviewed separately, quote-the-request rule, pinned comparison point) does not exist in the runtime SKILL.md, so taking the runtime body would delete content.",
@@ -55,6 +73,12 @@
       "runtime_fp": "2dd2f0d461bf2db4",
       "declared": "2026-12-15"
     },
+    "journal-reformat": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "b0fd32c4f7b751d3",
+      "runtime_fp": "9663db0c4fa3fb71",
+      "declared": "2026-12-15"
+    },
     "lab-data-analysis": {
       "reason": "Ported: the HPLC vial / sample name / injection index identifier rule, rewritten without dates of incidents or quotes. Not ported: the runtime absence-check section and scripts/absence_check.py (bound to site-specific data locations) and the replicate dispensing check (project-specific). The toolkit keeps its own PeakPicker routing table and description.",
       "toolkit_fp": "2976860b79ead713",
@@ -75,14 +99,20 @@
     },
     "literature-review": {
       "reason": "The toolkit copy is ahead of the reference copy: it routes database access only through shipped skills and direct REST APIs, fixes console encoding in both scripts, and keeps a neutral database-strategies reference, whereas the reference copy still carries upstream-template tool names and audit notes and skill pointers.",
-      "toolkit_fp": "0afa6c1e96a220e0",
+      "toolkit_fp": "363056f4703a7f13",
       "runtime_fp": "ea6d6029ca70a008",
-      "declared": "2026-12-14"
+      "declared": "2026-12-15"
     },
     "manuscript-pipeline": {
       "reason": "The toolkit copy intentionally differs from the reference copy: it is English-only, uses textbook examples and a synthetic example paper profile in place of per-paper profiles, drops tooling that depends on scripts or document formats the toolkit does not ship, replaces incident narratives with plain rules, keeps SKILL.md under the size cap by moving detail into references/phase_rules.md and references/tooling.md, and keeps its own text-based body_typo_lint.py and Word helper scripts.",
       "toolkit_fp": "babbe46261bb4039",
-      "runtime_fp": "2ffaf251f86cbe00",
+      "runtime_fp": "4f042f17cc03bb9f",
+      "declared": "2026-12-15"
+    },
+    "manuscript-scaffold": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "9f62815e02a26cc0",
+      "runtime_fp": "25ce979b21a08be7",
       "declared": "2026-12-15"
     },
     "markdown-mermaid-writing": {
@@ -96,6 +126,12 @@
       "toolkit_fp": "8409590325e3674e",
       "runtime_fp": "37db93c98b02243b",
       "declared": "2026-11-18"
+    },
+    "novelty-check": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "4971bcb002e468ae",
+      "runtime_fp": "87c98da3d0979d25",
+      "declared": "2026-12-15"
     },
     "openalex-database": {
       "reason": "The runtime points at a researcher-finder skill that the distribution does not ship and shortens the description for listing budget.",
@@ -133,6 +169,18 @@
       "runtime_fp": "6f4a1697c9d7e366",
       "declared": "2026-12-14"
     },
+    "repo-method-audit": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "5a869498bce93b25",
+      "runtime_fp": "26ae58e1efccf6d8",
+      "declared": "2026-12-15"
+    },
+    "repo-refactor-gate": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "725b0a539c971ee2",
+      "runtime_fp": "1bc849a480219ecf",
+      "declared": "2026-12-15"
+    },
     "research-ideation": {
       "reason": "The toolkit copy keeps the MIT licence line and a longer routing description by design; nothing generic is missing.",
       "toolkit_fp": "0977e8590cd9e0cd",
@@ -151,6 +199,18 @@
       "runtime_fp": "c16868a8d0e02b83",
       "declared": "2026-12-14"
     },
+    "researcher-finder": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "471f4aa6f21580f9",
+      "runtime_fp": "f695c99bf23c67b7",
+      "declared": "2026-12-15"
+    },
+    "scholar-evaluation": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "a86543bc2ccdd910",
+      "runtime_fp": "b38201a0f7345233",
+      "declared": "2026-12-15"
+    },
     "scientific-validation": {
       "reason": "The toolkit copy follows the reference copy on every generic method and script. It differs on purpose in wording: the routing to site-specific pipeline skills and docs is absent, runtime examples tied to specific projects are replaced by textbook examples (kept in `references/extended-axes.md` to keep SKILL.md compact), and the three runtime-only gate scripts are English translations rather than the Korean originals.",
       "toolkit_fp": "270fc38a6b301edd",
@@ -168,6 +228,12 @@
       "toolkit_fp": "13382b80e5bf1863",
       "runtime_fp": "4692b66ba7b2b95a",
       "declared": "2026-11-18"
+    },
+    "spoken-plan-restructure": {
+      "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
+      "toolkit_fp": "ff15e0c777d81c46",
+      "runtime_fp": "be3491cd7f37d408",
+      "declared": "2026-12-15"
     },
     "stats-workflow": {
       "reason": "Toolkit ahead: extra power-analysis pointer paragraph and a bundled assumption_check.py; runtime description is a listing-budget variant with Korean triggers.",

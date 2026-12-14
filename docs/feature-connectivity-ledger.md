@@ -1817,3 +1817,183 @@ wired-by: skills/primer-design/src/primer_design/neb_tm.py
 wired-by: skills/language-gate/tests/test_cli.py
 wired-by: skills/journal-ppt/tests/test_qc_language.py
 wired-by: skills/language-gate/scripts/lang_gate.py
+
+## 2026-12-15 — novelty-check skill (skills/, new)
+
+**Scope / layer** — new skill `skills/novelty-check/`: Novelty-claim check: split a 'first / not reported' claim into target and method axes, search each separately and cross-domain (OpenAlex, PubMed, optional KCI), then verify the hits adversarially.
+
+**Inputs / outputs** — out: skill folder, catalog entry (validation category, literature preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/novelty-check`.
+
+wired-by: skills/novelty-check/scripts/test_novelty_search.py
+wired-by: skills/novelty-check/scripts/kci_search.py
+wired-by: skills/novelty-check/scripts/novelty_search.py
+
+## 2026-12-15 — researcher-finder skill (skills/, new)
+
+**Scope / layer** — new skill `skills/researcher-finder/`: Find researchers (OpenAlex, ORCID, Semantic Scholar), list their papers with DOI and open-access status, download OA PDFs, and discover researchers from university faculty pages; key-less fallback chain.
+
+**Inputs / outputs** — out: skill folder, catalog entry (literature category, literature preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/researcher-finder`.
+
+wired-by: skills/researcher-finder/tests/test_researcher_finder.py
+wired-by: skills/researcher-finder/scripts/providers.py
+wired-by: skills/researcher-finder/scripts/researcher_finder.py
+
+## 2026-12-15 — repo-method-audit skill (skills/, new)
+
+**Scope / layer** — new skill `skills/repo-method-audit/`: Audit a research method in your own repo against analog studies and their code: locate it, two-round OpenAlex sweep, keyword pre-filter, prior-art code teardown, limits from your own outputs, P0..Pn plan.
+
+**Inputs / outputs** — out: skill folder, catalog entry (validation category), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/repo-method-audit`.
+
+wired-by: skills/repo-method-audit/scripts/test_scripts.py
+wired-by: skills/repo-method-audit/scripts/openalex_sweep.py
+wired-by: skills/repo-method-audit/scripts/prefilter_score.py
+
+## 2026-12-15 — repo-refactor-gate skill (skills/, new)
+
+**Scope / layer** — new skill `skills/repo-refactor-gate/`: Decide mechanically whether a repo can be refactored safely yet: test-harness doctor, unmerged-branch triage, structure scan; number pinning is left to regress-check and provenance-check.
+
+**Inputs / outputs** — out: skill folder, catalog entry (validation category), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/repo-refactor-gate`.
+
+wired-by: skills/repo-refactor-gate/scripts/test_refactor_gate.py
+wired-by: skills/repo-refactor-gate/scripts/branch_triage.py
+wired-by: skills/repo-refactor-gate/scripts/harness_doctor.py
+wired-by: skills/repo-refactor-gate/scripts/refactor_scan.py
+
+## 2026-12-15 — scholar-evaluation skill (skills/, new)
+
+**Scope / layer** — new skill `skills/scholar-evaluation/`: ScholarEval-style scored evaluation of papers, proposals and thesis chapters across eight dimensions, with a weighted score calculator.
+
+**Inputs / outputs** — out: skill folder, catalog entry (validation category, paper-writing preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/scholar-evaluation`.
+
+wired-by: skills/scholar-evaluation/tests/test_calculate_scores.py
+wired-by: skills/scholar-evaluation/scripts/calculate_scores.py
+
+## 2026-12-15 — spoken-plan-restructure skill (skills/, new)
+
+**Scope / layer** — new skill `skills/spoken-plan-restructure/`: Restructure a spoken, dictated or fragmented plan into a structured document with a source-coverage ledger: every sentence traced or dropped with a reason, numbers and dates preserved, unclear parts turned into questions.
+
+**Inputs / outputs** — out: skill folder, catalog entry (documents category, documents preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/spoken-plan-restructure`.
+
+wired-by: skills/spoken-plan-restructure/tests/test_restructure_ledger.py
+wired-by: skills/spoken-plan-restructure/scripts/knum.py
+wired-by: skills/spoken-plan-restructure/scripts/restructure_ledger.py
+
+## 2026-12-15 — avoid-ai-visuals skill (skills/, new)
+
+**Scope / layer** — new skill `skills/avoid-ai-visuals/`: Audit figures, charts, thumbnails and slides for AI/template tells and propose different chart or layout forms; set-level form-variety check and a pptx deck audit.
+
+**Inputs / outputs** — out: skill folder, catalog entry (figures category, data-figures preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/avoid-ai-visuals`.
+
+wired-by: skills/avoid-ai-visuals/tests/test_avoid_ai_visuals.py
+wired-by: skills/avoid-ai-visuals/scripts/deck_audit.py
+wired-by: skills/avoid-ai-visuals/scripts/form_variety_check.py
+
+## 2026-12-15 — cascade-scheme-renderer skill (skills/, new)
+
+**Scope / layer** — new skill `skills/cascade-scheme-renderer/`: Render enzymatic cascade reaction schemes as publication PNGs: RDKit monochrome molecules plus matplotlib arrows, cofactor arcs and labels.
+
+**Inputs / outputs** — out: skill folder, catalog entry (figures category, data-figures preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/cascade-scheme-renderer`.
+
+wired-by: skills/cascade-scheme-renderer/tests/test_cascade_renderer.py
+wired-by: skills/cascade-scheme-renderer/scripts/cascade_renderer.py
+wired-by: skills/cascade-scheme-renderer/scripts/example_linear_cascade.py
+
+## 2026-12-15 — manuscript-scaffold skill (skills/, new)
+
+**Scope / layer** — new skill `skills/manuscript-scaffold/`: Turn fragments (slides, raw data, figures, notes) into a first-pass manuscript skeleton in submission-format Word: IMRAD headings wired to results with traced evidence and confidence markers, plus a question bank.
+
+**Inputs / outputs** — out: skill folder, catalog entry (paper-writing category, paper-writing preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/manuscript-scaffold`.
+
+wired-by: skills/manuscript-scaffold/scripts/tests/test_labels.py
+wired-by: skills/manuscript-scaffold/scripts/tests/test_render_docx.py
+wired-by: skills/manuscript-scaffold/scripts/tests/test_render_prose.py
+wired-by: skills/manuscript-scaffold/scripts/tests/test_scaffold.py
+wired-by: skills/manuscript-scaffold/scripts/build_questions.py
+wired-by: skills/manuscript-scaffold/scripts/build_scaffold.py
+wired-by: skills/manuscript-scaffold/scripts/collect_materials.py
+wired-by: skills/manuscript-scaffold/scripts/labels.py
+wired-by: skills/manuscript-scaffold/scripts/ledger_adapter.py
+wired-by: skills/manuscript-scaffold/scripts/measure_format.py
+wired-by: skills/manuscript-scaffold/scripts/prose_source.py
+wired-by: skills/manuscript-scaffold/scripts/render_docx.py
+
+## 2026-12-15 — academic-poster skill (skills/, new)
+
+**Scope / layer** — new skill `skills/academic-poster/`: Build, QC and review single-page conference posters at true print size (editable pptx, PNG/PDF render, one QC gate), including proposal posters with clearly labeled simulated data.
+
+**Inputs / outputs** — out: skill folder, catalog entry (figures category, data-figures preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/academic-poster`.
+
+wired-by: skills/academic-poster/tests/test_academic_poster.py
+wired-by: skills/academic-poster/scripts/_reuse.py
+wired-by: skills/academic-poster/scripts/build_poster.py
+wired-by: skills/academic-poster/scripts/poster_qc.py
+wired-by: skills/academic-poster/scripts/poster_spec.py
+wired-by: skills/academic-poster/scripts/qc_model.py
+wired-by: skills/academic-poster/scripts/qc_text.py
+wired-by: skills/academic-poster/scripts/render_preview.py
+
+## 2026-12-15 — journal-reformat skill (skills/, new)
+
+**Scope / layer** — new skill `skills/journal-reformat/`: Convert a finished manuscript docx from one journal's format to another's as a re-runnable pipeline: compliance report, back-matter order, EndNote style switch and numbered citations, and an invariant check that no word, number or cited record changed.
+
+**Inputs / outputs** — out: skill folder, catalog entry (paper-writing category, paper-writing preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables, `doctor.py` suite list.
+
+**Sanitizing** — examples, fixtures and tests were written new from textbook material; no fixture, corpus or binary file was carried in.
+
+**Evidence** — `python -m pytest -o python_files='test_*.py' skills/journal-reformat`.
+
+wired-by: skills/journal-reformat/scripts/tests/test_core.py
+wired-by: skills/journal-reformat/scripts/tests/test_endnote_style.py
+wired-by: skills/journal-reformat/scripts/tests/test_profiles.py
+wired-by: skills/journal-reformat/scripts/tests/test_si.py
+wired-by: skills/journal-reformat/scripts/compliance_check.py
+wired-by: skills/journal-reformat/scripts/endnote_style.py
+wired-by: skills/journal-reformat/scripts/ens_build.py
+wired-by: skills/journal-reformat/scripts/field_repair.py
+wired-by: skills/journal-reformat/scripts/invariant_diff.py
+wired-by: skills/journal-reformat/scripts/jr_common.py
+wired-by: skills/journal-reformat/scripts/pipeline.py
+wired-by: skills/journal-reformat/scripts/pipeline_si.py
+wired-by: skills/journal-reformat/scripts/si_apply.py
+wired-by: skills/journal-reformat/scripts/si_citations.py
+wired-by: skills/journal-reformat/scripts/structure_edit.py

@@ -1,0 +1,32 @@
+{
+ "_comment": [
+  "Edits applied to a USER-FOLDER COPY of the shipped 'Bioresource Tech.ens' by scripts/ens_build.py.",
+  "The shipped file (EndNote program folder) is read only and is never changed.",
+  "The shipped style has no Patent template, so a patent record falls back to Generic (book-chapter shaped).",
+  "Patent follows the style's own Journal Article order: 'Author. Year. Title. Application Number.'",
+  "Field ids (Patent, RefTypeTable): 2 Inventor, 3 Year, 4 Title, 8 Application Number. A field that is empty drops its own prefix and suffix."
+ ],
+ "templates": {
+  "Patent": [
+   {
+    "field": 2,
+    "suffix": ". "
+   },
+   {
+    "field": 3,
+    "suffix": ". "
+   },
+   {
+    "field": 4
+   },
+   {
+    "field": 8,
+    "prefix": ". "
+   },
+   {
+    "field": 0,
+    "prefix": "."
+   }
+  ]
+ }
+}

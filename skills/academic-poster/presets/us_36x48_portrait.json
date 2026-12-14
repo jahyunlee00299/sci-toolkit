@@ -1,0 +1,18 @@
+{
+  "schema": "academic-poster/preset/1",
+  "extends": "a0_portrait",
+  "name": "us_36x48_portrait",
+  "family": "results",
+  "page": {"w_cm": 91.44, "h_cm": 121.92, "confirmed": false,
+           "source": "36 x 48 in portrait (a common US board size); no venue notice read",
+           "observed_sizes": [],
+           "note": "Ask for the venue notice once; otherwise ASSUMED"},
+  "grid": {"header_h_cm": 15.0,
+           "capacity_h_cm": {"abstract": 14.0, "introduction": 18.0, "conclusion": 8.5, "references": 5.5}},
+  "type": {"roles": {"title": {"pt": 80}, "authors": {"pt": 44}, "affil": {"pt": 36, "bold": false},
+                     "contact": {"pt": 32}, "body": {"pt": 30, "line_spacing": 1.2}, "caption": {"pt": 24},
+                     "reference": {"pt": 24}}},
+  "header": {"title_w_frac": 0.64},
+  "frame": {"banner_w_cm": 18.0, "banner_h_cm": 2.8},
+  "budget_words": {"abstract": 150, "introduction": 250, "conclusion": 80, "caption_each": 70, "references": 40, "total": 900}
+}

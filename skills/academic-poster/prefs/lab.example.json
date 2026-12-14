@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy to prefs/lab.json (gitignored) and fill in. Paths are absolute or relative to this folder. Only the LAB contact belongs here, never a personal phone or mail.",
+  "contact": "* E-mail: lab-contact@example.org   Phone: +00-0-0000-0000",
+  "logo_left": "logos/left_logo.png",
+  "logo_right": "logos/right_logo.png"
+}

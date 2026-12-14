@@ -1,0 +1,28 @@
+{
+  "schema": "academic-poster/preset/1",
+  "name": "square_48in",
+  "family": "results",
+  "lang": "en",
+  "qc_only": true,
+  "house_style": false,
+  "page": {"w_cm": 121.92, "h_cm": 121.92, "orientation": "square", "confirmed": false,
+           "source": "48 x 48 in square board; no venue notice read",
+           "observed_sizes": []},
+  "layout": "columns",
+  "grid": {"margin_l_cm": 3.0, "margin_r_cm": 3.0, "gap_cm": 2.0, "min_margin_cm": 1.5, "columns_n": 3,
+           "inset_lr_cm": 0.25, "inset_tb_cm": 0.13},
+  "type": {
+    "family": "Arial", "family_ko": "Malgun Gothic",
+    "roles": {"title": {"pt": 100, "bold": true}, "authors": {"pt": 54}, "affil": {"pt": 40}, "heading": {"pt": 54, "bold": true},
+              "body": {"pt": 32}, "caption": {"pt": 24}, "reference": {"pt": 24}},
+    "allowed_pt": [22, 24, 28, 32, 36, 40, 44, 48, 54, 60, 72, 85, 100],
+    "min_pt": {"any": 22, "title": 72, "authors": 40, "affil": 28, "heading": 40, "body": 28, "caption": 22,
+               "reference": 22, "footer": 22}
+  },
+  "palette": {"accent": "1F4E79", "frame": "1F4E79", "text": "222222", "muted": "555555", "bg": "FFFFFF"},
+  "sections_default": ["abstract", "introduction", "results", "conclusion", "references"],
+  "budget_words": {"total": 800},
+  "image": {"data": {"warn": 150, "crit": 100}, "logo": {"warn": 150, "crit": 72}, "info": 300},
+  "caption_style": {"label": "Figure", "label_bold": true},
+  "lexicon": ["results_en"]
+}

@@ -197,6 +197,17 @@ SELF_TEST_SCRIPTS = [
     # The root pytest.ini disables import-collection (tests/ are scripts), so
     # the suite passes its own python_files pattern back in.
     ("skills/language-gate/tests", "language-gate pytest suite (foreign-script CRITICAL, American spelling, Korean rule table, CLI 0/1/2 contract, hand-written seeded corpora)"),
+    ("skills/journal-reformat/scripts/tests", "journal-reformat suite (profiles, back-matter order, citation conversion, invariant check; docx built in code)"),
+    ("skills/academic-poster/tests", "academic-poster suite (content spec, layout and text QC, presets; pptx built in code)"),
+    ("skills/manuscript-scaffold/scripts/tests", "manuscript-scaffold suite (inventory labels, scaffold and question build, docx render, prose holes; fixtures built in code)"),
+    ("skills/cascade-scheme-renderer/tests", "cascade-scheme-renderer suite (textbook glycolysis and malate/oxaloacetate schemes; skips without RDKit)"),
+    ("skills/avoid-ai-visuals/tests", "avoid-ai-visuals suite (form-variety check, deck audit on a pptx built in code)"),
+    ("skills/spoken-plan-restructure/tests", "spoken-plan-restructure suite (coverage ledger, Korean number parsing, dropped-sentence reasons)"),
+    ("skills/scholar-evaluation/tests", "scholar-evaluation suite (weighted average with partial dimensions, quality-level boundaries)"),
+    ("skills/repo-refactor-gate/scripts", "repo-refactor-gate suite (harness doctor, branch triage and structure scan on throwaway git repos)"),
+    ("skills/repo-method-audit/scripts", "repo-method-audit offline suite (sweep query build, pre-filter scoring)"),
+    ("skills/researcher-finder/tests", "researcher-finder offline suite (provider fallback chain, record shape, faculty-page parsing on invented fixtures)"),
+    ("skills/novelty-check/scripts", "novelty-check offline suite (axis split, cross-domain query build, hit verdicts)"),
     ("skills/lab-record/tests", "lab-record pytest suite (ID allocation, lint rules 1-7, trace/impact/open)"),
     ("skills/experiment-hub/tests", "experiment-hub pytest suite (pipetting checks, Excel COM guard, pipette count, R1/R2 rules, canon-gate)"),
     ("skills/web-scraping/tests", "web-scraping pytest suite (EZproxy scope, PDF pipeline, target safety, GitHub failure surfacing)"),

@@ -7,7 +7,7 @@ workflow ends in a verification gate: the work is done when the result is
 confirmed correct, not when the script has run.
 
 ```
-50 skills · 51 regression tests · 7 safety guards
+61 skills · 51 regression tests · 7 safety guards
 python doctor.py   ->   15 checks · 0 FAIL
 ```
 

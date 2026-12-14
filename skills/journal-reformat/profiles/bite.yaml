@@ -1,0 +1,15 @@
+# Bioresource Technology (Elsevier) - SOURCE profile. Used to RECOGNIZE a manuscript in this
+# journal's format and to find the lines a conversion replaces; not a full author-guide transcription.
+# Rules are tagged: [guide] official Guide for Authors, [house] a convention of your own lab
+# (the journal line below is such a convention: edit it to whatever your title page carries).
+
+journal: Bioresource Technology
+journal_line: "To be submitted to Bioresource Technology"      # [house] title-page first line
+endnote_style: "Bioresource Tech"
+citation:
+  kind: author_year
+back_matter_order:
+  - "CRediT authorship contribution statement"
+  - "Declaration of competing interest"
+  - "Acknowledgements"
+  - "Data availability"

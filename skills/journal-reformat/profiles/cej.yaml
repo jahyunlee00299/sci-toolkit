@@ -1,0 +1,66 @@
+# Chemical Engineering Journal (Elsevier) - TARGET profile.
+# Every rule carries its source: [guide] = official Guide for Authors, read on the `retrieved` date
+# from https://www.sciencedirect.com/journal/chemical-engineering-journal/publish/guide-for-authors
+# (automated fetches may get HTTP 403; read it in a browser). [author] = a decision the author made.
+# [house] = lab convention, not a journal requirement.
+# Before reusing this profile after a long gap, re-read the guide and bump `retrieved`.
+
+journal: Chemical Engineering Journal
+retrieved: 2026-10-23
+article_type: original paper
+
+journal_line: "Submitted to Chemical Engineering Journal"      # [house] title-page first line
+# A style file named after the journal can be another journal's style (a copy renamed
+# "Chemical Engineering Journal.ens" was byte-identical to an ACS style). endnote_style.py refuses a
+# .ens whose metadata does not name `journal`. "CEJ.ens" is the Elsevier style.
+endnote_style: "CEJ"
+
+citation:
+  kind: numbered            # [guide] "number within square brackets ... in the order they appear"
+  brackets: square
+  position: in_line         # [guide] "in line with the text"; check C14b fails a raised [n]
+
+reference_format:           # [guide] example: "J. Sci. Commun. 163 (2020) 51 - 59. https://doi.org/..."
+  doi: true                 # "Where available include Digital Object Identifiers"
+  page_range: true
+  # The installed CEJ.ens may print neither DOI nor the page range and no title for Web Page /
+  # Report / Conference / Patent / Generic records. scripts/ens_build.py applies
+  # profiles/cej_ens_edits.json to a COPY of the style (keep a backup of the original file:
+  # an EndNote update or a re-copy can reset the installed one).
+
+limits:
+  abstract_words: 250       # [guide] "does not exceed 250 words" (a third-party summary said 200: use the guide)
+  keywords_min: 1           # [guide] "1 to 7 keywords"
+  keywords_max: 7
+  body_words: 10000         # [guide] original papers "limited to 10,000 words and 10-12 figures"
+  figures_max: 12
+  highlights_min: 3         # [guide] "3 to 5 bullet points, each a maximum of 85 characters"
+  highlights_max: 5
+  highlight_chars: 85
+
+graphical_abstract:         # [guide] encouraged, not required
+  min_width_px: 1328
+  landscape: true
+
+layout:
+  line_numbers: true        # [guide] "continuous line numbering and page numbering"
+  page_numbers: true
+  single_column: true       # [guide] Word files single-column
+  no_strike_underline: true # [guide] "Remove all strikethrough and underline formatting"
+
+tables:
+  no_vertical_rules: true   # [guide] "Avoid vertical rules and shading within table cells"
+  no_shading: true
+
+# [guide] "Acknowledgements ... directly before the reference list".
+back_matter_order:
+  - "CRediT authorship contribution statement"
+  - "Declaration of competing interest"
+  - "Data availability"
+  - "Acknowledgements"
+
+headings: keep              # [author] keep the source journal's headings (no ALL CAPS)
+si_references: independent  # [author] the SI keeps its own [n] list
+corresponding_authors: multiple_allowed   # [author]
+
+endnote_style_edits: cej_ens_edits.json   # [house] templates + page-number format applied by scripts/ens_build.py

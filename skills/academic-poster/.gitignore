@@ -1,0 +1,7 @@
+# private lab prefs (logos, contact) and build output never ship
+prefs/lab.json
+prefs/logos/
+build/
+__pycache__/
+.pytest_cache/
+*.pyc
