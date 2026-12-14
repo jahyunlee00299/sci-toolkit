@@ -107,13 +107,6 @@ BARE_SCRIPT_ALLOWLIST = {
     "pack.py",                      # docx/pptx: OOXML repacking
     "unpack.py",                    # docx/pptx: OOXML unpacking
     "recalc.py",                    # xlsx: formula recalculation / error scan
-    # A citation of WHERE a rule came from, not a file to open. journal-ppt's
-    # style_spec.md source-inventory table records which authority set each value
-    # (and which ones were overruled) so a later reader can audit a conflict
-    # ruling. The values are already transcribed into that document, so nothing
-    # here needs the file to exist — rewriting these to drop the filename would
-    # destroy the audit trail just to silence the check.
-    "create_research_template.py",
     "thumbnail.py",                 # pptx: slide->PNG render used by journal-ppt's
                                     # QC-17 visual pass. The wording already says
                                     # "from `pptx` skill QA" and offers PowerPoint
@@ -132,12 +125,6 @@ EXAMPLE_PATH_ALLOWLIST = {
     "scripts/thumbnail.py",   # pptx: journal-ppt QC-17 says "from `pptx` skill QA" and
                               # offers PowerPoint COM as the alternative, so the
                               # instruction still works without the external skill.
-    # A citation of WHERE a rule came from, not a file to open. style_spec.md's
-    # source-inventory table records which authority set each value so a later
-    # reader can audit a conflict ruling; the values themselves are already
-    # transcribed into that document. Rewriting these to remove the filename
-    # would destroy the audit trail to silence the check.
-    "create_research_template.py",
 }
 
 # External skills this package depends on but cannot redistribute (Anthropic-owned).

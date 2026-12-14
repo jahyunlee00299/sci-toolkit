@@ -3,7 +3,7 @@
 extract_figures.py -- lab standard S7: crop figures out of a paper PDF by their
 IMAGE BLOCKS (PyMuPDF text-dict block type == 1), caption-free, 300 DPI.
 
-Why a new script: ~/.claude/skills/pptx/scripts/extract_figures.py (whitespace-band
+Why a new script: the pptx skill's extract_figures.py (whitespace-band
 auto-detect / manual fractional boxes) and references/paper_download.md
 (`doc.extract_image`, page render + hand crop) both exist and stay valid fallbacks, but
 neither crops by image block: the whitespace detector swallows the caption text under a
@@ -187,7 +187,7 @@ def main():
               f"(vector figure? crop it with the pptx skill's --spec) | {u['caption'][:70]}",
               file=sys.stderr)
     if not res:
-        print("no image blocks found (vector-only figures? use ~/.claude/skills/pptx/scripts/"
+        print("no image blocks found (vector-only figures? use the pptx skill's "
               "extract_figures.py --spec for manual crops)")
         sys.exit(1)
 

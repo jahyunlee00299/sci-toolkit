@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.197] — 2026-12-15
+
+- journal-ppt: refer to the pptx skill by name; drop the source-inventory allowance from the reference test
+
 ## [1.2.196] — 2026-12-15
 
 - skill-drift: redeclare the intended differences after the runtime port
