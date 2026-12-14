@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """Does every figure still share a page with its caption?
 
-Page count cannot answer this. Measured case: a figure grew from 5.70 to 7.22 in
-when its render was replaced, pushing its own 10-line caption to the next page —
-while the document stayed 63 pages before and after. A page-count diff reported
+Page count cannot answer this. Example: a figure grows from 5 to 7 in
+when its render is replaced, pushing its own 10-line caption to the next page —
+while the document stays 60 pages before and after. A page-count diff reported
 "no overflow introduced" and the split shipped unnoticed until the figure/caption
 pairs were measured directly.
 
@@ -41,7 +41,8 @@ CAPTION_PREFIXES = ("Fig.", "Figure", "Scheme", "Table", "Chart")
 
 def measure(path: Path, app) -> dict:
     """Page number of every inline shape and of the caption that follows it."""
-    doc = app.Documents.Open(str(path), ReadOnly=True, AddToRecentFiles=False)
+    # absolute: Word resolves a relative path against ITS cwd (the system directory)
+    doc = app.Documents.Open(str(Path(path).resolve()), ReadOnly=True, AddToRecentFiles=False)
     try:
         doc.Repaginate()
         pairs, splits = [], []

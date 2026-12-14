@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "store_roots": [],
+ "records": [
+  {"key": "R1", "recnum": 9001, "first_author": "Aster", "year": 2019,
+   "authors": ["Aster, A.", "Linden, B."],
+   "title": "Cofactor reuse in coupled enzyme cascades: a synthetic overview",
+   "journal": "Journal of Synthetic Examples", "doi": "10.0000/synth.0001",
+   "stored": "sources/R1_aster_2019.txt",
+   "supports": [{"hole": "I25", "loc": "p. 2",
+                 "quote": "a second enzyme is coupled to the dehydrogenase so that the oxidised cofactor is regenerated and reused many times within one batch"}]},
+  {"key": "R2", "recnum": 9002, "first_author": "Bram", "year": 2021,
+   "authors": ["Bram, C."],
+   "title": "A synthetic note on cofactor cost", "journal": "Journal of Synthetic Examples",
+   "doi": "10.0000/synth.0002",
+   "supports": [{"hole": "I24", "loc": "p. 1",
+                 "quote": "the cofactor is too costly to add fresh to every reaction"}]}
+ ]
+}

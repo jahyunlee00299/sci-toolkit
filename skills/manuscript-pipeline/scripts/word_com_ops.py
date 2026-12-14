@@ -1,21 +1,21 @@
 #!/usr/bin/env python
 """word_com_ops.py — Reliable Windows docx editing engine via Microsoft Word COM.
 
-WHY THIS EXISTS (MANUSCRIPT_QC_TOOLING_PLAN H2):
-    - accept_changes.py uses LibreOffice (soffice) which needs an installed
-      LibreOffice; on Windows the socket path assumptions fail.
-    - apply_workorder's tracked_replace hits CrossBoundary errors on run-fragmented
+WHY THIS EXISTS:
+    - a LibreOffice-based accept step needs an installed LibreOffice; on Windows
+      its socket path assumptions can fail.
+    - the docx skill's work-order tracked replace hits CrossBoundary errors on run-fragmented
       text (EndNote field tokens and <w:lastRenderedPageBreak/> split a phrase
       across multiple <w:r> runs).
     Microsoft Word's own Find/Replace and range operations cross run boundaries
     NATIVELY, so Word COM (pywin32) sidesteps both problems. On Windows this is the
     DEFAULT for: accept-revisions, long find/replace, caption replace, table move,
-    figure/table insertion. LibreOffice/apply_workorder are fallbacks.
+    figure/table insertion. LibreOffice and the work-order route are fallbacks.
 
 SAFETY MODEL:
     - Every op writes to a NEW output file (never mutates the input in place) unless
-      --in-place is given. The caller is expected to run docx_preflight.py +
-      word_validate.py on the output before promoting it (C-45 / verification gate).
+      --in-place is given. The caller is expected to validate the output (e.g. with an
+      optional external docx validator) before promoting it.
     - DisplayAlerts is suppressed; Word runs invisible; the app is always Quit in
       finally so no orphan WINWORD.EXE is left behind.
 

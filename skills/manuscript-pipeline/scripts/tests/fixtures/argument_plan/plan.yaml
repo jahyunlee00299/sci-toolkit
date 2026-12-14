@@ -1,0 +1,51 @@
+# Plan for the DOC constant in test_argument_plan.py. The manuscript and this plan agree: every test
+# starts from the pair and breaks one thing.
+confirmed: "240101"
+central_claim: "On one cost basis, the sizing method is the largest cost decision of a rooftop system."
+limits: {abstract: 100, display_items: 4}
+sections:
+  - {id: Abstract, job: "the three results and the basis they share"}
+  - {id: "1", job: "gap: no common basis; promise the three cost quantities", importance: C, words: 130}
+  - {id: "2", job: "which sizing family needs the smaller tank", importance: A, words: 180}
+  - {id: "2.1", job: "demand-side rule and its blind spot", importance: C, words: 70}
+  - {id: "2.2", job: "supply-side simulation and the reliability it reaches", importance: A, words: 75}
+  - {id: "3", job: "what treatment has to remove before storage", importance: B, words: 65,
+     introduces: ["first-flush diversion"]}
+  - {id: "4", job: "all systems on one cost basis", importance: A, words: 145, needs: ["2", "3"]}
+  - {id: "4.1", job: "what sets the capital cost", importance: A, words: 85}
+  - {id: "4.2", job: "what sets the operating cost", importance: C, words: 30}
+  - {id: "5", job: "restate the three results and tie sizing to cost", importance: C, words: 55}
+claims:
+  - id: C1
+    text: "This is the first comparison of rooftop systems per cubic metre of delivered water."
+    importance: A
+    owner: "4"
+    stated_in: [Abstract, "1", "5"]
+    marker: "first cost (comparison|assessment)"
+    scope: "per cubic metre of delivered water"
+    terms: ["capital cost", "operating cost", "(?<!pump )lifetime"]
+    display: ["Table 2"]
+  - id: C2
+    text: "Supply-side sizing reaches the same reliability with a smaller tank."
+    importance: A
+    owner: "2.2"
+    stated_in: [Abstract, "5"]
+    marker: "90% reliability"
+    display: ["Fig. 1"]
+  - id: C3
+    text: "First-flush diversion removes most of the sediment before storage."
+    importance: B
+    owner: "3"
+    stated_in: [Abstract, "5"]
+    marker: "first-flush diversion (removes|protects)"
+    display: ["Scheme 1"]
+display:
+  - {id: "Table 1", shows: "the two sizing families and their data needs", owner: "2", role: overview}
+  - {id: "Fig. 1", shows: "reliability against tank volume, two methods", owner: "2.2", claims: [C2]}
+  - {id: "Scheme 1", shows: "treatment train, roof to tap", owner: "3", claims: [C3]}
+  - {id: "Table 2", shows: "cost per cubic metre by system type", owner: "4", claims: [C1]}
+style:
+  person: no-we
+  tense: "present for what the review concludes, past for what a study did"
+  one_name:
+    - {use: "supply-side sizing", not: ["yield-based sizing", "simulation sizing", "balance sizing"]}

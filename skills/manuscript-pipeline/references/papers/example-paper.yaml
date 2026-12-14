@@ -1,0 +1,34 @@
+# Synthetic example profile (textbook content). Copy it to <your-paper-id>.yaml and edit.
+# Every path is relative to the paper folder; folder_glob is resolved under the home directory.
+id: example-paper
+folder_glob: "manuscripts/ldh-kinetics"
+kind: research
+lang: en
+journal: "Generic biochemistry journal (limits below are placeholders)"
+audience: "enzymologists and process engineers; kinetic vocabulary needs no gloss, plant-scale jargon does"
+limits: {abstract: 250, display_items: 8}
+version_dir: manuscript
+roles:
+  main: '^(?P<date>\d{6})_LDH_Main_v(?P<ver>\d+(?:\.\d+)*)\.docx$'
+  si: '^(?P<date>\d{6})_LDH_SI_v(?P<ver>\d+(?:\.\d+)*)\.docx$'
+  branch: '^work_(?P<date>\d{6})_[A-Za-z0-9_]*?_?r(?P<rev>\d+)\.docx$'
+branch_name: "work_{date}_{topic}_r{rev}.docx"
+manifest: MANIFEST.md
+argument_plan: ARGUMENT_PLAN.yaml
+refs_dirs: ["references_pdf"]
+gates:
+  - "python scripts/numeric_consistency_check.py <main.docx> --csv rawdata"
+domain_terms: ["pyruvate", "lactate", "NADH"]
+abbrevs:
+  LDH: "lactate dehydrogenase"
+  NADH: "reduced nicotinamide adenine dinucleotide"
+banned_constructions:
+  - "we show that (first-person interpretive framing)"
+rejected_terms:
+  - {term: "plays a pivotal role", why: "inflated adjective with no measurement", date: "2025-10-01", use_instead: "is required for"}
+decisions:
+  - "2025-10-01: kcat/Km is reported at 30 C only; the 37 C series stays in the SI"
+  - "OPEN, author decision: whether the inhibition series belongs in the main text"
+status: drafting
+notes:
+  - "Textbook example for the profile format; none of the values describe a real paper."

@@ -2,7 +2,7 @@
 """
 endnote_biblio_check.py — EndNote bibliography integrity checker for Word docx.
 
-A recurrence-prevention check, built after a real incident. Non-destructive:
+A recurrence-prevention check, built to prevent a recurring failure. Non-destructive:
 only reads word/document.xml via zipfile (never opens the docx in Word,
 never touches the EndNote fields).
 
@@ -152,10 +152,10 @@ def check_author_omission(xml):
 
 
 def check_entity_breakage(xml):
-    """Catches only a double-escaped & that surfaces in rendered text (260715 fix).
+    """Catches only a double-escaped & that surfaces in rendered text (a later fix).
 
     Inside a <w:t> in document.xml, `&amp;` is a correct single escape that
-    renders on screen as `&` (do not false-positive on this — the 260714
+    renders on screen as `&` (do not false-positive on this — an earlier
     skill version did, flagging normal CRediT/funding text as broken). For
     a literal `&amp;` to actually appear on screen, the source needs
     `&amp;amp;` (doubled). In other words, only `&amp;amp;` inside a <w:t>
@@ -170,7 +170,7 @@ def check_entity_breakage(xml):
 
 
 def check_missing_reflist_entries(xml):
-    """Compares the highest superscript citation number in body/tables against the reference-list entry count (added 260715).
+    """Compares the highest superscript citation number in body/tables against the reference-list entry count (added later).
 
     In numeric-superscript styles like RSC/ACS, a formatted citation renders
     as a number (including comma/en-dash ranges, e.g. "15,16" "18-20")

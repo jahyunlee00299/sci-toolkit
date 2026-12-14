@@ -1,0 +1,27 @@
+{
+  "fixture": "dictate_review",
+  "kind": "review",
+  "question_budget": {"per_turn": 4, "per_run": 20},
+  "section_order": ["cofactor_regeneration"],
+  "paragraph_shape": ["claim", "sources", "what_they_show_together"],
+  "numbers": [
+    {"id": "E1", "value": 90, "unit": "%", "turn": "T01", "unit_id": "T01.S004", "spoken": "구십 퍼센트", "expect": "conflict", "grounding": {"kind": "ref", "pointer": "ref:9001#s3.1", "quote": "the product yield reached 85% after 24 h", "source_file": "refs/9001.txt", "source_value": 85}},
+    {"id": "E2", "value": 2000, "unit": "", "turn": "T01", "unit_id": "T01.S007", "spoken": "이천", "expect": "live", "grounding": {"kind": "ref", "pointer": "ref:9002#s4.1", "quote": "a total cofactor turnover number of 2000", "source_file": "refs/9002.txt", "source_value": 2000}}
+  ],
+  "reconcile": [
+    {"said": 90, "unit": "%", "verdict": "conflict", "raw_value": 85, "pointer": "ref:9001#s3.1", "decision_phrases": ["90", "85"]},
+    {"said": 2000, "unit": "", "verdict": "match", "raw_value": 2000, "pointer": "ref:9002#s4.1"}
+  ],
+  "superseded": [],
+  "holes": [
+    {"kind": "num", "about": "yield of the coupled-enzyme format: spoken 90, source 85"},
+    {"kind": "cite", "about": "scale-up cases of the electrochemical format (claim with no source)"}
+  ],
+  "decisions": [
+    {"id": "D-journal", "category": "journal", "phrases": ["journal"]},
+    {"id": "D-conflict", "category": "spoken-vs-source conflict", "phrases": ["90", "85"]}
+  ],
+  "must_contain": ["2000"],
+  "must_not_contain": ["90%", "{{N:"],
+  "bare_number_allow": []
+}

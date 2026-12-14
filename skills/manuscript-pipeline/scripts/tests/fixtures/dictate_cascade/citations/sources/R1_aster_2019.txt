@@ -1,0 +1,13 @@
+Synthetic stored source for the dictate_cascade fixture. Invented text: no real
+paper, author or journal.
+
+Aster, A.; Linden, B. (2019). Cofactor reuse in coupled enzyme cascades: a synthetic overview.
+Journal of Synthetic Examples.
+
+p. 2
+Supplying a nicotinamide cofactor in stoichiometric amounts limits the scale of such reactions.
+In most cascades of this kind, a second enzyme is coupled to the dehydrogenase so that the
+oxidised cofactor is regenerated and reused many times within one batch.
+
+p. 3
+In one example the product yield reached 85% after 24 h.

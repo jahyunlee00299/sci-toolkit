@@ -17,9 +17,8 @@ That inversion is the whole point. The errors that survive to proof are precisel
 the ones humans cannot see by reading: a table footnote is read as a footnote, never
 multiplied against an abstract three pages away.
 
-Measured on a real proof: the publisher's own 11 production queries missed a footnote
-whose arithmetic contradicted the yield printed in the same table. Steps 1–7 below
-caught it; reading did not.
+A publisher's own production queries can miss a table header whose sample count
+contradicts the Methods. Steps 1–7 below catch it; reading does not.
 
 ## Trigger
 
@@ -31,7 +30,7 @@ correction deadline on an accepted paper.
 
 ## Step 0 — Get the typeset PDF, not the DOM
 
-Proof portals (RSC Proof Central, Elsevier, Wiley) are token-authenticated JS apps.
+Publisher proof portals are token-authenticated JS apps.
 Scraping the editor DOM is unreliable and may be blocked outright.
 
 1. Locate the download link's `href` (a `find`-style element query returns it
@@ -68,48 +67,49 @@ def chk(label, computed, printed, ok):
 Cross-multiply across sections deliberately: a table footnote against the abstract,
 a caption against the results text. That pairing is where the surviving errors live.
 
-Worked example (260822): footnote read `68.79 mM × 150.13/1000 = 10.33 g L⁻¹`. The
-footnote's own arithmetic was correct. But the same table and the abstract printed
-96.4% yield at 70 mM, and 70 × 0.964 = 67.48, not 68.79 — the footnote implied
-98.3%. Neither number is wrong in isolation; they are wrong **together**.
+Worked example: the Methods say "8 plots of 20 trees were measured", while the
+header of Table 2 reads `n = 150` and its footnote correctly computes the mean
+height change as (14.0 − 12.5)/12.5 = 12.0%. 8 × 20 = 160, not 150, so either the
+header or the Methods sentence is wrong. Each statement reads fine in isolation;
+they are wrong **together**.
 
 ## Step 2 — Back-solve the stoichiometric convention
 
-For atom economy, E-factor, or any mass-based metric, recompute from the equation as
-printed and see which convention reproduces the printed value.
+For a moisture content, a recovery, an atom economy, or any ratio with a choice of
+basis, recompute from the operands as printed and see which convention reproduces
+the printed value.
 
-Worked example: AE 64.1% reproduces as 150.13/(150.13 + 68.007 + 15.999) = 64.12%
-using the **sodium salt** of the cosubstrate. Its free acid (46.03) would give 70.8%.
-The paper names the salt throughout, so the value is self-consistent — PASS.
+Worked example: a sample weighs 40.0 g wet and 35.0 g after drying, and the table
+prints a moisture content of 12.5%. That reproduces as (40.0 − 35.0)/40.0 on the
+**wet basis**; the dry basis would give 5.0/35.0 = 14.3%. The Methods name the wet
+basis, so the value is self-consistent — PASS.
 
-Note what is *not* a finding: that equation does not mass-balance as printed (Na has
-no home on the right side, 234.14 vs 212.15). The AE value is conventional and the
-equation survived review; raising it at proof stage invites a rewrite under deadline
-for no gain. Report it as an observation, not a correction.
+Note what is *not* a finding: the proximate-composition column of the same table sums
+to 98.0% because a minor fraction was not reported. Omitting a small unreported
+fraction is a common table convention, so it belongs in the notes as an observation. It is not a
+correction to request at proof stage.
 
 ## Step 3 — Cross-check rate constants against the prose
 
 Where the text makes a quantitative claim about a constant printed in a table,
 evaluate it.
 
-Worked example: "at 50 h, 95.1% of enzyme activity remained" against the table's
-`kd = 0.001 h⁻¹` → exp(−0.001 × 50) = 95.12%. Exact agreement. This is strong
-evidence the numbers came from a real calculation rather than being transcribed, and
-it is worth doing precisely because it can only pass or fail cleanly.
+Worked example: "after 48 h, 25% of the tracer remained" against the table's
+half-life of 24 h → 0.5² = 25%. Exact agreement. This is strong evidence the numbers
+came from a real calculation rather than being transcribed, and it is worth doing
+precisely because it can only pass or fail cleanly.
 
-A near-miss is not automatically an error: in the same paper a second enzyme was said
-to fall "to <1%", where thermal decay alone gives 4.98% — but the model also carried a
-turnover-dependent inactivation term. Check whether the text names a second mechanism
-before flagging.
+A near-miss is not automatically an error: a stated recovery of 98% where the listed
+loss steps compound to 96% may be explained by a recycled stream. Check whether the text
+names such a second path before flagging.
 
 ## Step 4 — Decompose the sampling design
 
-If a global sensitivity analysis, bootstrap or Monte Carlo run reports a sample
-count, factor it.
+If a study reports a run count, factor it against the design described in the Methods.
 
-Worked example: Sobol `n = 18 432` = 1024 × 18 = N × (2D + 2) for D = 8 parameters,
-with N a power of two — a clean Saltelli design. A count that does not decompose is
-worth a question.
+Worked example: "144 runs" = 3 temperatures × 4 pH levels × 3 replicates × 4 days,
+a complete factorial. A count that does not decompose, for example 140 with the same
+factors, is worth a question.
 
 ## Step 5 — Spelling consistency by regex, not by eye
 
@@ -125,12 +125,11 @@ ise = set(re.findall(r'\b[A-Za-z]{3,}is(?:e|es|ed|ing|ation|ations)\b', flat))
 
 🔴 **Exclude the publisher's own boilerplate.** A proof PDF carries the production
 queries and instructions in its front matter, and those are written in the
-publisher's house style. Counting them produces false findings — in the 260822 case
-`organisation` and `summarises` came from pages 2–3 (RSC instructions), while the
-manuscript's only British forms were `immobilisation` and `favourably` on page 6.
+publisher's house style. Counting them produces false findings — for example `organisation` and `summarises` from the
+publisher's instructions on pages 2–3, while the manuscript's own text carries no British form.
 
 Two occurrences of the same word in different spellings is the strongest signal:
-`immobilisation` and `immobilization` appeared once each in that paper.
+`stabilisation` and `stabilization` in one manuscript.
 
 ## Step 6 — Verify flagged references against the source APIs
 
@@ -140,26 +139,24 @@ does not bound the error.
 
 - CrossRef: `https://api.crossref.org/works?query.bibliographic=<authors journal year>`
 - OpenAlex: `https://api.openalex.org/works?filter=...` — use this for author-position
-  questions ("is the 95th author's surname right?"), since `authorships` is an
+  questions ("is the surname of the 40th author right?"), since `authorships` is an
   ordered array you can index directly.
 
-Worked example: the publisher asked only for a missing page number on ref 43. The
-lookup returned article number `e202400777` **and** showed the printed year was
-wrong — volume 17 is 2025, not 2024. Answering only the question asked would have
-shipped the wrong year.
+Worked example: suppose the publisher asks only for a missing page number on one
+reference. The lookup returns an article number **and** shows the printed year is
+wrong. Answering only the question asked would ship the wrong year.
 
 Watch for compound surnames and diacritics, the two things typesetting most often
-drops: `Ali Rachedi`, `Pons Siepermann`, `Aït Barka` (printed as `Ait Barka`).
+drops: `Van Example`, `Del Sample`, `Öztest` (printed as `Oztest`).
 
 ## Step 7 — Physical plausibility and units
 
-Mass balances that should close, metric scaling that should be monotonic, quantities
-that must not be conflated (an enzyme's total turnover number vs a cofactor's recycle
-number differ by orders of magnitude and that is expected), and unit formatting.
+Totals that should close, trends that should be monotonic, quantities that must not
+be conflated (a mass fraction vs a mole fraction), and unit formatting.
 
-Report what a referee could reasonably ask even when it is not actionable now. In the
-same paper a 5.7 mM drop in product was attributed to a back-reaction while the
-intermediate rose only 3.8 mM — 1.9 mM unaccounted, with no error bars printed. That
+Report what a referee could reasonably ask even when it is not actionable now. For
+instance, a stated detection limit of 0.5 µg/L below the lowest calibration standard
+(2 µg/L), with no statement of how it was extrapolated, will draw a question. That
 needs new data, so it cannot be fixed at proof; the author should still know it exists.
 
 ---
@@ -176,9 +173,9 @@ Split findings into three groups, because they need different decisions:
    data or a rewrite. State them, recommend leaving them.
 
 For anything where two corrections are self-consistent, present both and say which
-evidence favours which — do not silently pick one. In the footnote case, keeping
-96.4% means changing the titer, keeping 10.3 g/L means changing the yield; the Fig. 5
-measurement settles it, but the author confirms.
+evidence favours which — do not silently pick one. In the plot-count case, keeping
+n = 150 means changing the Methods sentence, keeping 8 × 20 means changing the header
+and the standard errors; the field notebook settles it, but the author confirms.
 
 Keep every re-derivation script. When the author asks "are you sure?", rerunning
 beats re-arguing.

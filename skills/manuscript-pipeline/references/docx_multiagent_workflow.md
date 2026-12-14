@@ -1,4 +1,4 @@
-# Manuscript/Word/DOCX multi-agent workflow rules (finalized 260529)
+# Manuscript/Word/DOCX multi-agent workflow rules 
 
 **Principle: analysis runs in parallel, editing a single file runs serially by one agent (map-reduce).**
 Applies to **any work touching a single docx file** — manuscript, Word, docx, SI, tables, citations, proofing, etc.
@@ -33,22 +33,21 @@ generation only** in parallel. Split the scope:
 ### 3) VERIFY — one QC agent (Word COM required)
 - The 4-stage preflight + **Word COM ground-truth** + formatting
   (font/line-spacing/borders/alignment).
-- Only replace the OneDrive original after this passes. Send back to the
+- Only replace the original after this passes. Send back to the
   fixer on failure.
 
 ## Choosing a tool
 - **Interactive delegation** (whatever sub-agent/task tool the agent
   provides): when a human needs to step in between stages to review and
   decide (report analysis results -> user decision -> edit). Don't tie this
-  to a specific vendor API name — sub-agent for Claude Code, `spawn_agent`
-  for Codex, or sequential execution in one context if neither exists.
-- **Workflow tool**: when a deterministic pipeline is needed and the user
-  has opted into "workflow." Fan out per-table analysis via
-  `pipeline(tables, analyze, ...)` -> collect patches -> edit in a single
+  to a specific vendor API name: use a sub-agent or task tool if one exists,
+  otherwise sequential execution in one context.
+- **Pipeline/orchestration tool**: when a deterministic pipeline is needed and the user
+  has opted into one. Fan out per-table analysis -> collect patches -> edit in a single
   reduce stage. The edit stage must always be a **single agent()**
   (worktree isolation is meaningless for docx — it's binary zip data).
 
-## Use Track Changes + Comments heavily (per the user's 260529 instruction)
+## Use Track Changes + Comments heavily (recommended)
 
 So the user can **review and accept/reject edits in Word**, wherever possible:
 - **Body/table text changes -> a tracked change**: an insertion is
@@ -58,17 +57,17 @@ So the user can **review and accept/reject edits in Word**, wherever possible:
 - **Anywhere that needs judgment, rationale, or an alternative -> a
   comment**: commentRangeStart/End + commentReference +
   comments.xml (+ commentsExtended/Ids/Extensible sidecars). E.g.: "this
-  figure is on a measured-total basis," "why this citation uses ref
-  RecNum #N," "line spacing has been 2.0 since the original."
+  value uses the pooled sample," "why this citation uses ref
+  RecNum #N," "line spacing follows the template."
 - Leaving a short comment for each decision/edit explaining **why it was
   done that way** creates a second, redundant trail alongside the
-  Decision_Log.
+  decision log.
 
 **Comply with the 5 docx prohibitions** (docx integrity): pack.py /
 missing delText inside a del / a nested del inside an ins / a floating
 delText / a misinserted comment anchor. A comment anchor's id must be
 max+1, commentRangeStart must sit at a run boundary directly under w:p, and
-`rfind('<w:del ')` must be followed by a space. incremental_edit.py + the
+`rfind('<w:del ')` must be followed by a space. Use an incremental-edit session + the
 4-stage preflight. (Details -> the docx skill, not in this repo — see
 docs/12)
 
@@ -76,7 +75,7 @@ docs/12)
 - Any body/table/figure/wording change the user should review -> **tracked
   + comment recommended**.
 - Mechanical/structural work (unifying fonts, marker format, ZIP build) ->
-  a direct edit is fine (but log it in the Decision_Log).
+  a direct edit is fine (but log it in the decision log).
 - If the user says "with tracking / add a comment," always use tracked +
   comment.
 
@@ -85,7 +84,7 @@ docs/12)
 - Splitting docx editing across worktrees in parallel and attempting a git
   merge is prohibited (it's binary).
 - Adopting an agent's edited copy without Word COM verification is
-  prohibited (this session's SI v36 corruption incident).
+  prohibited (it can corrupt the file).
 
 Related: `manuscript_qc_checklist.md`, the docx skill (not in this repo —
 see docs/12) (preflight/integrity SSOT).

@@ -123,4 +123,4 @@ vertical-rule violation. (Border thickness/order is defined in academic-term-rul
 
 ## Note: DOCX editing must follow the docx skill protocol (not in this repository — see docs/12)
 `python-docx` `Document().save()` is forbidden. Preserve the original ZIP structure (use an
-`incremental_edit.py` session). Details → the docx skill (not in this repository — see docs/12).
+incremental-edit session). Details → the docx skill (not in this repository — see docs/12).

@@ -8,24 +8,18 @@
 
 | Term | Standard abbrev | Notes |
 |---|---|---|
-| Glucose | Glc | Glucose-1-phosphate → G1P |
-| Galactose | Gal | D-Galactose as D-Gal |
-| Sucrose phosphorylase | SucP | with species-prefix italic: *Xx*SucP |
-| Glucose dehydrogenase | GDH | species-prefix italic: *Xx*GDH (two-letter genus abbreviation) |
-| Glycerol dehydrogenase | Gdh | *Xx*Gdh (two letters from the genus name) |
+| Glucose | Glc | Glucose-6-phosphate → G6P |
+| Lactate dehydrogenase | LDH | species-prefix italic: *Xx*LDH (two-letter genus abbreviation) |
+| Malate dehydrogenase | Mdh | *Xx*Mdh (two letters from the genus name) |
 | NADH oxidase | Nox | distinguish variants with a suffix, e.g. *Xx*NoxA |
-| ADP-glucose | ADP-Glc | do not use the full name "ADP-glucose" |
-| Acetic anhydride | AcH | use the full name "acetic anhydride" once, then AcH |
+| Hexokinase | HK | |
+| Alcohol dehydrogenase | ADH | |
 | Acetyl phosphate | AcP | |
-| 5-Fluorouracil | 5-FU | |
-| 2-Deoxyribose-5-phosphate | D-dRib 5P | watch the spacing |
-| D-glyceraldehyde | D-GA | |
-| D-glyceraldehyde-3-phosphate | D-GAP | |
 | Phosphate (free) | HPO4²⁻ or Pi | use one consistently |
 | Total turnover number | TTN | |
-| Rare sugar (example) | define a short abbrev on first use | replace with your own project's target sugar |
-| Two structurally similar polymers | needs a clear distinction | an item reviewers may flag as confusing — define precisely |
+| Product P (example) | define a short abbrev on first use | replace with your own project's target compound |
+| Two structurally similar compounds | needs a clear distinction | an item reviewers may flag as confusing — define precisely |
 
 ## Enzyme-name italic rule
-- Only the species prefix is italic; the enzyme name itself is roman: `*Ec*XylA` (not *EcXylA*, not EcXylA)
-- Variant notation: `*Ec*XylA(G171R/L172R)` or `*Ec*XylA<sup>G171R/L172R</sup>`
+- Only the species prefix is italic; the enzyme name itself is roman: `*Ec*Mdh` (not *EcMdh*, not EcMdh)
+- Variant notation: `*Ec*Mdh(A12V/L50K)` or `*Ec*Mdh<sup>A12V/L50K</sup>`

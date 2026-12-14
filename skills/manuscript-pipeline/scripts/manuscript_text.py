@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 """manuscript_text.py — Tracked-change-aware text extraction for manuscript docx.
 
-THE PROBLEM THIS SOLVES (incident_manuscript_trackedchange_phantom_gaps_260705):
+THE PROBLEM THIS SOLVES:
     python-docx `paragraph.text` silently DROPS <w:ins> content and renders
     <w:del> as gaps. Any QC / analysis / Workflow built on that text can fabricate
     phantom "empty headings" and "truncated sentences" that are really just
-    PENDING tracked changes. A 113-agent Workflow (~6.5M tokens) was once wasted
-    this way. Before extracting/QC-ing/feeding a manuscript docx to anything,
+    PENDING tracked changes, and a large multi-agent run built on that text is
+    wasted. Before extracting/QC-ing/feeding a manuscript docx to anything,
     resolve tracked changes FIRST.
 
 WHAT THIS DOES:

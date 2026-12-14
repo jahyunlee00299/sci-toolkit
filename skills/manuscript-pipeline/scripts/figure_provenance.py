@@ -1,8 +1,9 @@
 """figure_provenance.py — generate PROVENANCE.md for a figures/ root.
 
 Usage:
-    python scripts/figure_provenance.py [figures_root]
-    Default figures_root: parent directory of this script.
+    python scripts/figure_provenance.py <figures_root>
+    figures_root is required: a default inside this skill's own folder would write
+    PROVENANCE.md into the skill, and `--help` would be taken as a path.
 """
 
 # Windows' default console is cp949, which dies on Korean/symbol output.
@@ -135,12 +136,12 @@ def update_manifest(root: Path, table: str) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) >= 2:
-        root = Path(sys.argv[1])
-    else:
-        root = Path(__file__).parent.parent
-
-    root = root.resolve()
+    import argparse
+    ap = argparse.ArgumentParser(description="Generate PROVENANCE.md for a figures/ root (F_* folders).")
+    ap.add_argument("figures_root", help="folder holding the F_* figure folders")
+    root = Path(ap.parse_args().figures_root).resolve()
+    if not root.is_dir():
+        ap.error(f"not a directory: {root}")
     print(f"figures root: {root}")
 
     records = collect_records(root)

@@ -1,0 +1,83 @@
+{
+  "fixture": "dictate_cascade",
+  "kind": "research",
+  "question_budget": {"per_turn": 4, "per_run": 20},
+  "section_order": ["introduction", "materials_and_methods", "results_and_discussion", "conclusions"],
+  "numbers": [
+    {"id": "E1", "value": 37, "unit": "degC", "turn": "T02", "unit_id": "T02.S002", "spoken": "37도", "expect": "live", "grounding": {"kind": "protocol", "pointer": "prot:PROT-001@v1#temperature", "note": "setting; a correction of the earlier 30"}},
+    {"id": "E2", "value": 24, "unit": "h", "turn": "T01", "unit_id": "T01.S003", "spoken": "이십사 시간", "expect": "live", "grounding": {"kind": "protocol", "pointer": "prot:PROT-001@v1#time"}},
+    {"id": "E3", "value": 12.5, "unit": "mM", "turn": "T01", "unit_id": "T01.S004", "spoken": "십이 점 오 밀리몰", "expect": "live", "grounding": {"kind": "rawdata", "pointer": "raw/fig2_titer.csv", "agg": "mean of 3 replicates", "raw_value": 12.5}},
+    {"id": "E4", "value": 78, "unit": "%", "turn": "T01", "unit_id": "T01.S005", "spoken": "칠십팔 퍼센트", "expect": "live", "grounding": {"kind": "rawdata", "pointer": "raw/fig1_yield.csv", "agg": "mean of rows with time_h=24", "raw_value": 77.97}},
+    {"id": "E5", "value": 6, "unit": "h", "turn": "T01", "unit_id": "T01.S006", "spoken": "6시간", "expect": "live", "grounding": {"kind": "rawdata", "pointer": "raw/fig1_yield.csv", "agg": "row time_h=6"}},
+    {"id": "E6", "value": 60, "unit": "%", "turn": "T01", "unit_id": "T01.S006", "spoken": "육십 정도", "expect": "conflict", "grounding": {"kind": "rawdata", "pointer": "raw/fig1_yield.csv", "agg": "row time_h=6", "raw_value": 51.2}},
+    {"id": "E7", "value": 3, "unit": "", "turn": "T01", "unit_id": "T01.S007", "spoken": "세 번", "expect": "live", "grounding": {"kind": "rawdata", "pointer": "raw/fig2_titer.csv", "agg": "row count", "raw_value": 3}}
+  ],
+  "intake_counts": [
+    {"value": 2, "unit": "enzyme", "unit_id": "T01.S001", "spoken": "두 개"},
+    {"value": 1, "unit": "addition", "unit_id": "T01.S010", "spoken": "한 번"},
+    {"value": 2, "unit": "enzyme", "unit_id": "T01.S012", "spoken": "두 개"},
+    {"value": 2, "unit": "figure", "unit_id": "T02.S004", "spoken": "두 개"}
+  ],
+  "reconcile": [
+    {"said": 78, "unit": "%", "verdict": "rounding", "raw_value": 77.97, "pointer": "raw/fig1_yield.csv"},
+    {"said": 60, "unit": "%", "verdict": "conflict", "raw_value": 51.2, "pointer": "raw/fig1_yield.csv", "decision_phrases": ["60", "51.2"]},
+    {"said": 12.5, "unit": "mM", "verdict": "match", "raw_value": 12.5, "pointer": "raw/fig2_titer.csv"},
+    {"label": "buffer pH", "verdict": "no-source"}
+  ],
+  "superseded": [
+    {"value": 30, "unit": "degC", "turn": "T01", "unit_id": "T01.S002", "spoken": "삼십 도", "replaced_by": "E1", "correction_unit_id": "T02.S002"}
+  ],
+  "holes": [
+    {"kind": "method", "about": "buffer pH (never said)"},
+    {"kind": "method", "about": "NADH concentration (answered 'I do not know')"},
+    {"kind": "num", "about": "yield at 6 h: spoken 60, rawdata 51.2"},
+    {"kind": "cite", "about": "the earlier similar study the author could not name"},
+    {"kind": "claim", "about": "the 'first' wish: novelty-check not run"}
+  ],
+  "decisions": [
+    {"id": "D-journal", "category": "journal", "phrases": ["journal"]},
+    {"id": "D-novelty", "category": "claim scope and strength", "phrases": ["novelty"]},
+    {"id": "D-conflict", "category": "spoken-vs-rawdata conflict", "phrases": ["60", "51.2"]}
+  ],
+  "must_contain": ["37 °C", "12.5 mM", "78%"],
+  "sections": {
+    "results_and_discussion": {
+      "holes": [
+        {"kind": "num", "about": "yield at 6 h: spoken 60, rawdata 51.2"},
+        {"kind": "claim", "about": "the 'first' wish: novelty-check not run"}
+      ],
+      "must_contain": ["12.5 mM", "78%"]
+    },
+    "introduction": {
+      "holes": [
+        {"kind": "cite", "about": "context: cofactor cost (T03.S001)"},
+        {"kind": "cite", "about": "prior work: a coupled regenerating enzyme (T03.S002)"},
+        {"kind": "cite", "about": "gap, hedged by the author (T03.S003)"},
+        {"kind": "cite", "about": "the earlier similar study the author could not name (T01.S013)"}
+      ],
+      "must_contain": []
+    },
+    "materials_and_methods": {
+      "holes": [
+        {"kind": "method", "about": "buffer pH (never said; the protocol does not record it)"},
+        {"kind": "method", "about": "NADH concentration (answered 'I do not know')"}
+      ],
+      "must_contain": ["37 °C", "24 h"]
+    },
+    "conclusions": {
+      "holes": [{"kind": "claim", "about": "the 'first' wish, restated with the same hole"}],
+      "must_contain": ["78%", "12.5 mM"]
+    },
+    "abstract": {"holes": [], "must_contain": ["78%", "12.5 mM"]},
+    "highlights": {"holes": [], "must_contain": []},
+    "cover_letter": {
+      "holes": [
+        {"kind": "decision", "about": "the target journal the author left open"},
+        {"kind": "claim", "about": "the 'first' wish, restated with the same hole"}
+      ],
+      "must_contain": []
+    }
+  },
+  "must_not_contain": ["30 °C", "{{N:"],
+  "bare_number_allow": []
+}

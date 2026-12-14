@@ -66,9 +66,25 @@ if __name__ == '__main__' and hasattr(sys.stdout, 'buffer'):
 # Tokens that identify figure/table objects.
 # Group 1 = prefix (Figure/Fig./Table/Scheme), group 2 = number (e.g. S3, 3)
 _REF_RE = re.compile(
-    r'\b(Fig(?:ure)?\.?\s*|Table\s*|Scheme\s*)(S?\d+)\b',
+    r'\b(Fig(?:ure)?s?\.?\s*|Tables?\s*|Schemes?\s*|Eq(?:uation)?s?\.?\s*)(S?\d+)\b',
     re.IGNORECASE,
 )
+
+# A single reference can name several objects at once:
+#     'Figures S3-S5'          (range)
+#     'Tables S1, S2 and S3'   (list)
+# _REF_RE only matches the number that carries the prefix, so tail numbers
+# ('-S5', ', S2 and S3') are invisible to BOTH detection and substitution and
+# survive a renumber unchanged, producing broken labels like 'S16-S4'.
+# _RANGE_RE captures the whole construct so every number inside it is mapped.
+# Example of the failure: 'Equations S2-S4' -> 'Equations S16-S4'.
+_RANGE_RE = re.compile(
+    r'\b(Fig(?:ure)?s?\.?\s*|Tables?\s*|Schemes?\s*|Eq(?:uation)?s?\.?\s*)'
+    r'(S?\d+(?:\s*(?:[-\u2010-\u2015]|,|\s+and\s+|\s+to\s+)\s*S?\d+)+)',
+    re.IGNORECASE,
+)
+# Individual numbers inside a matched range/list body.
+_TAIL_NUM_RE = re.compile(r'S?\d+', re.IGNORECASE)
 
 # Caption pattern (looser, handles "Figure 1." or "Table S2.")
 _CAP_RE = re.compile(
@@ -85,7 +101,7 @@ _TMP_SUFFIX = '@@'
 
 
 def _canonical(prefix: str, num: str) -> str:
-    """Canonical label for grouping purposes: normalises prefix spelling."""
+    """Canonical label for grouping purposes: normalizes prefix spelling."""
     p = prefix.strip().rstrip('.')
     p_lower = p.lower()
     if 'fig' in p_lower:
@@ -244,8 +260,38 @@ def apply_two_stage(xml_str: str, old_to_new: dict[str, str]) -> tuple[str, int]
     # Strategy: split on <w:t...> ... </w:t> boundaries, replace in text parts.
 
     def replace_in_text(text: str) -> tuple[str, int]:
-        """Apply stage-A in plain text."""
+        """Apply stage-A in plain text.
+
+        Ranges and lists ("Figures S3-S5", "Tables S1, S2 and S3") are handled
+        FIRST: _REF_RE only sees the number carrying the prefix, so a tail
+        number would otherwise survive the renumber and leave a broken label
+        such as "S16-S4". Every number inside a
+        range/list body is mapped independently, then the remaining single
+        references are processed as before.
+        """
         count = 0
+
+        # numeric part of an old canonical key -> its stage-A token
+        num_to_token: dict[str, str] = {}
+        for idx, (_pat, old_key, _new_key) in enumerate(regex_entries):
+            num_to_token[_num_from_canonical(old_key).upper()] = (
+                f'{_TMP_PREFIX}{idx}{_TMP_SUFFIX}')
+
+        def _map_range(m: 're.Match') -> str:
+            nonlocal count
+            prefix, body = m.group(1), m.group(2)
+
+            def _sub_num(nm: 're.Match') -> str:
+                nonlocal count
+                tok = num_to_token.get(nm.group(0).upper())
+                if tok is None:
+                    return nm.group(0)
+                count += 1
+                return tok
+
+            return prefix + _TAIL_NUM_RE.sub(_sub_num, body)
+
+        text = _RANGE_RE.sub(_map_range, text)
         for idx, (pat, old_key, new_key) in enumerate(regex_entries):
             token = f'{_TMP_PREFIX}{idx}{_TMP_SUFFIX}'
             new, k = pat.subn(lambda m, t=token: m.group(1) + t, text)
@@ -351,7 +397,7 @@ def build_tracked_xml(xml_str: str, old_to_new: dict[str, str]) -> tuple[str, in
 
     result = WT_FULL_RE.sub(process_run, xml_str)
 
-    # Clean up any empty <w:t></w:t> artefacts we created at split points
+    # Clean up any empty <w:t></w:t> artifacts we created at split points
     result = re.sub(r'<w:t(?:\s[^>]*)?>(\s*)</w:t>', lambda m: m.group(0) if m.group(1).strip() else '', result)
     # Remove any orphaned empty runs: <w:r><w:rPr>...</w:rPr><w:t></w:t></w:r>
     result = re.sub(r'<w:r(?:\s[^>]*)?>(?:<w:rPr>.*?</w:rPr>)?<w:t(?:\s[^>]*)?></w:t></w:r>', '', result, flags=re.DOTALL)

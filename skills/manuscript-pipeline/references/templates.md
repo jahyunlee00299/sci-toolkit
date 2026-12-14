@@ -28,6 +28,28 @@ We thank Reviewer X for their constructive comments.
 **Revision:** [what changed, line numbers]
 ```
 
+### Line numbers cited in a response letter: regenerate from the line-numbered PDF, never hand-count or read Word's object model
+
+Every "[Revision: lines A-B]" in a response or rebuttal letter must refer to the **line-numbered PDF the
+reviewer sees**, that is Word's continuous line numbering as PRINTED. Word's object model
+(`Range.Information(wdFirstCharacterLineNumber)`) is unreliable for this: it can reset inside tables and
+at some page breaks even with continuous numbering set (it can read back a maximum far below
+the number of lines actually printed). Use a line-map tool that exports the manuscript to a
+line-numbered PDF and reads the numbers from that PDF (the docx skill, not in this repo, provides one;
+any equivalent works):
+1. **Build** the line map from the manuscript's FINAL version, before drafting the citations.
+2. **Check** the response letter against the map before submitting: every cited range must still match
+   where the quoted text actually sits. Any `FIX` result blocks submission; `NOT_FOUND` needs a human look
+   (usually paraphrase drift, not line drift).
+3. **Sync-check** the quoted passage against the manuscript in text AND character-level formatting
+   (italics on genus, gene, kinetics and `ee` tokens). A find-replace on either document can silently drop
+   italics inside a quoted span, which plain-text diffing cannot see. Run it after `check` passes; it does
+   not replace `check` (`check` verifies line numbers are current, `sync-check` verifies the quoted text).
+Regenerate the map **every time the body changes after a citation was written**: edits shift every
+downstream line number, and a stale map compares against the wrong ground truth. The build step must
+never turn line numbering off; assert after export that it is still ON and fail loudly otherwise (a
+script that switches numbering off after export invalidates every cited number).
+
 ---
 
 ## Phase 5 — Revision Response Mode (`revise-response`)
@@ -72,7 +94,7 @@ Takes reviewer comments and structures a point-by-point response.
 }
 ```
 
-### DOCX response letter format (IJBM/Elsevier style — based on 250718_IJBM_Revision_response.docx)
+### DOCX response letter format (Elsevier style)
 
 ```
 Response to Reviewers' Comments
@@ -103,13 +125,26 @@ Response: Thank you for this <suggestion>.
 ...
 ```
 
-**Core rules** (from the user's real submission experience):
+**Core rules** (common response-letter practice):
 1. The response always opens with "Thank you for this <adjective> comment/suggestion/feedback."
 2. Every manuscript change carries a `[Revision: lines XXX-YYY]` tag + a quote of the actually-revised text.
 3. Order: concede → explain → revise → quote.
 4. Even when rebutting, lead with a partial concession ("We agree that...") before "However, ...".
 5. Red highlighting stays in the manuscript body; the response letter itself is plain text.
 6. Closing sentence for submission: "We respectfully request that our revised manuscript be reconsidered for publication"
+
+### Submission checklist: journals requiring both a tracked-change and a clean copy
+
+Some journals require BOTH a tracked-change ("marked") manuscript AND a clean copy with all revisions
+accepted and no red markup. Before submitting a revision to such a journal:
+1. Make the clean copy with a tool that accepts all revisions, resets the markup color to automatic and
+   **asserts that the clean copy's text equals the marked file's accepted text** before reporting success.
+   Do not skip to a manual "accept all, save as": that assertion once caught a real formatting divergence
+   between a marked and a supposedly clean copy.
+2. Run the structural preflight (zip, XML, comments, Word opens it) on the clean copy before promoting it.
+3. If the response letter cites line numbers, run the line-map `sync-check` against the MARKED manuscript:
+   the clean copy goes to the journal, but the citations in the letter refer to the marked manuscript's
+   line numbers.
 
 ---
 

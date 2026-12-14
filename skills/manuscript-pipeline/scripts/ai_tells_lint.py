@@ -47,9 +47,8 @@ sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="repla
 _A1_WORDS = [
     "crucial", "pivotal", "vital", "robust", "intricate", "meticulous",
     "meticulously", "groundbreaking", "unprecedented", "comprehensive",
-    # "novel" was here as r"novel\s+\w+" (any pre-noun use). Removed 260809:
-    # measured on this lab's five manuscripts, 2 of 3 hits were false — "novel
-    # food" is the EFSA regulatory term and "novel kinases" was neutral
+    # "novel" was here as r"novel\s+\w+" (any pre-noun use). Removed: most hits
+    # were false — "novel food" is a regulatory term and "novel kinases" is neutral
     # annotation. Ownership moved to A14, which fires only when the claim sits
     # next to a self-reference, because that is what makes it self-praise.
 ]
@@ -124,10 +123,10 @@ RULES.append(("A8", "sentence-opening-booster", _A8_PAT))
 for _f in _A12_FRAMES:
     RULES.append(("A12", "first-person-interpretive-frame", re.compile(_f, re.IGNORECASE)))
 
-# A14: novelty/success claims, but ONLY next to a self-reference. Measured
-# 260809: a bare \bnovel\b would have been wrong more often than right —
-# "novel food" is the EFSA regulatory term, and both "for the first time" hits
-# described other groups' work. Proximity to our/we/this study is what makes
+# A14: novelty/success claims, but ONLY next to a self-reference. A bare
+# \bnovel\b would be wrong more often than right —
+# "novel food" is a regulatory term, and many "for the first time" hits
+# describe other groups' work. Proximity to our/we/this study is what makes
 # the claim self-referential, and that is the thing worth flagging.
 _SELF = r"(?:our|we|this\s+(?:study|work))"
 _A14_SELF_CLAIM = re.compile(
@@ -148,8 +147,8 @@ RULES.append(("A14", "in-this-study-we", _A14_IN_THIS_STUDY))
 
 # ── Sentence-level predicates (not regex matches) ─────────────────────────────
 
-# A13 threshold. Measured 260809 over 1,215 sentences of this lab's manuscripts:
-# 162 (13.3%) exceed 40 words, longest 185. 45 is set above the 40-word mark so
+# A13 threshold. Many sentences in a typical manuscript exceed 40 words.
+# 45 is set above the 40-word mark so
 # the flag lands on the genuinely unwieldy rather than on every long sentence.
 A13_WORD_LIMIT = 45
 
@@ -270,7 +269,7 @@ def _finding(category, label, match, para_idx, sent_idx, sentence) -> dict:
     """One finding record.
 
     SUGGESTIONS is looked up with .get on purpose. Both registries are extended
-    by appending a tuple, and before 260809 appending one whose category had no
+    by appending a tuple, and previously appending one whose category had no
     SUGGESTIONS entry raised KeyError and killed the whole run — the registry
     was open for extension in form only. A missing suggestion is now a missing
     string, not a crash.
@@ -362,14 +361,14 @@ _SELF_TEST_CASES = [
     # ── Negative cases: these must produce NO finding at all ──────────────────
     ("The enzyme was incubated at 37 °C for 2 h.", set()),
     # A12 must spare first-person ACTION verbs — these are conventional.
-    ("Here we report the first round of the campaign.", set()),
+    ("Here we report the first round of screening.", set()),
     ("We measured activity against both substrates.", set()),
-    ("We constructed 21 single substitutions.", set()),
+    ("We constructed several single substitutions.", set()),
     ("We assayed each variant in five replicates.", set()),
     ("We chose 30 °C because the enzyme is unstable above it.", set()),
     ("The priors operated as a filter on the search space.", set()),
     # A8 must not fire on connectives that carry a logical relation. Stripping
-    # these is what leaves prose with no connective tissue (user report 260809).
+    # these is what leaves prose with no connective tissue (reported by users).
     ("However, the titer did not increase.", set()),
     ("Therefore, the cofactor was regenerated in situ.", set()),
     ("In contrast, the wild type retained full activity.", set()),
@@ -378,25 +377,24 @@ _SELF_TEST_CASES = [
     ("The crew were readied for the run.", set()),
     # A13 — overlong sentence (predicate, not a pattern)
     (
-        "Recent studies have demonstrated that rationally designed enzymatic "
-        "cascades operating under mild aqueous conditions achieve lower E-factors "
-        "and process mass intensity values compared with conventional multistep "
-        "chemical synthesis routes that rely on protecting groups, organic "
-        "solvents, and stoichiometric oxidants, and this comparison has been "
-        "extended to several carbohydrate substrates in recent years by multiple "
-        "independent groups working on related systems.",
+        "Recent studies have demonstrated that coupled fluorescence assays "
+        "operating under mild buffered conditions achieve lower detection limits "
+        "compared with conventional single-step colorimetric assays that rely on "
+        "large sample volumes, organic extraction, and manual readout, and this "
+        "comparison has been extended to several additional analytes in recent "
+        "years by multiple independent groups working on related systems.",
         {"A13"},
     ),
     # A14 — self-referential novelty / success / unwarranted significance
-    ("Our findings provide a novel approach to biomass valorization.", {"A14"}),
-    ("The cascade was successfully applied to actual hydrolysates.", {"A14"}),
+    ("Our findings provide a novel approach to enzyme engineering.", {"A14"}),
+    ("The cascade was successfully applied to actual samples.", {"A14"}),
     ("In this study, we developed a biocatalytic platform.", {"A14"}),
     ("The titer was significantly higher in the engineered strain.", {"A14"}),
-    # ── A13/A14 negatives: the false positives the 260809 measurement found ───
+    # ── A13/A14 negatives: the false positives found in measurement ───
     # "novel food" is the EFSA regulatory term, not a self-praise claim.
     ("Our product was approved under the novel food regulation.", set()),
-    # Both corpus hits of "for the first time" described OTHER groups' work.
-    ("Chung and colleagues reported this activity for the first time in 1989.", set()),
+    # "For the first time" below describes OTHER groups' work.
+    ("Roe and colleagues reported this activity for the first time in 1989.", set()),
     # "novel" with no self-reference nearby is neutral description.
     ("Two novel kinases were annotated in the genome.", set()),
     # "significantly" IS licensed when the sentence names the test.
@@ -419,7 +417,7 @@ def self_test() -> bool:
     """Regression gate.
 
     A positive case must yield its category. A NEGATIVE case (expected set is
-    empty) must yield NO finding at all — before 260809 the check was
+    empty) must yield NO finding at all — previously the check was
     `expected.issubset(found)`, and an empty set is a subset of everything, so
     every clean case passed unconditionally and the suite could not detect
     over-firing. That is the failure mode a linter actually has.
@@ -428,7 +426,7 @@ def self_test() -> bool:
     print("Running self-test...")
 
     # Extending either registry must not crash the linter. Appending a rule is
-    # the documented way to add one, and before 260809 appending one whose
+    # the documented way to add one, and previously appending one whose
     # category had no SUGGESTIONS entry raised KeyError mid-run.
     RULES.append(("__PROBE__", "extension-probe", re.compile(r"\bzzprobezz\b")))
     try:

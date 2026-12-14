@@ -14,7 +14,7 @@ Reports, per manuscript:
   - NEVER REFERENCED: captions with zero body citation
   - SUPPLEMENTARY REFS EXCLUDED: count of Fig.Sx/Table.Sx skipped (disclosed)
 
-HARDENED against 6 verified failure modes (C-40 adversarial gate, 260706):
+HARDENED against 6 verified failure modes (adversarial verification gate):
   1. [INSERTED]/[DRAFT]/data-pending lines -> flagged as AUDIT UNRELIABLE, not counted
   2. supplementary "Fig. S7" -> excluded from main order AND disclosed (not silently)
   3. captions mis-styled as Heading N -> caption-guarded on BOTH heading branches

@@ -26,8 +26,9 @@ packages = []
 packages = []
 
 [journal-ppt]
-packages = ["lxml", "pillow", "pptx"]
+packages = ["lxml", "pillow", "pptx", "pymupdf"]
 # pillow: import PIL
+# pymupdf: import fitz
 
 [lab-record]
 packages = []
@@ -36,9 +37,11 @@ packages = []
 packages = ["requests"]
 
 [manuscript-pipeline]
-packages = ["defusedxml", "python-docx", "pywin32"]
+packages = ["defusedxml", "pymupdf", "python-docx", "pywin32", "pyyaml"]
+# pymupdf: import fitz
 # python-docx: import docx
 # pywin32: import win32com
+# pyyaml: import yaml
 
 [markitdown]
 packages = ["markitdown", "openai"]
@@ -62,7 +65,7 @@ packages = ["cycler", "matplotlib", "numpy", "pillow", "scikit-image"]
 packages = []
 
 [scientific-validation]
-packages = []
+packages = ["PyPDF2"]
 
 [sequence-verification]
 packages = ["biopython"]

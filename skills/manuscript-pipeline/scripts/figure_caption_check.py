@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """figure_caption_check.py — Figure/Table/Scheme caption <-> content QC for docx.
 
-WHY THIS EXISTS (MANUSCRIPT_QC_TOOLING_PLAN H3):
-    Captions silently drift from the figures they describe. Observed failures:
+WHY THIS EXISTS:
+    Captions silently drift from the figures they describe. Typical failures:
       - a Figure caption named the wrong markers ("orange diamonds") and omitted
         the value axis;
       - a Scheme caption promised "(A)/(B)" panels a single-panel image never had;
@@ -63,7 +63,7 @@ if __name__ == "__main__" and hasattr(sys.stdout, "buffer"):
 
 _KINDS = ("Figure", "Table", "Scheme")
 # Accept "Figure N.", "Fig. N.", "Figs. N.", "Table N.", "Scheme N." — many journals
-# (and this lab's manuscripts) caption with the "Fig." abbreviation, which the old
+# (and many manuscripts) caption with the "Fig." abbreviation, which the old
 # "Figure"-only pattern silently skipped, defeating the entire QC.
 _CAP_RE = re.compile(
     r"^\s*(Figures?|Figs?\.|Tables?|Schemes?)\s*(\d+)\s*\.?", re.IGNORECASE

@@ -6,15 +6,15 @@
   - GOOD: "The reason is metabolic. The majority of organisms prefer glucose."
   - GOOD: "The reason is metabolic, as the majority of organisms prefer glucose."
 - Do not use em-dashes (—) or en-dashes (–) as clause separators. Rewrite as separate sentences or use parentheses for brief insertions.
-  - BAD: "...products—including rare sugars—have been reported."
-  - GOOD: "...products (including rare sugars) have been reported."
-  - GOOD: "...products have been reported, including rare sugars."
+  - BAD: "...products—including lactate—have been reported."
+  - GOOD: "...products (including lactate) have been reported."
+  - GOOD: "...products have been reported, including lactate."
 - Dashes in compound nouns (e.g., phosphorylation–dephosphorylation) and number ranges (e.g., 70–110 g/L) are acceptable. (Range = en-dash, per academic-term-rules §8.)
 
 ## Section Headings
 - Avoid colons in section headings. Use prepositions or conjunctions instead.
-  - BAD: "3.1. Xylitol and Xylonic Acid: Near-Industrial Products"
-  - GOOD: "3.1. Xylitol and Xylonic Acid as Near-Industrial Products"
+  - BAD: "3.1. Ethanol and Lactate: Near-Industrial Products"
+  - GOOD: "3.1. Ethanol and Lactate as Near-Industrial Products"
 
 ## References
 - Attach references at the sentence level wherever possible. Every factual claim should have its own citation.
@@ -33,3 +33,11 @@
 
 ## Tone
 - Avoid the "what prior work failed to do" frame → use a "new and previously unaddressed / complementary" frame instead.
+
+## Model-derived claims must read as model-derived (simulation manuscripts)
+
+When a result comes from a simulation or model and the step was never run experimentally, do not state it as an achieved fact ("the sample meets the specification"). Sweep the WHOLE manuscript (Results, table cells and footnotes, Methods, Abstract, Conclusions), list every assertive site before editing, reuse the manuscript's own hedging vocabulary ("predicted", "modeled", "was simulated"), and recompute any causal narrative from the SI or model before drafting.
+
+- Edits inside table cells: confirm the inserted text did not inherit superscript/footnote formatting and that the footnote marker stays at the cell end.
+- Do not trust a lint pass as proof: a linter does not implement every documented rule (clause-splice checks, for example), so a clean lint result is not evidence the rule is satisfied; read the sentences against the rule text.
+- Page-count check after shortening: confirm figure placement and total pages are unchanged.

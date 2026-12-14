@@ -20,7 +20,7 @@ Two grades:
       summary shows how many were filtered.
 
 Does not handle .docx input — it only points the user at
-`skills/docx/scripts/manuscript_text.py --mode accept` to extract the text
+`skills/manuscript-pipeline/scripts/manuscript_text.py --mode accept` to extract the text
 first (that script already handles tracked changes correctly).
 
 Usage:
@@ -194,7 +194,7 @@ def lint_text(text: str) -> LintResult:
             for m in pattern.finditer(masked):
                 # Re-applying the pattern to m.group(0) can break the match,
                 # because a boundary anchor like \b gets re-evaluated against
-                # the "cut-out short string" (measured: for \bNAD\+\b, looking
+                # the "cut-out short string" (for \bNAD\+\b, looking
                 # only at the 4 characters "NAD+", the trailing \b no longer
                 # holds at the end of that string, so the re-match fails and
                 # nothing gets substituted). Instead this substitutes groups
@@ -356,7 +356,7 @@ def self_test() -> bool:
         ("As shown previously, e.g. in the prior study.", "§12a whitelist: e.g."),
         ("This agrees with et al. reports.", "§12a whitelist: et al."),
         ("The constant was 3.14 in this run.", "§12a whitelist: decimal point (digit.digit)"),
-        ("Data collected by J.H. Kim in 2024.", "§12a whitelist: initials X.X."),
+        ("Data collected by J.H. Roe in 2024.", "§12a whitelist: initials X.X."),
         ("Raw file was data.Rmd for this run.", "§12a whitelist: filename extension"),
         ("The complex is NAD⁺-dependent for activity.", "§12b whitelist: hyphenated modifier"),
         ("Buffer contained NADPH regeneration mix.", "§12b: already has a space — no match to begin with"),
@@ -401,7 +401,7 @@ def main(argv=None) -> int:
             "Body-text typo/spacing linter (.md/.txt). "
             "SKILL.md §12/§12a/§12b enforcement side. "
             "For .docx, extract the text first with "
-            "skills/docx/scripts/manuscript_text.py --mode accept and pass that "
+            "skills/manuscript-pipeline/scripts/manuscript_text.py --mode accept and pass that "
             "in (this script does not handle .docx directly)."
         )
     )
@@ -430,7 +430,7 @@ def main(argv=None) -> int:
         print(
             "ERROR: this script does not handle .docx directly.\n"
             "  First extract the text by running:\n"
-            "    python skills/docx/scripts/manuscript_text.py "
+            "    python skills/manuscript-pipeline/scripts/manuscript_text.py "
             f"{path} --mode accept\n"
             "  (this is the SSOT script for extracting a final version that\n"
             "  correctly reflects tracked changes.)",

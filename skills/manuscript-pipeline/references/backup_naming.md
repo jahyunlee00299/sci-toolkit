@@ -1,9 +1,8 @@
 # Edit Categories — backup filename convention (manuscript-pipeline reference)
 
 When saving `working.docx` in stages during a long edit, use a meaningful
-filename suffix. (Optional) If a changelog-recording helper such as
-`manuscript_workdir.py record` is in use, pair each save with that call to
-stay consistent.
+filename suffix. (Optional) If a changelog-recording helper is in use, pair each save with
+a changelog entry to stay consistent.
 
 ## Naming convention
 
@@ -31,9 +30,9 @@ stay consistent.
 | `reviewed` | review completed by another author | after receiving mentor/co-author markup |
 | `QCfixed` | after passing QC | final review |
 
-**Rule:** when calling `record`, include the category in `--rationale`. Example:
+**Rule:** when recording a change, include the category in the rationale. Example entry:
 ```bash
-manuscript_workdir.py record paper1 "Section 2.4" "..." "..." --rationale "[ABBREV] unified sugar abbreviations"
+record paper1 "Section 2.4" "..." "..." --rationale "[ABBREV] unified sugar abbreviations"
 ```
 
 ## User-made backups vs. agent-made backups
