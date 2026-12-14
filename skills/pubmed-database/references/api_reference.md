@@ -293,6 +293,6 @@ Plain text format, useful for abstracts and simple data retrieval.
 ## Support and Resources
 
 - **API Documentation**: https://www.ncbi.nlm.nih.gov/books/NBK25501/
-- **Mailing List**: utilities-announce@ncbi.nlm.nih.gov
+- **Mailing List**: NCBI `utilities-announce` list (see the E-utilities help page)
 - **Support**: vog.hin.mln.ibcn@seitilitue
 - **NLM Help Desk**: 1-888-FIND-NLM (1-888-346-3656)

@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.187] — 2026-12-15
+
+- pubmed-database: drop the literal mailing-list address
+
 ## [1.2.186] — 2026-12-15
 
 - research-ideation: American spelling

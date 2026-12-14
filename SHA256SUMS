@@ -1,11 +1,11 @@
-51035b9a01cecfb9b4e1b58e6fefa78fa50550077457b66914201cf0f73b1226 *./.claude-plugin/plugin.json
+f8532d5675a80fcca284bbf6b6b11b2e4aa31f0c147d7ce5d3ac22c28429fe06 *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 cd09f29641dc6cf43d4114910d4db9341df3301607595be69de53e1617ab1da6 *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-5a15632331e5c33951e933c302317c15ca237a73f4908f0075228501ad3e8e5c *./CHANGELOG.md
+3649c5ab78cdc684c9652b8f66e977ee2340c195f52a56d9d06dc9887d439a27 *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -615,8 +615,8 @@ cca1367d7980dbd44db141db3af1b0a488dfc12d0c7fea8288ef1fc5cb0e9e61 *./skills/publi
 6df57368035959d2e25916c824678a970c6afd1414e84b8db3afa2ef73c42732 *./skills/publication-figures/scripts/paper_theme.py
 782f1693f004be539bb50c58333354e5e5d984364aab4dd36179ac49c5e22853 *./skills/publication-figures/scripts/pfd_render.py
 a537c331607d98489d22aacaac87af67a393a0953d5a6a32a8610883fd1b2d22 *./skills/publication-figures/scripts/scheme_render.py
-137e77a074bee3d23789512ba4f7be4a74ad5286da31775b8ae6e00b432b6644 *./skills/pubmed-database/SKILL.md
-a710319045bdc43eccfaae9c1aaf2e3189ec2734db21d6338c7425b64f913efa *./skills/pubmed-database/references/api_reference.md
+907f58ee7aeb1e4a22cc994930276bfdc225eacf6cc68eaca11ab25844843f20 *./skills/pubmed-database/SKILL.md
+a95dd81fa7e1a3ba154948affd305aea1ab68dd3596d39e59f21f22eb6c415fb *./skills/pubmed-database/references/api_reference.md
 54c23051208f6db7208928eee27e61add5476cf8e9910ae395e41f6dafccfb69 *./skills/pubmed-database/references/common_queries.md
 862083de50bb2baa5aeeefced3fc83f928284cf81bdae384775cae014b506863 *./skills/pubmed-database/references/search_syntax.md
 1498ecf417d6ba4bda091f1f4d45a1538b04d98eed632edb8b3a8bfd076a95e2 *./skills/regress-check/SKILL.md
