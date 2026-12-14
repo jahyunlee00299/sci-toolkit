@@ -3,18 +3,17 @@
 Arithmetic re-derivation gate for patent invention-disclosure numeric claims.
 
 Why this exists (do not remove without reading):
-a batch placeholder-fill pass produced an invention disclosure claiming
-"initial substrate 154.2 mM, titer 112 mM, yield 91.9%" where 112/154.2 = 72.6%,
-not 91.9%. That number sat inside a dependent claim's numeric limitation
-(">=91%"), which is patent-fatal if false. A first "looks OK, has a footnote"
-pass missed it. Footnotes can be fabricated; only re-computing the arithmetic
-catches this class of error.
+a placeholder-fill pass can leave a disclosure whose stated yield, average,
+rate or free-energy value contradicts the other numbers stated beside it,
+inside a dependent claim's numeric limitation. That is patent-fatal if false,
+and a "looks OK, has a footnote" pass misses it. Footnotes can be fabricated;
+only re-computing the arithmetic catches this class of error.
 
 This script re-derives yield / productivity / free-energy claims from the
 OTHER numbers stated alongside them and flags any claim whose stated value
 disagrees with the re-derived value beyond tolerance. It does not know
 whether a number is "true" against raw data (that needs the source
-manuscript/rawdata, i.e. adversarial-verifier) — it only catches internal
+manuscript/rawdata, i.e. an independent reviewer) — it only catches internal
 arithmetic self-contradiction, which is a strictly cheaper, deterministic,
 always-worth-running first pass.
 
@@ -24,8 +23,8 @@ Usage:
     python verify_numeric_claims.py --scan document.docx [--tol 0.02]
 
 claims.json format: a list of claim objects, each one of:
-    {"type": "yield", "label": "...", "initial": 154.2, "final": 112, "claimed_pct": 91.9}
-    {"type": "productivity", "label": "...", "titer": 1.09, "time_h": 24, "claimed": 0.087, "unit": "g/L/h"}
+    {"type": "yield", "label": "...", "initial": 250.0, "final": 180.0, "claimed_pct": 72.0}
+    {"type": "productivity", "label": "...", "titer": 1.2, "time_h": 24, "claimed": 0.1, "unit": "g/L/h"}
     {"type": "triple_avg", "label": "...", "values": [10.5, 10.9, 10.2], "claimed_avg": 10.9}
     {"type": "delta_g", "label": "...", "keq": 3.7e4, "temp_k": 298.15, "claimed_kj_mol": -26.1}
 
@@ -161,18 +160,18 @@ def extract_docx_text(path):
 
 
 SELF_TEST_CASES = [
-    # Real regression case A: claimed 91.9%, true 72.6%.
-    {"type": "yield", "label": "regression case A - substrate yield",
-     "initial": 154.2, "final": 112, "claimed_pct": 91.9},
-    # Companion case from the same batch: claimed 72.3% vs stated inputs.
-    {"type": "yield", "label": "regression case A - companion product yield",
-     "initial": 20.6 / 0.723, "final": 20.6, "claimed_pct": 91.9},
-    # Real regression case B: claimed 87 mg/L/h, true 1.09 g/L / 24h = 45.4 mg/L/h.
-    {"type": "productivity", "label": "regression case B - productivity",
-     "titer": 1.09 * 1000, "time_h": 24, "claimed": 87, "unit": "mg/L/h"},
-    # A genuinely consistent control case — must NOT be flagged.
+    # Stated average 45.0 vs mean of the listed replicates 41.5.
+    {"type": "triple_avg", "label": "regression - replicate average",
+     "values": [41.2, 43.8, 39.6], "claimed_avg": 45.0},
+    # Claimed 6 kg/h vs 36 kg over 8 h = 4.5 kg/h.
+    {"type": "productivity", "label": "regression - throughput",
+     "titer": 36, "time_h": 8, "claimed": 6, "unit": "kg/h"},
+    # Claimed -24.0 kJ/mol vs -RT ln(2.0e3) = -18.84 kJ/mol at 298.15 K.
+    {"type": "delta_g", "label": "regression - free energy",
+     "keq": 2.0e3, "temp_k": 298.15, "claimed_kj_mol": -24.0},
+    # A genuinely consistent control case - must NOT be flagged (180 / 250 = 72.0%).
     {"type": "yield", "label": "control (should be consistent)",
-     "initial": 100, "final": 96.4, "claimed_pct": 96.4},
+     "initial": 250, "final": 180, "claimed_pct": 72.0},
 ]
 
 
@@ -182,7 +181,7 @@ def self_test():
     print("=== self-test ===")
     for r, c in zip(results, SELF_TEST_CASES):
         print(f"[{r['verdict']:>10}] {r['label']}: claimed={r['claimed']} derived={r.get('derived')}")
-    # Assertions: the three incident cases MUST be caught as MISMATCH,
+    # Assertions: the three regression cases MUST be caught as MISMATCH,
     # the control case MUST be CONSISTENT. This is the Refute evidence —
     # proof the gate actually catches the known error class, not just that
     # it runs without crashing.
@@ -196,7 +195,7 @@ def self_test():
         print(f"FAIL: expected CONSISTENT for control case, got {expect_consistent['verdict']}")
         ok = False
     if ok:
-        print("PASS: all 3 known incident errors caught as MISMATCH; control case not flagged.")
+        print("PASS: all 3 known error cases caught as MISMATCH; control case not flagged.")
     else:
         print("SELF-TEST FAILED")
     return ok
@@ -246,13 +245,13 @@ def main():
     if mismatches or unresolved:
         if mismatches:
             print(f"\n{len(mismatches)} MISMATCH found — do NOT present these claims as final. "
-                  "Re-check against source manuscript/rawdata (adversarial-verifier) before fixing.")
+                  "Re-check against source manuscript/rawdata (independent review) before fixing.")
         if unresolved:
             print(f"\n{len(unresolved)} UNRESOLVED (could not be arithmetically re-derived) — "
                   "these were NOT verified. Fix the claim data or check by hand; do not treat as passing.")
         sys.exit(1)
     print(f"\nAll {len(results)} claims arithmetically consistent "
-          "(does not guarantee correctness vs raw data — that needs adversarial-verifier).")
+          "(does not guarantee correctness vs raw data — that needs an independent reviewer).")
     sys.exit(0)
 
 

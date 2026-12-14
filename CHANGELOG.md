@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.184] — 2026-12-15
+
+- patent-invention-disclosure: add avoid-ai-writing register notes, drop a private rule id
+
 ## [1.2.183] — 2026-12-15
 
 - paper-extract: note reuse from literature reviews

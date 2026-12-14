@@ -2,16 +2,18 @@
 
 ## Why this exists
 
-A batch placeholder-fill pass on three of the four prior invention disclosures produced real
-arithmetic errors that survived a first "looks OK, has a footnote" review pass:
-- Case A: claimed 91.9% yield from stated initial 154.2 mM and titer 112 mM — the true
-  value is 112/154.2 = 72.6%. This number sat inside a **dependent claim's numeric limitation**
-  (≥91%) — if filed as claimed, the claim's factual support would be false, which is
-  patent-fatal (or at minimum grounds for a rejection/invalidation once challenged).
-- Case B: claimed product productivity 87 mg/L/h vs. the correct 1.09 g/L ÷ 24 h = 45.4
-  mg/L/h (~2× inflated).
-- Case C: unsupported precision novelty claims ("본 발명 이전 보고된 바 없다") asserted before a
-  prior-art search was complete.
+Placeholder-fill passes on invention disclosures can leave arithmetic that contradicts itself
+and still survive a first "looks OK, has a footnote" review. Three classes recur:
+- A stated average that is not the mean of the replicate values listed next to it (for example
+  replicates 41.2, 43.8 and 39.6 average 41.5, not 45.0).
+- A rate or productivity that does not equal the amount divided by the time stated beside it
+  (36 kg over 8 h is 4.5 kg/h, not 6 kg/h).
+- A free-energy or equilibrium figure that does not follow from the stated constant and
+  temperature.
+Any of these inside a **dependent claim's numeric limitation** makes the claim's factual support
+false, which is patent-fatal (or at minimum grounds for rejection/invalidation once challenged).
+Unsupported novelty assertions ("not previously reported") made before a prior-art search is
+complete are a fourth, non-arithmetic class.
 
 The recurring failure mode: a footnote/citation on a filled number can itself be fabricated or
 copied from a different condition/version. **Checking "does this claim have a citation" is not
@@ -23,9 +25,9 @@ verification. Re-deriving the arithmetic is.**
 alongside it (yield from initial+final, productivity from titer+time, an averaged value from
 its components, ΔG from Keq) and flags disagreement beyond tolerance (default 2%).
 
-This is **internal arithmetic self-consistency only**. It cannot tell you whether 154.2 mM was
-itself the right initial concentration to cite — that needs cross-checking against the source
-manuscript/rawdata cell, which is `adversarial-verifier`'s job, not this script's. Passing this
+This is **internal arithmetic self-consistency only**. It cannot tell you whether a stated input
+was itself the right value to cite — that needs cross-checking against the source
+manuscript/rawdata cell, which is an independent reviewer's job, not this script's. Passing this
 gate is necessary, not sufficient.
 
 ## When to run it
@@ -42,13 +44,13 @@ gate is necessary, not sufficient.
 
 ## Escalation path when a MISMATCH is found
 
-1. Do not silently "fix" the number to make the arithmetic self-consistent (e.g. changing 91.9%
-   to 72.6% without checking which of the three numbers — initial/final/percentage — was
+1. Do not silently "fix" the number to make the arithmetic self-consistent (e.g. changing a claimed
+   percentage to the re-derived one without checking which of the stated numbers was
    actually wrong in the source).
 2. Trace back to the source manuscript/rawdata cell for each of the three numbers independently.
 3. If more than a one-line re-check is needed (e.g. the discrepancy implicates which experiment
-   version/condition the number came from), escalate to the `adversarial-verifier` agent rather
-   than resolving it inline — per this project's C-40 gate philosophy, a number entering a
+   version/condition the number came from), escalate to an independent reviewer rather
+   than resolving it inline — because a number entering a
    patent/manuscript/report is exactly the class of critical work that always gets independent
    re-verification, not a quick self-check.
 4. Record the resolution (which value was wrong, why, source cell) — this is the kind of

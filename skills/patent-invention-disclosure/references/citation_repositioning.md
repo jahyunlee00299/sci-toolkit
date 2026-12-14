@@ -21,8 +21,8 @@ translating the list) is the other piece the user flagged as needing precision.
   reading this needs to immediately tell "this is a competing patent" from "this is a paper we
   cite for background," and they are searched/analyzed completely differently.
 - Don't silently drop the "which figure/table in the ORIGINAL patent (if comparing to one) this
-  number came from" provenance when building the §7 비교예 table — a real patent-citation audit found solubility
-  data attributed to the wrong patent in a related project (US7101432B2 vs
-  US20050188912A1 — same family, different document) purely because the attribution wasn't
+  number came from" provenance when building the §7 비교예 table — a citation audit can find property
+  data attributed to the wrong patent (US1000001B2 vs
+  US20000000001A1 — same family, different document) purely because the attribution wasn't
   checked at the "which specific document/paragraph" level. When citing a competitor patent's
   data, record the exact paragraph/table/example number, not just "cited in Patent X".

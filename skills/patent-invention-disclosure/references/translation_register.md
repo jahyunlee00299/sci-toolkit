@@ -12,7 +12,7 @@ per-sentence.
 | Manuscript register (EN) | Patent register (KO) | Why |
 |---|---|---|
 | Hedged claims: "appears to", "may suggest", "we believe" | Confident assertion: "~이다", "~을 확인하였다" | A patent states what the invention achieves; hedging weakens enablement/support arguments. |
-| Passive, results-first: "Yield was found to be 96.4%" | Active, invention-first: "본 발명은 ... 96.4%의 수율을 달성하였다" | Patent prose centers the invention as actor. |
+| Passive, results-first: "Yield was found to be 95.0%" | Active, invention-first: "본 발명은 ... 95.0%의 수율을 달성하였다" | Patent prose centers the invention as actor. |
 | Comparative/citation-dense: "(Author, Year)" inline | Structured reference: either 배경기술 prose (no inline citation) or 비교예 table row | See `citation_repositioning.md`. |
 | Discussion hedges: "further optimization may improve..." | Omit, or reframe as a dependent-claim-supporting embodiment | Limitations undermine; reframe as claimed scope instead. |
 | First person plural: "we constructed", "we measured" | Impersonal/invention-centered: "본 발명에서는 ~하였다", "~를 구축하였다" | Standard KO patent voice. |
@@ -37,7 +37,7 @@ Never translate or write "본 발명 이전 보고된 바 없다" / "for the fir
 unless a completed prior-art search backs the specific claim. A real prior case failed exactly
 this way: a filled Korean patent draft asserted novelty without a completed search.
 If the manuscript itself makes a "first/only" claim, that claim is a manuscript peer-review
-framing, not verified prior-art — treat it as UNVERIFIED and route to `adversarial-verifier` or
+framing, not verified prior-art — treat it as UNVERIFIED and route to an independent reviewer or
 the attorney's prior-art report before writing it into the disclosure at all — there is a real
 case where exactly this kind of overstated novelty had to be walked back after the fact.
 
@@ -49,3 +49,27 @@ case where exactly this kind of overstated novelty had to be walked back after t
   more than register here (these are the sections an examiner checks numbers against), don't
   over-polish at the cost of a number drifting from its source value.
 - **§5 발명의 효과**: most compressed/confident register — bullet-per-advantage, headline numbers only.
+
+## AI-writing check (avoid-ai-writing) applies, but with this register's inversions
+
+Run `avoid-ai-writing` in detect mode on the finished Korean draft, as in the manuscript
+pipeline's final polish phase. Most of its catalog transfers directly: inflated adjectives,
+hedge-stacking and rule-of-three rhetoric are AI tells in patent prose too. But two items in
+this register table are the **opposite** of what avoid-ai-writing normally flags, so do not
+blanket-apply its suggestions without checking against the table above first:
+
+- **Hedge removal is mandatory here, not optional.** avoid-ai-writing treats a hedge as a
+  quality signal to preserve when it reflects genuine uncertainty; this register requires
+  removing "appears to/may suggest/we believe" regardless, because hedging weakens
+  enablement/support arguments. Do not let the tool's default "hedges are often fine" stance
+  talk you out of the table's row above.
+- **Confident, headline-only claims (§5) can read like avoid-ai-writing's flagged
+  "success-claim" pattern** (A14 in `manuscript-pipeline`'s `writing_voice.md`, e.g.
+  "successfully achieved") even when they are the correct patent register, not an AI tell.
+  Cross-check a §5 flag against the novelty/priority-language rule above before rewriting: the
+  fix for an unverified novelty claim is routing to an independent reviewer or the attorney's
+  prior-art report, not softening the language avoid-ai-writing would otherwise suggest.
+
+What avoid-ai-writing does NOT replace: the novelty/priority-language rule above and
+`scripts/verify_numeric_claims.py` (numeric gate) are patent-specific correctness checks, not
+writing-quality checks. Running avoid-ai-writing is never a substitute for either.

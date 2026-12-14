@@ -1,12 +1,10 @@
 # Sequence listing (서열목록) — patent-only content the manuscript never has
 
 Content the patent adds that the manuscript never had — specifically amino acid sequences.
-Confirmed by checking all four prior invention-disclosure drafts (every revision of the most
-complete one, plus the three others) — **none of them contain a completed sequence listing
-yet**. Those drafts only have: (a) cloning primer DNA sequences in a table (5′→3′, ~20-40 nt
+Typical drafts contain **no completed sequence listing**. They usually only have: (a) cloning primer DNA sequences in a table (5′→3′, ~20-40 nt
 each — these are NOT the gene/protein sequence, just PCR primers), and (b) prose mentioning
-specific amino-acid *substitutions* (e.g. "A198G/D221Q/C255A/H379K/S380V"), never the full
-sequence. So this is a genuine gap in the prior worked examples, not something to copy from
+specific amino-acid *substitutions* (e.g. "A10G/D20Q/C30A"), never the full
+sequence. So this is a genuine gap in typical drafts, not something to copy from
 them — the guidance below is general KIPO/PCT sequence-listing practice, **not
 verified against a completed local example**. Confirm the exact format with the patent attorney
 before treating a generated listing as filing-ready.

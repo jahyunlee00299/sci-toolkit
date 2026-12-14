@@ -1,12 +1,11 @@
 # Restructure / post-processing pass
 
-Generalizes the proven logic of an archived v5→v6 restructuring script, which is real,
-tested, worked output — not a hypothetical. That script is python-docx + lxml based and predates
+Generalizes the logic of an earlier restructuring script. That script is python-docx + lxml based and predates
 this skill's docx-skill-SSOT rule; do not run it as-is on a new document. Re-implement the same
 *logic* via the docx skill's safe-edit mechanics (unpack → edit `document.xml` → selective zip
 replacement, never full repack — see docx skill MUST 1–6).
 
-## What this pass does (proven necessary by the v5→v6 diff)
+## What this pass does (proven necessary in practice)
 
 1. **Consolidate all figures into one `【도면】` section** at the end, immediately before
    `[참고문헌]`. Draft-stage figures land inline near their first mention (natural for drafting);
@@ -29,7 +28,7 @@ replacement, never full repack — see docx skill MUST 1–6).
    draft — a reminder that duplicated content between the main disclosure and the separate
    claims/prior-art docx is a drift risk, not just clutter).
 
-## Renumbering collision trick (from the proven v5→v6 script)
+## Renumbering collision trick (from the earlier script)
 
 When renumbering overlaps (e.g. old-13→new-2 while old-2 also needs to become new-7), a naive
 sequential string-replace corrupts already-renamed numbers on a later pass. The proven fix: use

@@ -1,8 +1,6 @@
 # 9-section invention-disclosure template
 
-Distilled from the actual structure of four prior invention-disclosure drafts for
-enzymatic-cascade inventions, most fully realized in a generator script archived alongside
-the most complete of them. This is the target shape of the "Draft" stage's structured
+A standard structure for invention-disclosure drafts. This is the target shape of the "Draft" stage's structured
 intermediate — extract manuscript content into this shape *before* writing prose, don't
 translate paragraph-by-paragraph.
 
@@ -28,8 +26,8 @@ disclosure needs to add:
   establish patentability against a completed prior-art search.
 - **Explicit numeric ranges for claims** — a manuscript reports the values it measured;
   claims (in the separate claims draft) need the attorney-agreed range/boundary framing
-  (e.g. "D-Rib 20–70 mM" as a claimed range vs. the manuscript's "we tested 20, 30, 40, 50,
-  60, 70 mM").
+  (e.g. "substrate 20–60 mM" as a claimed range vs. the manuscript's "we tested 20, 30, 40, 50,
+  60 mM").
 - **Comparative/prior-art performance table** (§7 비교예) — the manuscript may cite prior
   literature narratively; the disclosure needs it as a structured side-by-side table for
   novelty/inventive-step argument (the archived examples place this as a dedicated 비교 표).
