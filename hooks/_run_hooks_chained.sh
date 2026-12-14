@@ -21,7 +21,7 @@
 # Order matters only in that we fail fast on the first guard that blocks;
 # each guard is independent and order does not change the outcome otherwise.
 #
-# Speed (measured on the Windows laptop, git-bash, 2026-09-30): process spawn
+# Speed (measured on a Windows machine, git-bash): process spawn
 # costs 40-160 ms there, and running all ten guards on every call took ~4.0 s
 # even for `ls -la` (0.5-0.8 s per guard). Two things fix that, neither of which
 # changes what gets blocked:
@@ -50,6 +50,15 @@
 #      value is non-ASCII, contains NUL, or is too long for an environment block.
 
 set -eu
+
+# Per-guard time cap (robustness, not speed): a guard that waits forever on stdin,
+# the network or a child process would otherwise wedge the whole tool call. Each
+# guard runs under GNU `timeout` for SCI_HOOK_CHAIN_TIMEOUT_SEC seconds (default 20,
+# measured whole-chain wall time is 0.6-7 s, so only a real hang trips it). A guard
+# killed by the cap is skipped with a warning on stderr (the tool call proceeds);
+# a guard that exits non-zero for any other reason still blocks, as before.
+# SCI_HOOK_CHAIN_TIMEOUT_SEC=0 turns the cap off. The cap is also off when no GNU
+# `timeout` is on PATH (macOS, or the Windows timeout.exe, which is a different tool).
 
 # Directory of this script, without forking dirname/pwd (each fork is 40-160 ms
 # on Windows). Handles both / and \ separators: a separator that is absent leaves
@@ -236,6 +245,34 @@ except Exception:
     return 0
 }
 
+CHAIN_TMO=${SCI_HOOK_CHAIN_TIMEOUT_SEC:-20}
+case $CHAIN_TMO in
+    ''|*[!0-9]*) CHAIN_TMO=20 ;;
+esac
+TMO_BIN=$(command -v timeout 2>/dev/null || true)
+case $TMO_BIN in
+    ''|*[Ss][Yy][Ss][Tt][Ee][Mm]32*|*[Ww][Ii][Nn][Dd][Oo][Ww][Ss]*) CHAIN_TMO=0 ;;
+esac
+
+# run_capped <guard path>: run one guard (payload on stdin) under the time cap.
+run_capped() {
+    if [ "$CHAIN_TMO" -gt 0 ]; then
+        "$TMO_BIN" -k 2 "$CHAIN_TMO" sh "$1"
+    else
+        sh "$1"
+    fi
+}
+
+# guard_failed <guard> <rc>: a guard killed by the cap (124 / 137) is skipped with a
+# warning; any other non-zero exit blocks the call.
+guard_failed() {
+    if [ "$CHAIN_TMO" -gt 0 ] && { [ "$2" -eq 124 ] || [ "$2" -eq 137 ]; }; then
+        echo "WARN: _run_hooks_chained — guard '$1' killed after ${CHAIN_TMO}s (not blocking, skipped)" >&2
+        return 0
+    fi
+    return 1
+}
+
 for guard in $GUARDS; do
     GUARD_PATH="${SCRIPT_DIR}/${guard}"
     if [ ! -f "$GUARD_PATH" ]; then
@@ -257,14 +294,18 @@ for guard in $GUARDS; do
                 parse_once
             fi
             if [ -n "${SCI_HOOK_PARSED:-}" ]; then
-                if ! sh "$GUARD_PATH" </dev/null; then
+                rc=0
+                run_capped "$GUARD_PATH" </dev/null || rc=$?
+                if [ "$rc" -ne 0 ] && ! guard_failed "$guard" "$rc"; then
                     exit 2
                 fi
                 continue
             fi ;;
     esac
 
-    if ! printf '%s' "$PAYLOAD" | sh "$GUARD_PATH"; then
+    rc=0
+    printf '%s' "$PAYLOAD" | run_capped "$GUARD_PATH" || rc=$?
+    if [ "$rc" -ne 0 ] && ! guard_failed "$guard" "$rc"; then
         # The guard already printed its own "BLOCK: ..." reason on stderr.
         exit 2
     fi

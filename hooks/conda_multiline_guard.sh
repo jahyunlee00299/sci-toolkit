@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash) hook — block multiline `python -c` under conda run.
 #
-# Rationale (session-log audit 2026-05-23):
+# Rationale:
 #   `conda run ... python -c "<multiline>"` fails on Windows git-bash because
-#   the shell mangles embedded newlines before conda sees them. 133 hits in
-#   recent 40-session sample. #   but is repeatedly violated — a hard PreToolUse block is more reliable.
+#   the shell mangles embedded newlines before conda sees them. It recurs
+#   in practice. Telling the model not to do it is repeatedly
+#   violated, so a hard PreToolUse block is more reliable.
 #
 # Behavior: if the Bash command contains `conda run` AND `python -c` AND a
 #   literal newline inside the JSON-decoded command, emit guidance and exit 2.
@@ -37,10 +38,10 @@ has_newline = "\n" in cmd
 print("BLOCK" if (has_conda and has_pyc and has_newline) else "ALLOW")
 ' 2>/dev/null)
 
-# [260626] Mitigate a false trigger on WSL (home PC) / headless delegation: this
+# Mitigate a false trigger on WSL / headless delegation: this
 #   BLOCK exists because "newlines get mangled in Windows git-bash". WSL bash
 #   does not have that problem, so downgrade to advisory (exit 0) on WSL/headless.
-#   The laptop's git-bash keeps the existing BLOCK.
+#   Windows git-bash keeps the BLOCK.
 _IS_WSL=0
 [ -f /proc/version ] && grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null && _IS_WSL=1
 if [ "$verdict" = "BLOCK" ] && { [ "$_IS_WSL" = "1" ] || [ "${HEADLESS_DELEGATION:-0}" = "1" ]; }; then

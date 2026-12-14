@@ -6,7 +6,8 @@
 #   and `content='''...multiline...'''` variable assignments break on git-bash via
 #   newline/quote/encoding mangling (e.g. `content='''$ErrorActionPreference...`
 #   → SyntaxError, or unicode-escape errors on Korean text).
-#   #   but it keeps recurring → hard PreToolUse block is more reliable.
+#   Telling the model to write a file first does not stick (it recurred), so a hard
+#   PreToolUse block is more reliable.
 #   conda_multiline_guard only covers the `conda run` subset → this covers the rest.
 #
 # Behavior: BLOCK (exit 2) when the Bash command contains a multiline
@@ -20,12 +21,12 @@
 input=$(cat 2>/dev/null)
 [ -z "$input" ] && exit 0
 
-# [260626] Mitigate false triggers on WSL (home PC): this BLOCK's premise is
-#   "on git-bash (laptop), a multiline python -c / quoted payload breaks on
+# Mitigate false triggers on WSL: this BLOCK's premise is
+#   "on Windows git-bash, a multiline python -c / quoted payload breaks on
 #   newlines/encoding." WSL bash doesn't have that breakage (POSIX behaves
 #   normally), so on WSL this BLOCK is a pure false trigger that frequently
 #   halts the headless goal loop. Downgrade to advisory (exit 0 + stderr) when
-#   WSL is detected. The laptop's git-bash keeps the existing BLOCK.
+#   WSL is detected. Windows git-bash keeps the BLOCK.
 #   Kill-switch / integration: if HEADLESS_DELEGATION=1, always advisory
 #   (integrated with the delegation gate, Task #2).
 _IS_WSL=0
@@ -99,7 +100,7 @@ if am and "\n" in scan[am.end():]:
 print("ALLOW")
 ' 2>/dev/null)
 
-# [260626] WSL/headless delegation: no multiline-breakage risk in this environment, so downgrade BLOCK -> advisory.
+# WSL/headless delegation: no multiline-breakage risk in this environment, so downgrade BLOCK -> advisory.
 if [ "${_ADVISORY:-0}" = "1" ] && { [ "$verdict" = "PYC" ] || [ "$verdict" = "VARHEREDOC" ]; }; then
     echo "[inline_multiline_guard] (WSL/headless advisory) Multiline inline script detected — usually fine on WSL, but routing through a script file is still recommended. Allowing." >&2
     exit 0

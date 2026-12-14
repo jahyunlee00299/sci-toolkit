@@ -27,6 +27,7 @@ from _stdio import force_utf8  # noqa: E402
 force_utf8()  # UTF-8 stdout/stderr on legacy Windows codepages
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -160,6 +161,67 @@ CHAINED_CASES = [
 ]
 
 
+def chained_timeout_section() -> None:
+    """A guard that never returns must not wedge the tool call (exit 0 after the cap),
+    while a guard that blocks quickly still blocks and a normal guard still passes."""
+    global _skip
+    chain = HOOKS / "_run_hooks_chained.sh"
+    if not chain.is_file() or shutil.which("timeout") is None:
+        print("\n[chained timeout] SKIP — chain runner or `timeout` missing")
+        _skip += 1
+        return
+    print("\n[chained timeout] a hung guard is skipped after SCI_HOOK_CHAIN_TIMEOUT_SEC")
+    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}})
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        (d / "_run_hooks_chained.sh").write_bytes(chain.read_bytes())
+        (d / "hang_guard.sh").write_text("#!/bin/sh\ncat >/dev/null\nexec sleep 25\n", newline="\n")
+        (d / "ok_guard.sh").write_text("#!/bin/sh\ncat >/dev/null\nexit 0\n", newline="\n")
+        (d / "block_guard.sh").write_text("#!/bin/sh\ncat >/dev/null\necho BLOCK >&2\nexit 2\n", newline="\n")
+        env = dict(os.environ, SCI_HOOK_CHAIN_TIMEOUT_SEC="2")
+        env.pop("SCI_HOOK_PREFILTER", None)
+
+        def run(*guards: str) -> "int | None":
+            try:
+                p = subprocess.run(["sh", str(d / "_run_hooks_chained.sh"), *guards],
+                                   input=payload, capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", env=env, timeout=12)
+                return p.returncode
+            except subprocess.TimeoutExpired:
+                return None  # still hanging: the runner never gave up
+
+        check("allow: hung guard is skipped, call proceeds",
+              run("hang_guard.sh", "ok_guard.sh") == 0, "runner did not return within 12 s")
+        check("block: a guard after a hung one still runs and blocks",
+              run("hang_guard.sh", "block_guard.sh") == 2)
+        check("block: block_guard alone", run("block_guard.sh") == 2)
+        check("allow: ok_guard alone", run("ok_guard.sh") == 0)
+
+
+# bash_env_mismatch_guard: options before the ssh host, and a function call named
+# like a missing tool. Each must-allow row was blocked before the guard learned to
+# skip ssh options / ignore `name(`; the must-block rows pin that the same widening
+# did not open a hole.
+BASH_ENV_CASES: list[tuple[str, str, int]] = [
+    ("ssh with -o option, remote python3 in quotes (must pass)",
+     "ssh -o ConnectTimeout=8 labhost 'cd x && python3 y.py'", 0),
+    ("ssh with -p option and double-quoted remote payload (must pass)",
+     'ssh -p 2222 labhost "python3 y.py"', 0),
+    ("ssh with option, quoted payload holding ; and && (must pass)",
+     "ssh -i key.pem labhost 'ls; jq . f.json && cat f'", 0),
+    ("python line with dict(zip(...)) (must pass)",
+     'python -c "d = dict(zip(h, r)); print(d)"', 0),
+    ("quoted text holding dict(zip(a,b)) (must pass)",
+     "echo 'x = dict(zip(a,b))'", 0),
+    ("python3 AFTER an ssh command is local (must block)",
+     "ssh -o ConnectTimeout=8 labhost 'ls' && python3 y.py", 2),
+    ("python3 after ssh and ; is local (must block)",
+     "ssh -p 22 labhost 'ls' ; python3 y.py", 2),
+    ("real shell zip (must block)", "zip -r out.zip dir", 2),
+    ("zip after && (must block)", "ls && zip out.zip f", 2),
+]
+
+
 def run_chained(tool_name: str, tool_input: dict) -> int:
     """Pass the payload through the real hook path (_run_hooks_chained.sh)."""
     payload = json.dumps({"tool_name": tool_name, "tool_input": tool_input},
@@ -239,7 +301,9 @@ def main() -> int:
 
     section("destructive-delete guard", "destructive_delete_guard.sh", DELETE_CASES)
     section("cloud path guard", "cloud_path_guard.sh", CLOUD_CASES)
+    section("bash env mismatch guard", "bash_env_mismatch_guard.sh", BASH_ENV_CASES)
     chained_section()
+    chained_timeout_section()
 
     print("=" * 60)
     print(f"passed {_pass} / failed {_fail}" + (f" / skipped {_skip}" if _skip else ""))
