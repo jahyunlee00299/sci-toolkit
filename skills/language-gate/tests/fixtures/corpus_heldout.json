@@ -1,0 +1,648 @@
+{
+ "_pragma": "lang-gate: skip-file",
+ "_about": "Hand-written seeded-error corpus for the regression test. Data, not prose.",
+ "items": [
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "efficent",
+   "text": "The new column is more efficent than the old one.",
+   "span": [
+    23,
+    31
+   ],
+   "id": "h-0",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "paramaters",
+   "text": "Fit paramaters are listed in the supplement.",
+   "span": [
+    4,
+    14
+   ],
+   "id": "h-1",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "acknowlege",
+   "text": "We acknowlege the help of the workshop staff.",
+   "span": [
+    3,
+    13
+   ],
+   "id": "h-2",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "inhibtion",
+   "text": "Substrate inhibtion appears above 20 mM.",
+   "span": [
+    10,
+    19
+   ],
+   "id": "h-3",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "resutls",
+   "text": "The resutls agree with the earlier screen.",
+   "span": [
+    4,
+    11
+   ],
+   "id": "h-4",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "seperately",
+   "text": "Both lanes were quantified seperately.",
+   "span": [
+    27,
+    37
+   ],
+   "id": "h-5",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "occurence",
+   "text": "A single occurence of the peak was ignored.",
+   "span": [
+    9,
+    18
+   ],
+   "id": "h-6",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "normalised",
+   "text": "Signals were normalised to the loading control.",
+   "span": [
+    13,
+    23
+   ],
+   "id": "h-7",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "travelled",
+   "text": "The samples travelled on dry ice.",
+   "span": [
+    12,
+    21
+   ],
+   "id": "h-8",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "metre",
+   "text": "The probe is one metre long.",
+   "span": [
+    17,
+    22
+   ],
+   "id": "h-9",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "sterilised",
+   "text": "All tubes were sterilised before use.",
+   "span": [
+    15,
+    25
+   ],
+   "id": "h-10",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "whilst",
+   "text": "Mix gently whilst adding the acid.",
+   "span": [
+    11,
+    17
+   ],
+   "id": "h-11",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "immobilised",
+   "text": "The immobilised enzyme kept its activity.",
+   "span": [
+    4,
+    15
+   ],
+   "id": "h-12",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "odour",
+   "text": "No odour was noticed during the run.",
+   "span": [
+    3,
+    8
+   ],
+   "id": "h-13",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "출석율",
+   "text": "출석율이 지난 학기보다 높다.",
+   "span": [
+    0,
+    3
+   ],
+   "id": "h-14",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "합격율",
+   "text": "시험 합격율을 비교했다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "h-15",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "응답율",
+   "text": "설문 응답율은 절반 정도였다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "h-16",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "할인률",
+   "text": "구매 할인률을 표로 보였다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "h-17",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "됬어요",
+   "text": "시약이 모두 소진됬어요.",
+   "span": [
+    9,
+    12
+   ],
+   "id": "h-18",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "안되요",
+   "text": "이 조건에서는 작동이 안되요.",
+   "span": [
+    12,
+    15
+   ],
+   "id": "h-19",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "오염되서",
+   "text": "시료가 오염되서 버렸다.",
+   "span": [
+    4,
+    8
+   ],
+   "id": "h-20",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "an-anh",
+   "wrong": "않",
+   "text": "이 시약은 냉동하면 않 된다.",
+   "span": [
+    11,
+    12
+   ],
+   "id": "h-21",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "myeochil",
+   "wrong": "몇일째",
+   "text": "배양을 시작한 지 몇일째인지 적었다.",
+   "span": [
+    10,
+    13
+   ],
+   "id": "h-22",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "곰곰히",
+   "text": "결과를 곰곰히 다시 읽었다.",
+   "span": [
+    4,
+    7
+   ],
+   "id": "h-23",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "정리할께요",
+   "text": "표로 정리할께요.",
+   "span": [
+    3,
+    8
+   ],
+   "id": "h-24",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "왠만하면",
+   "text": "왠만하면 같은 날 끝내자.",
+   "span": [
+    0,
+    4
+   ],
+   "id": "h-25",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "메뉴얼",
+   "text": "장비 메뉴얼을 먼저 읽는다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "h-26",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "블럭",
+   "text": "히팅 블럭을 예열한다.",
+   "span": [
+    3,
+    5
+   ],
+   "id": "h-27",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "판넬",
+   "text": "토론 판넬을 구성했다.",
+   "span": [
+    3,
+    5
+   ],
+   "id": "h-28",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "컨셉",
+   "text": "포스터 컨셉을 정했다.",
+   "span": [
+    4,
+    6
+   ],
+   "id": "h-29",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "단백질를",
+   "text": "단백질를 겔에 걸었다.",
+   "span": [
+    0,
+    4
+   ],
+   "id": "h-30",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "측정값로",
+   "text": "측정값로 평균을 구했다.",
+   "span": [
+    0,
+    4
+   ],
+   "id": "h-31",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "표준물질와",
+   "text": "표준물질와 시료를 섞었다.",
+   "span": [
+    0,
+    5
+   ],
+   "id": "h-32",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "측정할때",
+   "text": "측정할때 문을 닫는다.",
+   "span": [
+    0,
+    4
+   ],
+   "id": "h-33",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "몇시간",
+   "text": "몇시간 더 배양했다.",
+   "span": [
+    0,
+    3
+   ],
+   "id": "h-34",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "실패할것이다",
+   "text": "이대로 두면 실패할것이다.",
+   "span": [
+    7,
+    13
+   ],
+   "id": "h-35",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "생략하지않는다",
+   "text": "세척은 생략하지않는다.",
+   "span": [
+    4,
+    11
+   ],
+   "id": "h-36",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "context-uncovered",
+   "wrong": "학생으로써",
+   "text": "그는 학생으로써 책임을 다했다.",
+   "span": [
+    3,
+    8
+   ],
+   "id": "h-37",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "context-uncovered",
+   "wrong": "결재",
+   "text": "카드 결재는 월말에 한다.",
+   "span": [
+    3,
+    5
+   ],
+   "id": "h-38",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "context-uncovered",
+   "wrong": "낳았다",
+   "text": "감기가 빨리 낳았다.",
+   "span": [
+    7,
+    10
+   ],
+   "id": "h-39",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The center of the plate was kept free of samples.",
+   "span": null,
+   "id": "h-40",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The paper is titled \"Colour and Optimisation of Enzymes\" and appeared in 2020.",
+   "span": null,
+   "id": "h-41",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The analysis was run on the analyst's workstation.",
+   "span": null,
+   "id": "h-42",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "A short note on program design is attached.",
+   "span": null,
+   "id": "h-43",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The license text is in the repository root.",
+   "span": null,
+   "id": "h-44",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Learning to organize data takes practice.",
+   "span": null,
+   "id": "h-45",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Absorbance was read at 600 nm.",
+   "span": null,
+   "id": "h-46",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Samples are listed in the second tab.",
+   "span": null,
+   "id": "h-47",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "출석부를 확인했다.",
+   "span": null,
+   "id": "h-48",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "시료가 금세 식었다.",
+   "span": null,
+   "id": "h-49",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "며칠 안에 끝낼 수 있다.",
+   "span": null,
+   "id": "h-50",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "이 정도면 돼요.",
+   "span": null,
+   "id": "h-51",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "결과를 확인할 수 있다.",
+   "span": null,
+   "id": "h-52",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "처리 효율을 비교했다.",
+   "span": null,
+   "id": "h-53",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "여러 번 반복해서 평균을 냈다.",
+   "span": null,
+   "id": "h-54",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "그 외에는 변화가 없었다.",
+   "span": null,
+   "id": "h-55",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "좋은 결과가 있기를 바랍니다.",
+   "span": null,
+   "id": "h-56",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "표준편차가 작은 편이다.",
+   "span": null,
+   "id": "h-57",
+   "src": "synthetic"
+  }
+ ]
+}

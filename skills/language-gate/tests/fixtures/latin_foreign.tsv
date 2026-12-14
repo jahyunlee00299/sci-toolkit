@@ -1,0 +1,18 @@
+# lang-gate: skip-file
+# Test data for the Latin-script foreign-prose detector: lang<TAB>sentence. Non-English on purpose.
+de	Die Proben wurden über Nacht gekühlt und am nächsten Morgen gemessen.
+de	Wir haben die neuen Ergebnisse mit der alten Methode verglichen und keinen Unterschied gefunden.
+de	Das Enzym ist bei hohen Temperaturen nicht stabil, aber die Aktivität bleibt gut messbar.
+fr	Les échantillons ont été conservés à quatre degrés et analysés le lendemain matin.
+fr	Nous avons comparé les résultats avec la méthode précédente et nous n'avons trouvé aucune différence.
+fr	Cette enzyme est très sensible à la température, mais son activité reste facile à mesurer.
+es	Las muestras se guardaron en frío durante la noche y se midieron al día siguiente.
+es	Hemos comparado los resultados con el método anterior y no encontramos ninguna diferencia.
+es	La enzima es poco estable a temperaturas altas, pero su actividad se puede medir sin problema.
+pt	As amostras foram guardadas no frio durante a noite e medidas no dia seguinte.
+pt	Comparamos os resultados com o método anterior e não encontramos nenhuma diferença.
+pt	A enzima é pouco estável em temperaturas altas, mas a sua atividade continua fácil de medir.
+it	I campioni sono stati conservati al freddo per tutta la notte e misurati il giorno dopo.
+it	Abbiamo confrontato i risultati con il metodo precedente e non abbiamo trovato nessuna differenza.
+nl	De monsters werden de hele nacht koud bewaard en de volgende ochtend gemeten.
+nl	We hebben de resultaten met de oude methode vergeleken en geen verschil gevonden.

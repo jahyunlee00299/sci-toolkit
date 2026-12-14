@@ -51,7 +51,7 @@
     },
     "journal-ppt": {
       "reason": "The toolkit copy stays different on purpose: it carries sanitised examples and fixtures (no real enzyme, project or manuscript names), an institution-neutral `paper_download.md`, a neutral journal-club preset comment, a rewritten logo-handling step, and a smaller SKILL.md that moves detail into `references/deck_conventions.md`. It omits runtime-only pointers to skills, hooks and a deck-comparison harness that the toolkit does not ship, and the render helpers default to a cache folder under the home directory instead of a scratch folder.",
-      "toolkit_fp": "cdbba64eb95e5a45",
+      "toolkit_fp": "5dbf11309f228b77",
       "runtime_fp": "2dd2f0d461bf2db4",
       "declared": "2026-12-15"
     },
@@ -65,6 +65,12 @@
       "reason": "The toolkit copy intentionally omits provenance and join tooling and its tests, which assume one particular shared-library and workbook layout. It also drops SKILL.md sections about a single project's workflow and pointers to skills that are not shipped, keeps its own frontmatter description, British spelling, the read-only task-tracker connector wording and a public catalog.example.json. All generic lint rules, catalog kinds, templates and library code are otherwise identical to the runtime apart from line endings.",
       "toolkit_fp": "bc736c35c59ecd93",
       "runtime_fp": "680f9bc32a1d4be7",
+      "declared": "2026-12-15"
+    },
+    "language-gate": {
+      "reason": "The toolkit copy is English and generic: the test corpora are hand-written (the authoring copy's corpora are not shipped), two host-specific hook scripts are left out, and the accuracy section quotes the thresholds pinned by the shipped regression test.",
+      "toolkit_fp": "d13a87f791160c55",
+      "runtime_fp": "eed02df35ab061e9",
       "declared": "2026-12-15"
     },
     "literature-review": {

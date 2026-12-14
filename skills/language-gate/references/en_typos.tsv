@@ -1,0 +1,40 @@
+# Curated science-domain misspellings that codespell's general dictionary does not carry.
+# misspelling<TAB>correction[, alternative]  (one correction = certain fix)
+# Policy: add a row only for a NON-WORD seen in real drafts; never a valid word.
+# lang-gate: off
+supertanant	supernatant
+supernant	supernatant
+supernatent	supernatant
+centrifugaton	centrifugation
+centrifugtion	centrifugation
+chromatograpy	chromatography
+chromatogrphy	chromatography
+absorbace	absorbance
+absorbtion	absorption
+michaelis-menton	Michaelis-Menten
+menton	Menten
+lineweaver-burke	Lineweaver-Burk
+isomerse	isomerase
+isomarase	isomerase
+dehydrogense	dehydrogenase
+dehydrogenease	dehydrogenase
+reductse	reductase
+kinease	kinase
+substarte	substrate
+enzym	enzyme
+concentation	concentration
+tempertaure	temperature
+analyis	analysis
+optimzation	optimization
+optimizaton	optimization
+reprodcible	reproducible
+reproducable	reproducible
+incubaton	incubation
+purifcation	purification
+plasmd	plasmid
+oligonucleotid	oligonucleotide
+fermentaion	fermentation
+bioreacter	bioreactor
+yeild	yield
+yeilds	yields
+titter	titer

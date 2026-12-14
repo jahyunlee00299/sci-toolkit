@@ -1,0 +1,57 @@
+# Accented Latin tokens that are proper names (eponyms, common surnames, places).
+# They are data, so the accent check skips them. One token per line, exact case.
+# Add the names that appear in your own citations here; keep personal names of colleagues
+# out of a file that is shared.
+# lang-gate: off
+Å
+Ångström
+Ångströms
+Ångström-scale
+Poincaré
+Rényi
+Erdős
+Schrödinger
+Müller
+Bézier
+Fréchet
+Kármán
+Föppl
+Gödel
+Hückel
+Löwdin
+García
+José
+Jürgen
+Pérez
+Martínez
+González
+Rodríguez
+Sánchez
+Hernández
+López
+Gómez
+Núñez
+Peña
+Muñoz
+Böhm
+Möller
+Weiß
+Straße
+Zürich
+Köln
+München
+Göttingen
+Tübingen
+Düsseldorf
+Malmö
+Linköping
+Århus
+Bogotá
+Montréal
+Québec
+Société
+Française
+São
+Paulo
+Niño
+Niña

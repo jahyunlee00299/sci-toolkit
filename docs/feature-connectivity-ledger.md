@@ -1800,3 +1800,20 @@ wired-by: skills/bio-constants/scripts/biodb/bio_const.py
 wired-by: skills/primer-design/tests/test_neb_tm.py
 wired-by: skills/primer-design/src/primer_design/neb_tm.py
 
+
+
+## 2026-12-15 — language-gate skill (skills/, new)
+
+**Scope / layer** — new skill `skills/language-gate/`: Korean/English-only text gate (`scripts/lang_gate.py` CLI and the importable `langgate` package) with foreign-script CRITICAL findings, American-spelling and typo checks, a Korean orthography rule table and certain-fix-only auto-fix; reference tables, an optional git pre-push script and its own pytest suite.
+
+**Why** — `skills/journal-ppt/scripts/qc_deck.py` already loads this package for QC-19 and reported "language-gate NOT RUN" because it was not shipped; the seven journal-ppt language tests failed for the same reason.
+
+**Inputs / outputs** — in: the authoring skill. out: skill folder, catalog entry (paper-writing category and preset), `config/skill-requirements.toml`, `PROJECT_STRUCTURE.md`, README count, the two requirements tables under `docs/`, `doctor.py` suite entry.
+
+**Sanitizing** — the authoring evaluation corpora were built from real prose lines and are not shipped: `tests/fixtures/` hold new hand-written corpora (generic office and textbook-science sentences) with the same JSON/TSV schema, and the pinned thresholds in `tests/test_corpus_regression.py` were re-measured on them. Reference lists lost cited-author surnames, project-specific domain words and the private evaluation anecdotes; the private Stop-hook script and the leakgate chain script were left out.
+
+**Evidence** — `python -m pytest skills/language-gate` and `skills/journal-ppt/tests/test_qc_language.py` (see the port report for the counts).
+
+wired-by: skills/language-gate/tests/test_cli.py
+wired-by: skills/journal-ppt/tests/test_qc_language.py
+wired-by: skills/language-gate/scripts/lang_gate.py

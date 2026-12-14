@@ -196,6 +196,7 @@ SELF_TEST_SCRIPTS = [
     # A directory entry is a pytest suite: run with pytest, not as a script.
     # The root pytest.ini disables import-collection (tests/ are scripts), so
     # the suite passes its own python_files pattern back in.
+    ("skills/language-gate/tests", "language-gate pytest suite (foreign-script CRITICAL, American spelling, Korean rule table, CLI 0/1/2 contract, hand-written seeded corpora)"),
     ("skills/lab-record/tests", "lab-record pytest suite (ID allocation, lint rules 1-7, trace/impact/open)"),
     ("skills/experiment-hub/tests", "experiment-hub pytest suite (pipetting checks, Excel COM guard, pipette count, R1/R2 rules, canon-gate)"),
     ("skills/web-scraping/tests", "web-scraping pytest suite (EZproxy scope, PDF pipeline, target safety, GitHub failure surfacing)"),

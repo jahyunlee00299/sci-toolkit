@@ -195,6 +195,12 @@
       "requires": [],
       "size_kb": 6
     },
+    "language-gate": {
+      "category": "paper-writing",
+      "role": "Korean/English-only text gate: foreign script (Han, Kana, Cyrillic) is CRITICAL, plus American-spelling, typo and Korean orthography checks with safe auto-fix; shared by the journal-ppt deck QC (QC-19)",
+      "requires": [],
+      "size_kb": 346
+    },
     "journal-ppt": {
       "category": "documents",
       "role": "Academic journal-club and research-seminar PowerPoint decks (DOI/manuscript -> deck) with a runnable QC gate, a journal-club preset and a prose/notes gate",
@@ -410,7 +416,8 @@
       "skills": [
         "manuscript-pipeline",
         "endnote-citation-injection",
-        "publication-figures"
+        "publication-figures",
+        "language-gate"
       ]
     },
     "literature": {
@@ -467,7 +474,7 @@
     },
     "all": {
       "label": "Install everything",
-      "desc": "All 53 skills",
+      "desc": "All 54 skills",
       "skills": [
         "__ALL__"
       ]

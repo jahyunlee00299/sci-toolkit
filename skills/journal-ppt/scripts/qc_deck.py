@@ -585,7 +585,7 @@ def qc_deck(pptx_path: str, research_mode: bool = False,
 # spelling (British variants, known misspellings), accents and Latin-script foreign prose =
 # WARNING (Hangul in the body stays QC-8's CRITICAL). Speaker notes: foreign script =
 # CRITICAL, Korean spelling/spacing and English spelling = WARNING. Imported through the
-# skills tree (active/language-gate/scripts), never pip, so the deck QC and the CLI gate run
+# skills tree (language-gate/scripts), never pip, so the deck QC and the CLI gate run
 # the same rules.
 LANGUAGE_GATE_SCRIPTS = Path(__file__).resolve().parents[2] / "language-gate" / "scripts"
 

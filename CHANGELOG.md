@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.198] — 2026-12-15
+
+- language-gate: add the Korean/English-only text gate (foreign script, American spelling, Korean orthography) with hand-written fixtures; journal-ppt QC-19 now finds it
+
 ## [1.2.197] — 2026-12-15
 
 - journal-ppt: refer to the pptx skill by name; drop the source-inventory allowance from the reference test

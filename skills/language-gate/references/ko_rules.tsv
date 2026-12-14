@@ -1,0 +1,113 @@
+# Korean rule table for korean.py. Columns (TAB-separated):
+#   id  category  certain(Y/N)  python-regex  replacement(re template, empty = no fix)  message  source
+# certain=Y only when the matched form is NOT a standard word and has exactly one correction.
+# Sources: NIKL 한글 맞춤법 (2017 고시) articles cited per row; 표준국어대사전 headwords;
+# NIKL 외래어 표기법 용례; NIKL 온라인가나다 frequent-error answers (see orthography_notes.md).
+# lang-gate: off
+KO-DWAE-YO	doe-dwae	Y	되요(?![가-힣])	돼요	'되어요'의 준말은 '돼요' (제35항 붙임2)	맞춤법 제35항
+KO-DWAE-SEO	doe-dwae	Y	되서(?![가-힣])	돼서	'되어서'의 준말은 '돼서' (제35항 붙임2)	맞춤법 제35항
+KO-DWAE-ETT	doe-dwae	Y	됬	됐	'되었-'의 준말은 '됐-'	맞춤법 제35항
+KO-DWAE-YA	doe-dwae	Y	되야	돼야	'되어야'의 준말은 '돼야'	맞춤법 제35항
+KO-DWAE-REV	doe-dwae	Y	돼(는|면|어|고|기|다|던|며|므로|게|겠|지만)(?![가-힣])	되\1	어미가 바로 붙는 자리는 '되-' ('돼'는 '되어'의 준말)	맞춤법 제35항
+KO-DWAE-END	doe-dwae	N	(?<=안 )되(?=[.!?]|$)	돼	문장 끝 '안 되'는 '안 돼' ('되어'의 준말)	맞춤법 제35항
+KO-ANH-ALONE	an-anh	Y	(?<![가-힣])않(?![가-힣])	안	부정 부사는 '안' ('않'은 '아니하-'의 준말로 어간 자리에만)	맞춤법 제39항
+KO-ANH-JI	an-anh	N	(?<=지 )안(는다|았|겠|습|아도|아서|는)	않\1	'-지 않다'의 '않-' ('아니하-'의 준말)	맞춤법 제39항
+KO-BARAM	baram	N	바램(?=[이을은과도]|[.,!?]|\s|$)	바람	'바라다'의 명사형은 '바람' ('바램'은 '바래다'=빛이 변하다)	표준국어대사전 바람/바래다
+KO-BARAE	baram	N	바래요|바랬		'바라다' 활용은 '바라요/바랐-' (빛이 변하다의 '바래다'면 무시)	표준국어대사전 바라다
+KO-MYEOCHIL	myeochil	Y	몇일	며칠	'며칠'로 적는다 (어원 불분명, 제27항 붙임2)	맞춤법 제27항
+KO-MYEOCHIL2	myeochil	N	몇 일(?=\s*(동안|간|째|만에|뒤|후|전|이|을|은|에|[.,]|$))	며칠	'몇 일'이 아니라 '며칠'	맞춤법 제27항
+KO-EOTTEOK-H	eotteoke	Y	어떻해		'어떡해'(어떻게 해) 또는 '어떻게'의 잘못	표준국어대사전 어떡하다
+KO-EOTTEOK-HA	eotteoke	Y	어떻하	어떡하	'어떻게 하-'의 준말은 '어떡하-'	표준국어대사전 어떡하다
+KO-EOTTEOK-ADV	eotteoke	N	어떡해(?= [가-힣])	어떻게	뒤에 서술어가 오면 부사 '어떻게'	표준국어대사전 어떻게
+KO-GEUMSE	geumse	N	금새(?![가-힣])	금세	'지금 바로'는 '금세'('금시에'의 준말); '금새'는 물건값	표준국어대사전 금세
+KO-YEOKHAL	misc	Y	역활	역할	'역할'	표준국어대사전
+KO-GAESU	misc	Y	갯수	개수	한자어 '개수'는 사이시옷을 적지 않는다	맞춤법 제30항
+KO-WEN	misc	Y	왠일	웬일	'웬'(어찌 된) + 일	표준국어대사전 웬일
+KO-WENMAN	misc	Y	왠만	웬만	'웬만하다'	표준국어대사전
+KO-WAENJI	misc	Y	웬지	왠지	'왜인지'의 준말 '왠지'	표준국어대사전
+KO-ILIL	misc	Y	일일히	일일이	'-이'로 적는 부사	맞춤법 제51항
+KO-KKAE	misc	Y	깨끗히	깨끗이	'-이'로 적는 부사	맞춤법 제51항
+KO-TEUM	misc	Y	틈틈히	틈틈이	'-이'로 적는 부사	맞춤법 제51항
+KO-GOMGOM	misc	Y	곰곰히	곰곰이	'-이'로 적는 부사	맞춤법 제51항
+KO-SOLJIK	misc	Y	솔직이	솔직히	'-히'로 적는 부사	맞춤법 제51항
+KO-ORAEN	misc	Y	오랫만	오랜만	'오래간만'의 준말	표준국어대사전
+KO-HUIHAN	misc	Y	희안	희한	'희한하다'	표준국어대사전
+KO-GUDI	misc	N	(?<![가-힣])구지(?![가-힣])	굳이	'굳이'(소리는 [구지])	맞춤법 제6항
+KO-GEOYEYO	misc	Y	거에요	거예요	'것이에요'의 준말 '거예요'	NIKL 온라인가나다
+KO-ANIEYO	misc	Y	아니예요	아니에요	'아니-' + '-에요'	NIKL 온라인가나다
+KO-BWAEYO	misc	Y	뵈요	봬요	'뵈어요'의 준말 '봬요'	맞춤법 제35항
+KO-SEOLGEOJI	misc	Y	설겆이	설거지	'설거지'	맞춤법 제11항 해설/표준어 규정
+KO-EOI	misc	Y	어의없	어이없	'어이없다'	표준국어대사전
+KO-JJAGIP	misc	Y	짜집기	짜깁기	'짜깁기'	표준국어대사전
+KO-NAERORA	misc	Y	내노라	내로라	'내로라하다'	표준국어대사전
+KO-DAEGA	misc	Y	댓가	대가	한자어 '대가'는 사이시옷을 적지 않는다	맞춤법 제30항
+KO-CHOJEOM	misc	Y	촛점	초점	한자어 '초점'	맞춤법 제30항
+KO-WIT	misc	Y	윗(층|쪽)	위\1	된소리·거센소리 앞에서는 '위-'	표준어 규정 제12항
+KO-ISSEUM	misc	Y	(있|없)슴(?![가-힣])	\1음	명사형 어미는 '-음'	표준어 규정 제17항
+KO-EUPNIDA	misc	Y	(했|였|었|았|겠)읍니다	\1습니다	'-습니다'로 적는다	표준어 규정 제17항
+KO-DOENOE	misc	Y	되뇌이	되뇌	'되뇌다'	표준국어대사전
+KO-JIANH	spacing	Y	(?<!마)지않	지 않	보조 용언 '않다'는 띄어 쓴다	맞춤법 제47항
+KO-GEOTGAT	spacing	Y	것같(?=[다은아습았던네지])	것 같	의존 명사 '것' 뒤 '같다'는 띄어 쓴다	맞춤법 제42항
+KO-GEUOE	spacing	N	(?<![가-힣])그외(?=[^가-힣]|에|의|는|도|$)	그 외	관형사 '그'는 띄어 쓴다	맞춤법 제2항
+KO-MYEOT	spacing	Y	(?<![가-힣])몇(번|개|명|가지|시간|차례|군데|배|년|달|주|마리|장|권)	몇 \1	단위 명사는 띄어 쓴다	맞춤법 제43항
+KO-NUM-UNIT	spacing	Y	(?<![가-힣])(두|세|네|다섯|여섯|일곱|여덟|아홉|열)(개|번|명|가지|차례|군데|마리)(?=[^가-힣]|째|의|을|를|이|가|은|는|에|로|으로|만|씩|도|과|와|$)	\1 \2	단위를 나타내는 명사는 띄어 쓴다	맞춤법 제43항
+KO-LW-MESSAGE	loanword	Y	메세지	메시지	외래어 표기: message → 메시지	외래어 표기 용례
+KO-LW-CONTENTS	loanword	Y	컨텐(츠|트)	콘텐\1	외래어 표기: contents → 콘텐츠	외래어 표기 용례
+KO-LW-DATA	loanword	Y	데이타	데이터	외래어 표기: data → 데이터	외래어 표기 용례
+KO-LW-SETTING	loanword	Y	셋팅	세팅	외래어 표기: setting → 세팅	외래어 표기 용례
+KO-LW-SCHEDULE	loanword	Y	스케쥴	스케줄	외래어 표기: schedule → 스케줄	외래어 표기 용례
+KO-LW-SHIP	loanword	Y	리더쉽	리더십	외래어 표기: leadership → 리더십	외래어 표기 용례
+KO-LW-BUSINESS	loanword	Y	비지니스	비즈니스	외래어 표기: business → 비즈니스	외래어 표기 용례
+KO-LW-PRESENT	loanword	Y	프리젠테이션	프레젠테이션	외래어 표기: presentation → 프레젠테이션	외래어 표기 용례
+KO-LW-WORKSHOP	loanword	Y	워크샵	워크숍	외래어 표기: workshop → 워크숍	외래어 표기 용례
+KO-LW-TARGET	loanword	Y	타겟	타깃	외래어 표기: target → 타깃	외래어 표기 용례
+KO-LW-CONCEPT	loanword	Y	컨셉트?	콘셉트	외래어 표기: concept → 콘셉트	외래어 표기 용례
+KO-LW-REPORT	loanword	Y	레포트	리포트	외래어 표기: report → 리포트	외래어 표기 용례
+KO-LW-ACCESSORY	loanword	Y	악세사리	액세서리	외래어 표기: accessory → 액세서리	외래어 표기 용례
+KO-LW-FIGHTING	loanword	Y	화이팅	파이팅	외래어 표기: fighting → 파이팅	외래어 표기 용례
+KO-LW-JUICE	loanword	Y	쥬스	주스	외래어 표기: juice → 주스 (ㅈ 뒤 이중모음 금지, 제3장 제2절)	외래어 표기법 제3장
+KO-LW-PLATFORM	loanword	Y	플랫홈	플랫폼	외래어 표기: platform → 플랫폼	외래어 표기 용례
+KO-LW-SOFA	loanword	Y	쇼파	소파	외래어 표기: sofa → 소파	외래어 표기 용례
+KO-LW-RENTACAR	loanword	Y	렌트카	렌터카	외래어 표기: rent-a-car → 렌터카	외래어 표기 용례
+KO-LW-MANIA	loanword	Y	매니아	마니아	외래어 표기: mania → 마니아	외래어 표기 용례
+KO-LW-ALCOHOL	loanword	Y	알콜	알코올	외래어 표기: alcohol → 알코올	외래어 표기 용례
+KO-LW-MECHANISM	loanword	Y	메카니즘	메커니즘	외래어 표기: mechanism → 메커니즘	외래어 표기 용례
+KO-LW-DIGITAL	loanword	Y	디지탈	디지털	외래어 표기: digital → 디지털	외래어 표기 용례
+KO-LW-DYNAMIC	loanword	Y	다이나믹	다이내믹	외래어 표기: dynamic → 다이내믹	외래어 표기 용례
+KO-LW-SYMBOL	loanword	Y	심볼	심벌	외래어 표기: symbol → 심벌	외래어 표기 용례
+KO-LW-CONFERENCE	loanword	Y	컨퍼런스	콘퍼런스	외래어 표기: conference → 콘퍼런스	외래어 표기 용례
+KO-LW-CAPTURE	loanword	Y	캡쳐	캡처	외래어 표기: capture → 캡처 (ㅊ 뒤 이중모음 금지)	외래어 표기법 제3장
+KO-LW-FEATURE	loanword	Y	피쳐	피처	외래어 표기: feature → 피처	외래어 표기법 제3장
+KO-LW-TEXTURE	loanword	Y	텍스쳐	텍스처	외래어 표기: texture → 텍스처	외래어 표기법 제3장
+KO-LW-SHARE	loanword	Y	쉐어	셰어	외래어 표기: share → 셰어	외래어 표기 용례
+KO-LW-CHOCO	loanword	Y	쵸콜릿	초콜릿	외래어 표기: chocolate → 초콜릿	외래어 표기법 제3장
+KO-LW-CONTROL	loanword	Y	콘트롤	컨트롤	외래어 표기: control → 컨트롤	외래어 표기 용례
+KO-LW-CAKE	loanword	Y	케익	케이크	외래어 표기: cake → 케이크	외래어 표기 용례
+KO-LW-BARBECUE	loanword	Y	바베큐	바비큐	외래어 표기: barbecue → 바비큐	외래어 표기 용례
+KO-LW-ENQUETE	loanword	Y	앙케이트	앙케트	외래어 표기: enquête → 앙케트	외래어 표기 용례
+KO-LW-PILOT	loanword	Y	파이롯	파일럿	외래어 표기: pilot → 파일럿	외래어 표기 용례
+KO-LW-CIRCLE	loanword	Y	써클	서클	외래어 표기: circle → 서클	외래어 표기 용례
+KO-LW-ROBOT	loanword	Y	로보트	로봇	외래어 표기: robot → 로봇	외래어 표기 용례
+KO-LW-LINGER	loanword	Y	링겔	링거	외래어 표기: Ringer → 링거	외래어 표기 용례
+# --- rows added after a held-out evaluation exposed misses of the first table; the recall
+# --- figures in tool_evaluation.md were measured BEFORE these rows existed.
+KO-LW-MANUAL	loanword	Y	메뉴얼	매뉴얼	외래어 표기: manual → 매뉴얼	외래어 표기 용례
+KO-LW-REMOCON	loanword	Y	리모콘	리모컨	외래어 표기: remote control → 리모컨	외래어 표기 용례
+KO-LW-BLOCK	loanword	Y	블럭	블록	외래어 표기: block → 블록	외래어 표기 용례
+KO-LW-PANEL	loanword	Y	판넬	패널	외래어 표기: panel → 패널	외래어 표기 용례
+KO-LW-NARRATION	loanword	Y	나레이션	내레이션	외래어 표기: narration → 내레이션	외래어 표기 용례
+KO-LW-STAFF	loanword	N	스탭(?![가-힣])	스태프	외래어 표기: staff → 스태프 (step 이면 '스텝')	외래어 표기 용례
+KO-LW-CARPET	loanword	Y	카페트	카펫	외래어 표기: carpet → 카펫	외래어 표기 용례
+KO-LW-COMPLEX	loanword	Y	컴플렉스	콤플렉스	외래어 표기: complex → 콤플렉스	외래어 표기 용례
+KO-LW-RUNNING	loanword	Y	런닝	러닝	외래어 표기: running → 러닝	외래어 표기 용례
+KO-LW-SUNCREAM	loanword	Y	썬크림	선크림	외래어 표기: sun cream → 선크림	외래어 표기 용례
+KO-LW-JEWELRY	loanword	Y	쥬얼리	주얼리	외래어 표기: jewelry → 주얼리	외래어 표기법 제3장
+KO-LW-MANAGER	loanword	Y	매니져	매니저	외래어 표기: manager → 매니저	외래어 표기법 제3장
+KO-LW-VISION	loanword	Y	비젼	비전	외래어 표기: vision → 비전	외래어 표기법 제3장
+KO-LW-TV	loanword	Y	텔레비젼	텔레비전	외래어 표기: television → 텔레비전	외래어 표기법 제3장
+KO-LW-LEISURE	loanword	Y	레져	레저	외래어 표기: leisure → 레저	외래어 표기법 제3장
+KO-LW-JUNIOR	loanword	Y	쥬니어	주니어	외래어 표기: junior → 주니어	외래어 표기법 제3장
+KO-LW-SOUP	loanword	Y	(?<![가-힣])스프(?![가-힣])	수프	외래어 표기: soup → 수프	외래어 표기 용례
+KO-SEOLREM	misc	Y	설레임	설렘	'설레다'의 명사형은 '설렘'	표준국어대사전 설렘
+KO-DAEMUL	misc	Y	되물림	대물림	'대물림'	표준국어대사전 대물림
+KO-GEONDEURI	misc	Y	건들이	건드리	'건드리다' (준말 '건들다')	표준국어대사전 건드리다

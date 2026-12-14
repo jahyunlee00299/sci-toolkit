@@ -44,6 +44,7 @@ These features work right away with only your subscription login. Most features 
 | `academic-term-rules` | Terminology and notation rules | Rules document (nothing to run) |
 | `lab-data-analysis` | Lab data analysis and safety information | [PubChem](https://pubchem.ncbi.nlm.nih.gov) free API |
 | `paper-extract` | Extract tables, figures, and body text from papers | Already-installed libraries |
+| `language-gate` | Korean/English-only gate: foreign script, British spelling, typos, Korean spelling and spacing | Standard library (codespell and pyspellchecker optional) |
 | `research-ideation` | Ideas and hypotheses | Pure thinking workflow |
 | `research-search` | Search meta-router (papers, preprints, web) | All free, no key needed |
 | `pdf` | PDF handling (basic features) | Pure Python (OCR is the only exception ↓) |

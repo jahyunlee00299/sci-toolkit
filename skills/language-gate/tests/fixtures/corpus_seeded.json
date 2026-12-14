@@ -1,0 +1,2328 @@
+{
+ "_pragma": "lang-gate: skip-file",
+ "_about": "Hand-written seeded-error corpus for the regression test. Data, not prose.",
+ "items": [
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "seperate",
+   "text": "The two fractions were kept seperate until the assay started.",
+   "span": [
+    28,
+    36
+   ],
+   "id": "s-0",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "recieve",
+   "text": "Each participant will recieve a printed copy of the protocol.",
+   "span": [
+    22,
+    29
+   ],
+   "id": "s-1",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "occured",
+   "text": "No visible precipitate occured during the first hour.",
+   "span": [
+    23,
+    30
+   ],
+   "id": "s-2",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "definately",
+   "text": "The second batch was definately more active than the first.",
+   "span": [
+    21,
+    31
+   ],
+   "id": "s-3",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "neccessary",
+   "text": "A fresh calibration is neccessary before every run.",
+   "span": [
+    23,
+    33
+   ],
+   "id": "s-4",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "refrence",
+   "text": "Use the buffer blank as a refrence for the baseline.",
+   "span": [
+    26,
+    34
+   ],
+   "id": "s-5",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "independant",
+   "text": "Three independant experiments were averaged.",
+   "span": [
+    6,
+    17
+   ],
+   "id": "s-6",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "enviroment",
+   "text": "The reaction was run in a controlled enviroment.",
+   "span": [
+    37,
+    47
+   ],
+   "id": "s-7",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "temperture",
+   "text": "Keep the temperture below 30 degrees during mixing.",
+   "span": [
+    9,
+    19
+   ],
+   "id": "s-8",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "measurment",
+   "text": "Each measurment was repeated in triplicate.",
+   "span": [
+    5,
+    15
+   ],
+   "id": "s-9",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "begining",
+   "text": "The signal drifted from the begining of the scan.",
+   "span": [
+    28,
+    36
+   ],
+   "id": "s-10",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "untill",
+   "text": "Stir the mixture untill the solid has dissolved.",
+   "span": [
+    17,
+    23
+   ],
+   "id": "s-11",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "acheive",
+   "text": "We could not acheive full conversion within two hours.",
+   "span": [
+    13,
+    20
+   ],
+   "id": "s-12",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "arguement",
+   "text": "The main arguement of the paper rests on one figure.",
+   "span": [
+    9,
+    18
+   ],
+   "id": "s-13",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "consistant",
+   "text": "The replicates were consistant within five percent.",
+   "span": [
+    20,
+    30
+   ],
+   "id": "s-14",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "succesful",
+   "text": "Only the second attempt was succesful.",
+   "span": [
+    28,
+    37
+   ],
+   "id": "s-15",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "accesible",
+   "text": "All raw files are accesible from the shared folder.",
+   "span": [
+    18,
+    27
+   ],
+   "id": "s-16",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "publically",
+   "text": "The data set will be publically released with the paper.",
+   "span": [
+    21,
+    31
+   ],
+   "id": "s-17",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "threshhold",
+   "text": "Peaks below the threshhold were ignored.",
+   "span": [
+    16,
+    26
+   ],
+   "id": "s-18",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "lenght",
+   "text": "The lenght of the amplicon was checked on a gel.",
+   "span": [
+    4,
+    10
+   ],
+   "id": "s-19",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "calcualte",
+   "text": "Please calcualte the dilution factor first.",
+   "span": [
+    7,
+    16
+   ],
+   "id": "s-20",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "exisiting",
+   "text": "We reused the exisiting calibration curve.",
+   "span": [
+    14,
+    23
+   ],
+   "id": "s-21",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "supernatent",
+   "text": "Discard the supernatent after centrifugation.",
+   "span": [
+    12,
+    23
+   ],
+   "id": "s-22",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "absorbtion",
+   "text": "The absorbtion band shifted slightly.",
+   "span": [
+    4,
+    14
+   ],
+   "id": "s-23",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "typo",
+   "wrong": "concentation",
+   "text": "The final concentation was 50 mM.",
+   "span": [
+    10,
+    22
+   ],
+   "id": "s-24",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "colour",
+   "text": "The colour of the solution changed from yellow to clear.",
+   "span": [
+    4,
+    10
+   ],
+   "id": "s-25",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "optimise",
+   "text": "We tried to optimise the gradient for better separation.",
+   "span": [
+    12,
+    20
+   ],
+   "id": "s-26",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "optimisation",
+   "text": "Further optimisation of the buffer is planned.",
+   "span": [
+    8,
+    20
+   ],
+   "id": "s-27",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "analyse",
+   "text": "Samples were analyse in random order.",
+   "span": [
+    13,
+    20
+   ],
+   "id": "s-28",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "labelled",
+   "text": "The labelled peptide eluted earlier than expected.",
+   "span": [
+    4,
+    12
+   ],
+   "id": "s-29",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "modelling",
+   "text": "Kinetic modelling was done in Python.",
+   "span": [
+    8,
+    17
+   ],
+   "id": "s-30",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "behaviour",
+   "text": "The behaviour of the enzyme at high salt was unexpected.",
+   "span": [
+    4,
+    13
+   ],
+   "id": "s-31",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "centre",
+   "text": "Each point lies near the centre of the plate.",
+   "span": [
+    25,
+    31
+   ],
+   "id": "s-32",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "neighbour",
+   "text": "Each well has one neighbour with a blank.",
+   "span": [
+    18,
+    27
+   ],
+   "id": "s-33",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "organisation",
+   "text": "The organisation of the sections follows the template.",
+   "span": [
+    4,
+    16
+   ],
+   "id": "s-34",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "grey",
+   "text": "Unfilled symbols are drawn in grey.",
+   "span": [
+    30,
+    34
+   ],
+   "id": "s-35",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "artefact",
+   "text": "The shoulder is probably an artefact of baseline correction.",
+   "span": [
+    28,
+    36
+   ],
+   "id": "s-36",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "favour",
+   "text": "Low pH tends to favour the open conformation.",
+   "span": [
+    16,
+    22
+   ],
+   "id": "s-37",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "characterise",
+   "text": "We aim to characterise the new variant in detail.",
+   "span": [
+    10,
+    22
+   ],
+   "id": "s-38",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "catalysed",
+   "text": "The step is catalysed by a dehydrogenase.",
+   "span": [
+    12,
+    21
+   ],
+   "id": "s-39",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "fibre",
+   "text": "Glass fibre filters were used.",
+   "span": [
+    6,
+    11
+   ],
+   "id": "s-40",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "sulphate",
+   "text": "Ammonium sulphate was added slowly.",
+   "span": [
+    9,
+    17
+   ],
+   "id": "s-41",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "litre",
+   "text": "Dissolve 5 g in one litre of water.",
+   "span": [
+    20,
+    25
+   ],
+   "id": "s-42",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "cancelled",
+   "text": "The run was cancelled after the first failure.",
+   "span": [
+    12,
+    21
+   ],
+   "id": "s-43",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "programme",
+   "text": "The training programme starts in March.",
+   "span": [
+    13,
+    22
+   ],
+   "id": "s-44",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "aluminium",
+   "text": "Wrap the tubes in aluminium foil.",
+   "span": [
+    18,
+    27
+   ],
+   "id": "s-45",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "british",
+   "wrong": "haemoglobin",
+   "text": "The haemoglobin sample was diluted tenfold.",
+   "span": [
+    4,
+    15
+   ],
+   "id": "s-46",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "되요",
+   "text": "다음 주에 결과를 발표하게 되요.",
+   "span": [
+    15,
+    17
+   ],
+   "id": "s-47",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "되서",
+   "text": "시료가 오염되서 다시 준비했다.",
+   "span": [
+    6,
+    8
+   ],
+   "id": "s-48",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "되야",
+   "text": "결과가 먼저 확인되야 다음 단계로 간다.",
+   "span": [
+    9,
+    11
+   ],
+   "id": "s-49",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "됬다",
+   "text": "새 시약이 도착해서 교체됬다.",
+   "span": [
+    13,
+    15
+   ],
+   "id": "s-50",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "돼는",
+   "text": "분석에 사용돼는 시료는 냉동 보관한다.",
+   "span": [
+    6,
+    8
+   ],
+   "id": "s-51",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "doe-dwae",
+   "wrong": "돼면",
+   "text": "농도가 낮아 돼면 신호가 약해진다.",
+   "span": [
+    7,
+    9
+   ],
+   "id": "s-52",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "an-anh",
+   "wrong": "안는다",
+   "text": "산성 조건에서도 변성되지 안는다.",
+   "span": [
+    14,
+    17
+   ],
+   "id": "s-53",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "an-anh",
+   "wrong": "않 된다",
+   "text": "뚜껑을 닫지 않 된다.",
+   "span": [
+    7,
+    11
+   ],
+   "id": "s-54",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "an-anh",
+   "wrong": "안았다",
+   "text": "처음에는 아무 신호도 나타나지 안았다.",
+   "span": [
+    17,
+    20
+   ],
+   "id": "s-55",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "baram",
+   "wrong": "바램",
+   "text": "빠른 회신을 바램.",
+   "span": [
+    7,
+    9
+   ],
+   "id": "s-56",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "baram",
+   "wrong": "바래요",
+   "text": "모두 건강하길 바래요.",
+   "span": [
+    8,
+    11
+   ],
+   "id": "s-57",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "전환률",
+   "text": "반응 시간에 따른 전환률을 그렸다.",
+   "span": [
+    10,
+    13
+   ],
+   "id": "s-58",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "수득율",
+   "text": "최종 수득율은 평균 70퍼센트였다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-59",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "성공율",
+   "text": "클로닝 성공율이 낮아졌다.",
+   "span": [
+    4,
+    7
+   ],
+   "id": "s-60",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "비률",
+   "text": "두 성분의 비률을 계산했다.",
+   "span": [
+    6,
+    8
+   ],
+   "id": "s-61",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "확율",
+   "text": "우연히 나올 확율은 매우 낮다.",
+   "span": [
+    7,
+    9
+   ],
+   "id": "s-62",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "회수률",
+   "text": "추출 후 회수률을 측정했다.",
+   "span": [
+    5,
+    8
+   ],
+   "id": "s-63",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "yul-ryul",
+   "wrong": "오류률",
+   "text": "측정 오류률은 2퍼센트 이하였다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-64",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "myeochil",
+   "wrong": "몇일",
+   "text": "배양은 몇일 더 계속한다.",
+   "span": [
+    4,
+    6
+   ],
+   "id": "s-65",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "myeochil",
+   "wrong": "몇일간",
+   "text": "시료를 몇일간 보관했다.",
+   "span": [
+    4,
+    7
+   ],
+   "id": "s-66",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "eotteoke",
+   "wrong": "어떻해",
+   "text": "이 피크는 어떻해 해석해야 할까.",
+   "span": [
+    6,
+    9
+   ],
+   "id": "s-67",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "eotteoke",
+   "wrong": "어떻하",
+   "text": "시간이 모자란데 어떻하지?",
+   "span": [
+    9,
+    12
+   ],
+   "id": "s-68",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "eotteoke",
+   "wrong": "어떡해",
+   "text": "이 값을 어떡해 보정할지 정하자.",
+   "span": [
+    5,
+    8
+   ],
+   "id": "s-69",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "geumse",
+   "wrong": "금새",
+   "text": "용액이 금새 탁해졌다.",
+   "span": [
+    4,
+    6
+   ],
+   "id": "s-70",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "메세지",
+   "text": "오류 메세지를 그대로 붙인다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-71",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "컨텐츠",
+   "text": "발표 컨텐츠는 영어로 쓴다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-72",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "데이타",
+   "text": "원본 데이타는 따로 보관한다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-73",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "셋팅",
+   "text": "장비 셋팅을 다시 확인했다.",
+   "span": [
+    3,
+    5
+   ],
+   "id": "s-74",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "스케쥴",
+   "text": "다음 주 스케쥴을 공유한다.",
+   "span": [
+    5,
+    8
+   ],
+   "id": "s-75",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "리더쉽",
+   "text": "팀 리더쉽 교육을 신청했다.",
+   "span": [
+    2,
+    5
+   ],
+   "id": "s-76",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "비지니스",
+   "text": "비지니스 영어 수업을 듣는다.",
+   "span": [
+    0,
+    4
+   ],
+   "id": "s-77",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "프리젠테이션",
+   "text": "프리젠테이션 자료를 정리했다.",
+   "span": [
+    0,
+    6
+   ],
+   "id": "s-78",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "워크샵",
+   "text": "다음 달에 워크샵이 열린다.",
+   "span": [
+    6,
+    9
+   ],
+   "id": "s-79",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "타겟",
+   "text": "타겟 단백질을 정했다.",
+   "span": [
+    0,
+    2
+   ],
+   "id": "s-80",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "레포트",
+   "text": "기말 레포트를 제출했다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-81",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "loanword",
+   "wrong": "알콜",
+   "text": "알콜 램프는 사용하지 않는다.",
+   "span": [
+    0,
+    2
+   ],
+   "id": "s-82",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "역활",
+   "text": "각 시약의 역활을 표로 정리했다.",
+   "span": [
+    6,
+    8
+   ],
+   "id": "s-83",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "갯수",
+   "text": "콜로니 갯수를 세었다.",
+   "span": [
+    4,
+    6
+   ],
+   "id": "s-84",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "할께요",
+   "text": "내일 다시 측정할께요.",
+   "span": [
+    8,
+    11
+   ],
+   "id": "s-85",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "왠일",
+   "text": "이게 왠일인지 모르겠다.",
+   "span": [
+    3,
+    5
+   ],
+   "id": "s-86",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "일일히",
+   "text": "모든 샘플을 일일히 확인했다.",
+   "span": [
+    7,
+    10
+   ],
+   "id": "s-87",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "깨끗히",
+   "text": "비커를 깨끗히 씻었다.",
+   "span": [
+    4,
+    7
+   ],
+   "id": "s-88",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "오랫만",
+   "text": "오랫만에 실험실이 조용했다.",
+   "span": [
+    0,
+    3
+   ],
+   "id": "s-89",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "거에요",
+   "text": "결과는 곧 나올 거에요.",
+   "span": [
+    9,
+    12
+   ],
+   "id": "s-90",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "misc",
+   "wrong": "뵈요",
+   "text": "내일 회의에서 뵈요.",
+   "span": [
+    8,
+    10
+   ],
+   "id": "s-91",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "효소을",
+   "text": "정제한 효소을 얼음 위에 두었다.",
+   "span": [
+    4,
+    7
+   ],
+   "id": "s-92",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "기질를",
+   "text": "기질를 천천히 추가했다.",
+   "span": [
+    0,
+    3
+   ],
+   "id": "s-93",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "결과으로",
+   "text": "이 결과으로 가설을 확인했다.",
+   "span": [
+    2,
+    6
+   ],
+   "id": "s-94",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "방법로",
+   "text": "같은 방법로 두 번 반복했다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-95",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "실험와",
+   "text": "예비 실험와 본 실험의 조건은 같다.",
+   "span": [
+    3,
+    6
+   ],
+   "id": "s-96",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "효소은",
+   "text": "이 효소은 열에 약하다.",
+   "span": [
+    2,
+    5
+   ],
+   "id": "s-97",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "particle",
+   "wrong": "농도으로",
+   "text": "측정값을 농도으로 나누었다.",
+   "span": [
+    5,
+    9
+   ],
+   "id": "s-98",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "할수 있",
+   "text": "같은 절차로 재현할수 있다.",
+   "span": [
+    9,
+    13
+   ],
+   "id": "s-99",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "수있다",
+   "text": "이 방법으로도 분리할 수있다.",
+   "span": [
+    12,
+    15
+   ],
+   "id": "s-100",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "것같다",
+   "text": "시료가 변한 것같다.",
+   "span": [
+    7,
+    10
+   ],
+   "id": "s-101",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "할때",
+   "text": "희석할때 피펫 팁을 바꾼다.",
+   "span": [
+    2,
+    4
+   ],
+   "id": "s-102",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "할것이다",
+   "text": "내일 결과를 공유할것이다.",
+   "span": [
+    9,
+    13
+   ],
+   "id": "s-103",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "그외",
+   "text": "그외 조건은 모두 같다.",
+   "span": [
+    0,
+    2
+   ],
+   "id": "s-104",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "하지않는다",
+   "text": "보정은 하지않는다.",
+   "span": [
+    4,
+    9
+   ],
+   "id": "s-105",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "해야한다",
+   "text": "원본과 반드시 대조해야한다.",
+   "span": [
+    10,
+    14
+   ],
+   "id": "s-106",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "몇번",
+   "text": "몇번 반복했는지 적는다.",
+   "span": [
+    0,
+    2
+   ],
+   "id": "s-107",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "두개",
+   "text": "피크가 두개로 갈라졌다.",
+   "span": [
+    4,
+    6
+   ],
+   "id": "s-108",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "세번",
+   "text": "각 시료를 세번 측정했다.",
+   "span": [
+    6,
+    8
+   ],
+   "id": "s-109",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "spacing",
+   "wrong": "볼수 없",
+   "text": "이 조건에서는 신호를 볼수 없다.",
+   "span": [
+    12,
+    16
+   ],
+   "id": "s-110",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The enzyme was purified on a nickel column and stored at four degrees.",
+   "span": null,
+   "id": "s-111",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Absorbance at 340 nm was recorded every ten seconds for five minutes.",
+   "span": null,
+   "id": "s-112",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "All samples were centrifuged at 12,000 g for ten minutes.",
+   "span": null,
+   "id": "s-113",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Reaction rates were fitted with the Michaelis-Menten equation.",
+   "span": null,
+   "id": "s-114",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Each condition was run in triplicate on separate days.",
+   "span": null,
+   "id": "s-115",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The buffer contained 50 mM phosphate at pH 7.5 and 100 mM sodium chloride.",
+   "span": null,
+   "id": "s-116",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Cells were grown to an optical density of 0.6 before induction.",
+   "span": null,
+   "id": "s-117",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The standard curve was linear between 0.1 and 2 mM.",
+   "span": null,
+   "id": "s-118",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Results are summarized in Table 2 and plotted in Figure 3.",
+   "span": null,
+   "id": "s-119",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "We analyzed the residuals to check for systematic bias.",
+   "span": null,
+   "id": "s-120",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The color of the solution was recorded after thirty minutes.",
+   "span": null,
+   "id": "s-121",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Protein concentration was determined with a dye-binding assay.",
+   "span": null,
+   "id": "s-122",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Gels were stained overnight and destained in water.",
+   "span": null,
+   "id": "s-123",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The reviewers asked for an additional control experiment.",
+   "span": null,
+   "id": "s-124",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Please send the updated draft by Friday afternoon.",
+   "span": null,
+   "id": "s-125",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The meeting will start at ten and last about an hour.",
+   "span": null,
+   "id": "s-126",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "A short summary of each paper is attached to the agenda.",
+   "span": null,
+   "id": "s-127",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The figure legend lists the sample size for every panel.",
+   "span": null,
+   "id": "s-128",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Temperature was held constant with a circulating water bath.",
+   "span": null,
+   "id": "s-129",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The primer pair amplified a single band of the expected size.",
+   "span": null,
+   "id": "s-130",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "We compared the optimized and the original protocol side by side.",
+   "span": null,
+   "id": "s-131",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Peak areas were integrated automatically and checked by eye.",
+   "span": null,
+   "id": "s-132",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The plate reader was calibrated before each experiment.",
+   "span": null,
+   "id": "s-133",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Order the reagents early because delivery can take two weeks.",
+   "span": null,
+   "id": "s-134",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The model fits the data well except at the highest substrate level.",
+   "span": null,
+   "id": "s-135",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Error bars show one standard deviation of three replicates.",
+   "span": null,
+   "id": "s-136",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The lab notebook entry was signed and dated by a second person.",
+   "span": null,
+   "id": "s-137",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "A fresh stock of the inhibitor was prepared in dimethyl sulfoxide.",
+   "span": null,
+   "id": "s-138",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Absorbance values were normalized to the untreated control.",
+   "span": null,
+   "id": "s-139",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The supernatant was transferred to a clean tube.",
+   "span": null,
+   "id": "s-140",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Heat maps were drawn with a color-blind-safe palette.",
+   "span": null,
+   "id": "s-141",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The authors thank the core facility for technical support.",
+   "span": null,
+   "id": "s-142",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Training for new members covers safety, waste handling and record keeping.",
+   "span": null,
+   "id": "s-143",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Most of the variance was explained by the first two components.",
+   "span": null,
+   "id": "s-144",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The catalyst was recovered by filtration and reused twice.",
+   "span": null,
+   "id": "s-145",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "A gray line marks the detection limit in every panel.",
+   "span": null,
+   "id": "s-146",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The center of the plate showed less evaporation than the edges.",
+   "span": null,
+   "id": "s-147",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The behavior of the control matched the earlier report.",
+   "span": null,
+   "id": "s-148",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "Seminar slides should be uploaded one day before the talk.",
+   "span": null,
+   "id": "s-149",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "clean",
+   "wrong": "",
+   "text": "The glucose concentration was measured with an enzymatic kit.",
+   "span": null,
+   "id": "s-150",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Words such as catalyst, analyses, optimistic and organism are valid American forms.",
+   "span": null,
+   "id": "s-151",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The practice of keeping a notebook is described in the program handbook.",
+   "span": null,
+   "id": "s-152",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The license for the software allows academic use.",
+   "span": null,
+   "id": "s-153",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Her analyst reviewed the center line of the chart.",
+   "span": null,
+   "id": "s-154",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The characteristic peak appeared at 280 nm.",
+   "span": null,
+   "id": "s-155",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Figure 2 shows the lysed cells after centrifugation.",
+   "span": null,
+   "id": "s-156",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "The substrate, cofactor and buffer were mixed in that order.",
+   "span": null,
+   "id": "s-157",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Dr. Müller and Dr. Schrödinger are cited in the introduction.",
+   "span": null,
+   "id": "s-158",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "A Kd of 5 µM was found at 25 °C, in agreement with the Å-scale model.",
+   "span": null,
+   "id": "s-159",
+   "src": "synthetic"
+  },
+  {
+   "lang": "en",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "Visit https://example.org/colour-optimisation or edit colour_map.py for the old names.",
+   "span": null,
+   "id": "s-160",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "효소를 정제한 뒤 얼음 위에 보관했다.",
+   "span": null,
+   "id": "s-161",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "반응은 37도에서 30분 동안 진행했다.",
+   "span": null,
+   "id": "s-162",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "모든 시료는 세 번씩 측정했다.",
+   "span": null,
+   "id": "s-163",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "표준 곡선은 0.1에서 2 mM 사이에서 직선이었다.",
+   "span": null,
+   "id": "s-164",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "결과는 표 2에 정리했고 그림 3에 나타냈다.",
+   "span": null,
+   "id": "s-165",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "오차 막대는 세 반복의 표준편차를 뜻한다.",
+   "span": null,
+   "id": "s-166",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "시약은 주문 후 일주일쯤 지나야 도착한다.",
+   "span": null,
+   "id": "s-167",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "회의는 오전 열 시에 시작해서 한 시간 정도 걸린다.",
+   "span": null,
+   "id": "s-168",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "원본 파일은 공유 폴더에 두고 사본만 수정한다.",
+   "span": null,
+   "id": "s-169",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "새로 들어온 학생은 안전 교육을 먼저 받는다.",
+   "span": null,
+   "id": "s-170",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "다음 주까지 초안을 보내 주시면 검토하겠습니다.",
+   "span": null,
+   "id": "s-171",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "배지는 멸균한 뒤 실온에서 식힌다.",
+   "span": null,
+   "id": "s-172",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "겔은 밤새 염색하고 물에서 탈색했다.",
+   "span": null,
+   "id": "s-173",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "그래프의 축 이름과 단위를 다시 확인해 주세요.",
+   "span": null,
+   "id": "s-174",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "보고서에는 실험 목적과 방법을 먼저 적는다.",
+   "span": null,
+   "id": "s-175",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "기준선은 첫 1분 동안의 평균값으로 정했다.",
+   "span": null,
+   "id": "s-176",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "이 가설은 추가 실험으로 확인해야 한다.",
+   "span": null,
+   "id": "s-177",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "시료를 나누어 담고 라벨을 붙였다.",
+   "span": null,
+   "id": "s-178",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "장비 예약은 사용 전날까지 마쳐야 한다.",
+   "span": null,
+   "id": "s-179",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "측정값은 대조군에 대한 비율로 나타냈다.",
+   "span": null,
+   "id": "s-180",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "농도가 높을수록 신호가 커졌다.",
+   "span": null,
+   "id": "s-181",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "프라이머는 증류수에 녹여 100 마이크로몰로 만들었다.",
+   "span": null,
+   "id": "s-182",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "논문 초안은 공동 저자에게 먼저 공유했다.",
+   "span": null,
+   "id": "s-183",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "피크 면적은 자동으로 적분한 뒤 눈으로 확인했다.",
+   "span": null,
+   "id": "s-184",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "실험 노트에는 날짜와 서명을 함께 남긴다.",
+   "span": null,
+   "id": "s-185",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "세미나 자료는 발표 전날까지 올려 주세요.",
+   "span": null,
+   "id": "s-186",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "수율은 이론값에 대한 백분율로 계산했다.",
+   "span": null,
+   "id": "s-187",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "시료는 원심분리 후 상층액만 새 튜브에 옮겼다.",
+   "span": null,
+   "id": "s-188",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "이번 실험에서는 온도만 바꾸고 나머지 조건은 고정했다.",
+   "span": null,
+   "id": "s-189",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "clean",
+   "wrong": "",
+   "text": "결과가 재현되지 않으면 시약 상태부터 점검한다.",
+   "span": null,
+   "id": "s-190",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "바람이 세게 불었다.",
+   "span": null,
+   "id": "s-191",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "용매 회수 장치를 설치했다.",
+   "span": null,
+   "id": "s-192",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "이 처리의 효과가 컸다.",
+   "span": null,
+   "id": "s-193",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "온도가 높을수록 반응이 빨라진다.",
+   "span": null,
+   "id": "s-194",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "날것 그대로의 데이터를 본다.",
+   "span": null,
+   "id": "s-195",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "용액이 금세 맑아졌다.",
+   "span": null,
+   "id": "s-196",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "며칠 뒤에 다시 측정한다.",
+   "span": null,
+   "id": "s-197",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "이제 다 돼요.",
+   "span": null,
+   "id": "s-198",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "그건 안 돼요.",
+   "span": null,
+   "id": "s-199",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "좋은 결과가 나오길 바랍니다.",
+   "span": null,
+   "id": "s-200",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "비율과 확률을 따로 계산했다.",
+   "span": null,
+   "id": "s-201",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "수율과 전환율, 검출률을 함께 보고한다.",
+   "span": null,
+   "id": "s-202",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "할 수 있는 일부터 한다.",
+   "span": null,
+   "id": "s-203",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "법률 검토를 받았다.",
+   "span": null,
+   "id": "s-204",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "선율이 아름답다.",
+   "span": null,
+   "id": "s-205",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "두개골 표본을 관찰했다.",
+   "span": null,
+   "id": "s-206",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "용광로 온도를 기록했다.",
+   "span": null,
+   "id": "s-207",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "근로 시간을 지켰다.",
+   "span": null,
+   "id": "s-208",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "효소와 기질을 섞었다.",
+   "span": null,
+   "id": "s-209",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "그 외의 조건은 바꾸지 않았다.",
+   "span": null,
+   "id": "s-210",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "어떻게 보정할지 정해야 한다.",
+   "span": null,
+   "id": "s-211",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "통로 쪽 선반에 시약을 둔다.",
+   "span": null,
+   "id": "s-212",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "결정이에요.",
+   "span": null,
+   "id": "s-213",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "효소예요.",
+   "span": null,
+   "id": "s-214",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "스프레드시트를 열었다.",
+   "span": null,
+   "id": "s-215",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "아니에요, 다시 볼게요.",
+   "span": null,
+   "id": "s-216",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "시골마을 공동 실험실을 썼다.",
+   "span": null,
+   "id": "s-217",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "새 건물을 지을 계획이다.",
+   "span": null,
+   "id": "s-218",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "수은 온도계는 쓰지 않는다.",
+   "span": null,
+   "id": "s-219",
+   "src": "synthetic"
+  },
+  {
+   "lang": "ko",
+   "kind": "hardneg",
+   "wrong": "",
+   "text": "정말 잘 돼 가고 있다.",
+   "span": null,
+   "id": "s-220",
+   "src": "synthetic"
+  }
+ ]
+}
