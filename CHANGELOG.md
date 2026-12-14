@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.194] — 2026-12-15
+
+- llm_call: Haiku-only thinking switch, CLI json and is_error handling, user-bin probe, Batch API
+
 ## [1.2.193] — 2026-12-15
 
 - hooks: bash_env_mismatch_guard handles ssh options and zip( calls; chain runner caps each guard (SCI_HOOK_CHAIN_TIMEOUT_SEC); neutral comments
