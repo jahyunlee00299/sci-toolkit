@@ -53,9 +53,7 @@ SOFT_MAX = 16 * 1024
 #   2026-09-03 avoid-ai-writing 93649 -> 93653 (+4): top-level `version:`
 #   moved under `metadata:` (Agent Skills spec, tests/test_skill_contract.py);
 #   body untouched.
-GRANDFATHERED = {
-    "literature-review": 25273,
-}
+GRANDFATHERED: dict[str, int] = {}
 
 
 def evaluate(sizes: dict[str, int], grandfathered: dict[str, int],

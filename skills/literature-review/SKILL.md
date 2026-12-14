@@ -335,52 +335,9 @@ build a search on it.
 - Check if preprint has been published (CrossRef)
 - Note preprint version and date
 
-### arXiv
+### arXiv, Semantic Scholar, specialized databases, citation chaining
 
-Access via direct API or WebFetch:
-```python
-# Example search categories:
-# q-bio.QM (Quantitative Methods)
-# q-bio.GN (Genomics)
-# q-bio.MN (Molecular Networks)
-# cs.LG (Machine Learning)
-# stat.ML (Machine Learning Statistics)
-
-# Search format: category AND terms
-search_query = "cat:q-bio.QM AND ti:\"single cell sequencing\""
-```
-
-### Semantic Scholar
-
-Access via direct API (requires API key, or use free tier):
-- 200M+ papers across all fields
-- Excellent for cross-disciplinary searches
-- Provides citation graphs and paper recommendations
-- Use for finding highly influential papers
-
-### Specialized Biomedical Databases
-
-Use appropriate skills/access methods:
-- **ChEMBL**: direct REST API for chemical bioactivity
-- **UniProt**: direct REST API for protein information
-- **KEGG**: direct REST API for pathways and genes
-- **COSMIC**: direct REST API for cancer mutations
-- **AlphaFold**: direct REST API (AlphaFold DB) for protein structures
-- **PDB**: direct REST API for experimental structures
-
-### Citation Chaining
-
-Expand search via citation networks:
-
-1. **Forward citations** (papers citing key papers):
-   - Use Google Scholar "Cited by"
-   - Use Semantic Scholar or OpenAlex APIs
-   - Identifies newer research building on seminal work
-
-2. **Backward citations** (references from key papers):
-   - Extract references from included papers
-   - Identify highly cited foundational work
-   - Find papers cited by multiple included studies
+Access notes for arXiv categories, Semantic Scholar, the specialized biomedical databases (ChEMBL, UniProt, KEGG, COSMIC, AlphaFold, PDB) and forward/backward citation chaining are in `references/database_strategies.md` (section "Quick access notes").
 
 ## Citation Style Guide
 
