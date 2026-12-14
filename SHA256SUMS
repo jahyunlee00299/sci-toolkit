@@ -1,11 +1,11 @@
-ef42bf7c49b566e27734295821e8926afeae4d7a9d9e1094894bd8d44db279aa *./.claude-plugin/plugin.json
+5426ab846fcbc7430a08fc2d684323590743d2704c621526ad850fda825e2993 *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 cd09f29641dc6cf43d4114910d4db9341df3301607595be69de53e1617ab1da6 *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-1d7dab6213d84d0ac730ab652954f128788062edd7f01c35f32a7529807a0da7 *./CHANGELOG.md
+c14c5d68cab6f59ebdd97df6e27a4be9f3e029581db9aa5427c75fea298302f1 *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -686,7 +686,7 @@ a02c101358b071b64e8190a99f6dc968f911e8d8461073eee4c99db1e34d622b *./skills/uncer
 c770428e13ce7e0ed8f6c3ca2849bb99c33e1eac71326729b972e390f58677ae *./skills/uncertainty-and-units/scripts/format_result.py
 9618a85164dfb2193c87883e5535c43186f5ca3ab6df9a2e34c07218d97cbfa7 *./skills/uncertainty-and-units/scripts/propagate_uncertainty.py
 ace9a18853b1cf403aa37484d03c3d9c96d74adbef0b4f31074b6a62d9282bfe *./skills/uncertainty-and-units/scripts/uncertainty_budget.py
-fa8ed23e767b438ddd2a3ca753ddf56f00a866ea37c8cc0650654cf365334bc1 *./skills/verification-gates/SKILL.md
+3972cd988e9fa3ad4a10541d596ab08cfbdb3451248908d35226ac27c4346cdd *./skills/verification-gates/SKILL.md
 692d48e87d135fd97d9e5e1e229fff1c28f56fecb20c175a05e4449c0e1e040c *./skills/web-scraping/.gitignore
 24d917876481f847b07d6b9e8bc8b4d4169ef8bb403f1e5f48c1f08773b0a6ba *./skills/web-scraping/SKILL.md
 cfd48dcc954aa39442e604ae531050ab95428d465fb232fd4402213b38880e52 *./skills/web-scraping/references/usage.md

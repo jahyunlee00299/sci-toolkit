@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.178] — 2026-12-15
+
+- verification-gates: add the reference-source gate (8 axes) and the judgment-sheet check
+
 ## [1.2.177] — 2026-12-15
 
 - git-workflow-manager: self-contained repo hygiene (worktrees, branch triage, commit granularity, push gates)
