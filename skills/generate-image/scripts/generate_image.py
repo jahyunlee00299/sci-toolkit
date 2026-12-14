@@ -23,6 +23,7 @@ for _s in (_sys.stdout, _sys.stderr):
         except Exception:
             pass
 
+import os
 import sys
 import json
 import base64
@@ -32,7 +33,10 @@ from typing import Optional
 
 
 def check_env_file() -> Optional[str]:
-    """Check if .env file exists and contains OPENROUTER_API_KEY."""
+    """Return OPENROUTER_API_KEY from the environment, else from a .env file."""
+    env_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if env_key:
+        return env_key
     # Look for .env in current directory and parent directories
     current_dir = Path.cwd()
     for parent in [current_dir] + list(current_dir.parents):
@@ -98,7 +102,7 @@ def generate_image(
         prompt: Text description of the image to generate, or editing instructions
         model: OpenRouter model ID (default: google/gemini-3.1-flash-image-preview)
         output_path: Path to save the generated image
-        api_key: OpenRouter API key (will check .env if not provided)
+        api_key: OpenRouter API key (default: env OPENROUTER_API_KEY, then a .env file)
         input_image: Path to an input image for editing (optional)
 
     Returns:
@@ -172,6 +176,11 @@ def generate_image(
     )
 
     # Check for errors
+    if response.status_code == 402:
+        print("❌ OpenRouter returned 402 Payment Required: the account has no credits.")
+        print("   Nothing was generated. Add credits or use another account.")
+        sys.exit(1)
+
     if response.status_code != 200:
         print(f"❌ API Error ({response.status_code}): {response.text}")
         sys.exit(1)
@@ -275,7 +284,7 @@ Popular image models:
     parser.add_argument(
         "--api-key",
         type=str,
-        help="OpenRouter API key (will check .env if not provided)"
+        help="OpenRouter API key (avoid: it lands in shell history; default is env OPENROUTER_API_KEY, then a .env file)"
     )
 
     args = parser.parse_args()

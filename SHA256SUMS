@@ -1,11 +1,11 @@
-41ed483c5ea4ea513b520b9fb714a25e557bdfb4e227c8370678af12136c1a4a *./.claude-plugin/plugin.json
+e1a3ab34919c3861d146111ed754283685c34878843074a6cf09b873d7e918d1 *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 cd09f29641dc6cf43d4114910d4db9341df3301607595be69de53e1617ab1da6 *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-045e35d47fc609b8799bff21a24f545e2f8bb443faaaa4e47231ae2b7750f665 *./CHANGELOG.md
+1a2527ca9fff98b7ded4cf83cb3d8362d5b3faadc302fe7d61602de03a0f91d0 *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -334,8 +334,8 @@ cbe2eb74104b0d9f69c949cc88da0f606b9a2200688e010b62ccee853a87609a *./skills/exper
 94eb85ec7a68b8bc94e73785286e041da732f7e0ff47abd98d9d4eb4f51ba4b2 *./skills/experiment-hub/tests/test_yield_basis.py
 45f1ced584147577e4ce917bdd9848fb5e884097b331d693c69322e5714af407 *./skills/experiment-hub/verify_pipetting_workbook.py
 5f3d11b59f41575137874eedc0587a4e294f396bf3660c85ae75ad3b2b5289a9 *./skills/fiducial/SKILL.md
-91319bacba8db19885f862cf8e60f89f17e2ab1136aa4f0e007fbb5d92b1937f *./skills/generate-image/SKILL.md
-662a4fe4f1f7d763916a8260ac0d3377f16d217dfda469621f16dc87810cf946 *./skills/generate-image/scripts/generate_image.py
+131d6aad7f0943381ba60c72ec7ea0b965c23900ad1f3f505dd3987b07713f7d *./skills/generate-image/SKILL.md
+e9bfc4ff3db9e34c27ca4a63897e302e043d5dcdb701cb77a10a6818f8ae3bb3 *./skills/generate-image/scripts/generate_image.py
 82d2e3a4c605e8262a9f31008162daef773b8a8d676ba41fbc856cb1cc115c19 *./skills/get-available-resources/SKILL.md
 3b4085d73cb4697b7b5776b6f7d3d62ff9bf3a2e18e773ec5ad70a209325b2b9 *./skills/get-available-resources/references/resource_semantics.md
 a5852a32fd56f503f4b4c7857090a039a7921e6ecae290b8b7796927358281ee *./skills/get-available-resources/references/snapshot_schema.md

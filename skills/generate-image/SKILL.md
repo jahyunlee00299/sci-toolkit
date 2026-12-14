@@ -47,14 +47,14 @@ This generates/edits an image and saves it as `generated_image.png` in the curre
 
 **CRITICAL**: The script requires an OpenRouter API key. Before running, check if the user has configured their API key:
 
-1. Look for a `.env` file in the project directory or parent directories
-2. Check for `OPENROUTER_API_KEY=<key>` in the `.env` file
+1. Check the `OPENROUTER_API_KEY` environment variable (read first)
+2. Otherwise look for a `.env` file in the project directory or parent directories containing `OPENROUTER_API_KEY=<key>`
 3. If not found, inform the user they need to:
    - Create a `.env` file with `OPENROUTER_API_KEY=your-api-key-here`
    - Or set the environment variable: `export OPENROUTER_API_KEY=your-api-key-here`
    - Get an API key from: https://openrouter.ai/keys
 
-The script will automatically detect the `.env` file and provide clear error messages if the API key is missing.
+The script reads the environment variable first, then the `.env` file, and prints a clear error if the key is missing. Avoid `--api-key`: it lands in shell history. The script stops on HTTP 402 (no credits): report that instead of retrying or switching to a paid route without the user's go-ahead.
 
 ## Model Selection
 
