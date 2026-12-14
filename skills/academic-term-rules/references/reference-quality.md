@@ -1,5 +1,3 @@
-# Reference Quality Standards
-
 ## 14. Reference Quality Standards
 
 Used by manuscript-pipeline Phase 3.5 Deep Reference QC agents.
@@ -32,4 +30,3 @@ Used by manuscript-pipeline Phase 3.5 Deep Reference QC agents.
 - Preprint cited as published (bioRxiv/medRxiv without DOI update)
 - Self-citation ratio >30% of total refs
 - >5 refs from same author group (citation ring concern)
-

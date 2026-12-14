@@ -1,5 +1,3 @@
-# Displayed Equations — OMML Required
-
 ## 18. Displayed Equations — OMML Required [Auto-detectable]
 
 **Rule: all displayed equations in a scientific manuscript document must be inserted as OMML
@@ -7,7 +5,7 @@
 
 Plain-text equations (e.g., `v1 = (Vmax,1 · [S1] · [S2]) / (...)`) violate §5/§11 because:
 - subscripts (Vmax, Km, kd) are missing → non-standard notation
-- superscripts (NAD⁺, HCOO⁻) are missing
+- superscripts (NAD⁺, Cl⁻) are missing
 - italic variables (v, K, k, V) are not applied
 
 ### When OMML is required
@@ -30,7 +28,7 @@ Plain-text equations (e.g., `v1 = (Vmax,1 · [S1] · [S2]) / (...)`) violate §5
 | *k*cat | italic k + subscript "cat" | §11 |
 | *k*La | italic k + subscript "La" (oxygen mass transfer coefficient) | §11 |
 | NAD⁺ | NAD + `<m:sSup>` superscript "+" | §11 |
-| HCOO⁻ | HCOO + `<m:sSup>` superscript "−" | §11 |
+| Cl⁻ | Cl + `<m:sSup>` superscript "−" | §11 |
 | [species] | `<m:d>` with `begChr="["` `endChr="]"` | §11 |
 | σ*i* | sigma (roman) + italic subscript "i" | §5 |
 | ρE,*i* | rho E (roman) + italic subscript "i" | §5 |
@@ -40,8 +38,9 @@ Plain-text equations (e.g., `v1 = (Vmax,1 · [S1] · [S2]) / (...)`) violate §5
 
 ### How to insert
 
-See the `docx` skill's `SKILL.md` for OMML equation insertion — full XML templates and the
-incremental-edit workflow for adding a `<m:oMath>` block into an existing docx.
+Build the `<m:oMath>` block (templates for each row of the table above) and add it to the document
+as a tracked, incremental edit, never by rewriting the whole file. This skill only states the rule
+and the notation; the editing mechanics belong to whatever docx tooling you use.
 
 ### Detection
 

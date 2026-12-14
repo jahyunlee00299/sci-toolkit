@@ -1,5 +1,3 @@
-# Table Formatting Standards (Biotech/Biochemistry Journals)
-
 ## 13. Table Formatting Standards (Biotech/Biochemistry Journals)
 
 ### Three-line table rule (booktab style)
@@ -24,6 +22,10 @@
 ### Column header rules
 - Sentence case (not ALL CAPS)
 - Units in parentheses on same line: "Concentration (mM)" or separate subheader row
+- A unit/subheader row sits OVER the value columns it describes (e.g. "g L⁻¹ (% of total)" in each
+  value column, or one cell merged across them), never in the label column with the value cells left
+  empty: there it reads as one more row item. When a cell shows "a (b)", the subheader or a
+  footnote must say what the parenthetical is.
 - Italic for gene/species-derived symbols (*K*m, *k*cat, *V*max)
 - Align: text columns left, numeric columns right or decimal-aligned
 
@@ -73,20 +75,16 @@
 
 Applies whenever editing or building a supplementary information (SI) document.
 
-**SI section order (canonical):**
-Methods → Notes → **Figures** → **Tables** → References
-(Figures before Tables — readers follow main-text Figure citations before Table citations.)
+**SI section order (canonical):**  
+Methods → Notes → **Figures** → **Tables** → References  
+(Figures before Tables — readers follow main text Figure citations before Table citations.)
 
-**A TEA/economic-analysis table goes last** among SI Tables. Rationale: that kind of table is a
-conclusion-level analysis; experimental and model-parameter tables precede it.
+**A TEA/economic-analysis table goes last** among SI Tables. Rationale: that kind of table is a conclusion-level analysis; experimental and model-parameter tables precede it.
 
 ### Table pageBreakBefore rule
-Page break position after a Table = **after the last footnote paragraph, at the next sibling
-paragraph**.
-- Scan body children after `<w:tbl>`: footnote paragraphs are those starting with lowercase or
-  "Abbreviations:" or containing only italic runs.
-- Insert `pageBreakBefore` on the first paragraph that is *not* a footnote (next Table caption, or
-  section heading).
+Page break position after a Table = **after the last footnote paragraph, at the next sibling paragraph**.  
+- Scan body children after `<w:tbl>`: footnote paragraphs are those starting with lowercase or "Abbreviations:" or containing only italic runs.  
+- Insert `pageBreakBefore` on the first paragraph that is *not* a footnote (next Table caption, or section heading).  
 - If no footnote exists: `pageBreakBefore` goes on the very next `<w:p>` after `</w:tbl>`.
 
 ```python
@@ -109,12 +107,9 @@ def set_page_break_before(paragraph):
 ```
 
 ### Figure pageBreakBefore rule
-Each Figure caption block (one or multiple paragraphs per figure) is followed immediately by
-`pageBreakBefore` on the **next** paragraph (next Fig. S caption or section heading). Result: one
-Figure + its caption = one page.
+Each Figure caption block (one or multiple paragraphs per figure) is followed immediately by `pageBreakBefore` on the **next** paragraph (next Fig. S caption or section heading).  
+Result: one Figure + its caption = one page.
 
 ### Heading pageBreakBefore rule
-Every `Heading 1` and `Heading 2` paragraph gets `pageBreakBefore`, **except** the very first
-Heading 1 in the document (which follows the title block directly). Section labels like
-"Supplementary Figures" and "Supplementary Tables" follow the same rule.
-
+Every `Heading 1` and `Heading 2` paragraph gets `pageBreakBefore`, **except** the very first Heading 1 in the document (which follows the title block directly).  
+Section labels like "Supplementary Figures" and "Supplementary Tables" follow the same rule.

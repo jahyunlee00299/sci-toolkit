@@ -1,5 +1,3 @@
-# Superscript / Subscript Rules
-
 ## 11. Superscript / Subscript Rules [Auto-detectable]
 
 In .docx XML, check `<w:vertAlign w:val="superscript"/>` or `<w:vertAlign w:val="subscript"/>`.
@@ -40,6 +38,8 @@ In .docx XML, check `<w:vertAlign w:val="superscript"/>` or `<w:vertAlign w:val=
 
 ### XML detection pattern
 
+A check on `w:rPr` sees only direct run formatting; italic or super/subscript applied through a character or paragraph style gives false "not formatted" hits. Resolve the style before reporting, or ask for a Word check.
+
 ```xml
 <!-- Correct superscript in docx XML -->
 <w:r>
@@ -53,4 +53,3 @@ In .docx XML, check `<w:vertAlign w:val="superscript"/>` or `<w:vertAlign w:val=
   <w:t>2</w:t>
 </w:r>
 ```
-

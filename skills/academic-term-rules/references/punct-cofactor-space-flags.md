@@ -1,43 +1,3 @@
-# TYPO_PATTERNS, PUNCT_SPACE_FLAGS, COFACTOR_SPACE_FLAGS (Auto-detection regex)
-
-> Implemented by `skills/manuscript-pipeline/scripts/body_typo_lint.py`.
-
-## 12. TYPO_PATTERNS (Auto-detection regex)
-
-```python
-TYPO_PATTERNS = [
-    (r'\bul\b', 'µL'), (r'\buL\b', 'µL'), (r'\buM\b', 'µM'),
-    (r'\bml\b', 'mL'), (r'\bhr\b', 'h'), (r'\bhrs\b', 'h'), (r'\bRPM\b', 'rpm'),
-    (r'℃', '°C'), (r'(\d)°C', r'\1 °C'), (r'(\d)mM', r'\1 mM'),
-    (r'n=(\d)', r'n = \1'), (r'mean ± standard deviation', 'mean ± SD'),
-    (r'pH (\d)-(\d)', r'pH \1–\2'), (r'(\d+)-(\d+) °C', r'\1–\2 °C'),
-    # NADP first — substituting 'NAD+' first would corrupt the front of 'NADP+'.
-    # Don't add a trailing \b: '+' is a non-word character, so in most real
-    # sentences where it's followed by whitespace or punctuation (e.g.
-    # 'NAD+ regeneration'), the boundary never fires and the rule is
-    # effectively dead (confirmed by measurement, 2026-07-23). 'NAD+-dependent'
-    # is also a correction target — the superscript form is still correct
-    # even in a hyphenated modifier (§3).
-    (r'\bNADP\+', 'NADP⁺'), (r'\bNAD\+(?!P)', 'NAD⁺'),
-    (r'supertanant', 'supernatant'), (r'seperati', 'separati'),
-]
-
-MANUAL_REVIEW = [
-    "Gene name italics (Genus species)",
-    "Gene name italics·lowercase (xylA, gldA, etc.)",
-    "Protein/enzyme abbreviation full name at first mention",
-    "Figure number present",
-    "Caption experimental condition completeness",
-    "Relative amount normalization basis explicit",
-    "Error bar definition (SD/SEM/CI)",
-    "n = 3 independent experiments notation",
-    "Km determination [S] range appropriateness",
-]
-```
-
-
----
-
 ### 12a. PUNCT_SPACE_FLAGS — missing space after sentence punctuation [Auto-detectable, FLAG-ONLY]
 
 **Why this was missed before**: §12 `TYPO_PATTERNS` above covers only *unit* spacing (µL, NAD⁺,
@@ -45,8 +5,9 @@ MANUAL_REVIEW = [
 word (e.g. `conversion.Here`, `charge.Supplementary`). No linter in `manuscript-pipeline/scripts/`
 scans whole body-text sentence punctuation either (`nomenclature_lint.py` only looks at
 captions/abbreviations/units). Net effect: this class of typo
-had zero coverage anywhere in the toolchain until the an internal QC pass found it by hand. Added
-per user root-cause request — see `body_typo_lint.py` for the enforcement side.
+had no automated coverage until it was found by hand. Enforcement side:
+`skills/manuscript-pipeline/scripts/body_typo_lint.py` (the bracket/digit pattern below is documented
+here first; add it to the script's `PUNCT_SPACE_FLAGS` to keep the two in sync).
 
 **These patterns are FLAG-ONLY — do NOT add them to `TYPO_PATTERNS` and do NOT blind-replace.**
 Unlike the unit-spacing patterns above (which are safe 1:1 mechanical substitutions), inserting a
@@ -58,6 +19,11 @@ confirmed the match is a real sentence boundary, not an abbreviation/URL/filenam
 PUNCT_SPACE_FLAGS = [
     # period glued to next capitalized word: "conversion.Here" -> "conversion. Here"
     (r'\b([a-z]{2,})\.([A-Z][a-z]{2,})\b', 'missing space after period'),
+    # period after a BRACKET or DIGIT, glued to the next capitalized word:
+    # "(p > 0.05; Fig. 3d).Given this" -> "3d). Given this". The rule above misses it because
+    # it requires a lowercase letter before the period, and a citation or a panel label ends
+    # in ")" or a digit.
+    (r'([)\]\d])\.([A-Z][a-z]{2,})\b', 'missing space after period (bracket or digit before it)'),
     # comma glued to next word (either case): "charge,Supplementary" -> "charge, Supplementary"
     (r'\b([a-z]{2,}),([A-Za-z]{2,})\b', 'missing space after comma'),
     # semicolon / colon glued to next word
@@ -110,9 +76,8 @@ whitelist match, drop the finding):
 (`. , ; :`) glued to the next word. It does not cover a cofactor symbol — a superscript charge
 (`⁺`/`⁻`) or a fully-spelled reduced-cofactor token (`NADH`/`NADPH`) — glued directly onto the
 following word with no space, e.g. `NAD⁺regeneration`, `NADP⁺formation`, `NADHoxidase`. This class
-was found by hand in the same an internal QC pass that found §12a's gap (`NAD⁺regeneration`,
-found in a re-check *after* `body_typo_lint.py` had already run and reported only the 2 §12a
-punctuation hits — i.e. this is a distinct character class, not a §12a regex tweak). §12 unit-space
+was found by hand alongside §12a's gap (`NAD⁺regeneration`,
+missed by `body_typo_lint.py`'s §12a punctuation hits — i.e. this is a distinct character class, not a §12a regex tweak). §12 unit-space
 `TYPO_PATTERNS` do not cover this either — those match `NAD⁺` as a *complete* token needing a space
 *before* it (e.g. `mMNAD⁺` -> `mM NAD⁺`), not a word glued *after* it.
 
@@ -169,4 +134,3 @@ Exclusion notes:
 - Do not confuse with §11 superscript-rendering rules (`<w:vertAlign>` correctness) or §12 unit-
   space `TYPO_PATTERNS` (space *before* the cofactor token, e.g. `mMNAD⁺`) — this is a third,
   distinct character class: missing space *after* the cofactor symbol/token.
-
