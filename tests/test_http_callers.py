@@ -227,6 +227,29 @@ def test_ref_fetch_pdf_ok_html_landing_and_status_handling(base, rf, tmp_path):
     assert (ok, err) == (False, "HTTP 403") and HITS["/403"] == 1
 
 
+def test_ref_fetch_falls_back_to_another_oa_copy(base, rf, tmp_path):
+    """A publisher link that answers with an HTML page must not end the download
+    when another OA copy of the same work serves a real PDF."""
+    dest = tmp_path / "f.pdf"
+    block = rf._download_first_pdf([base + "/landing", base + "/pdf"], dest, None)
+    assert block["status"] == "ok" and block["pdf_url_used"] == base + "/pdf"
+    assert dest.read_bytes() == PDF
+    assert [a["url"] for a in block["fallback_after"]] == [base + "/landing"]
+    # the best link working leaves no fallback trace
+    block = rf._download_first_pdf([base + "/pdf", base + "/landing"], tmp_path / "g.pdf", None)
+    assert block == {"status": "ok", "path": str(tmp_path / "g.pdf"), "pdf_url_used": base + "/pdf"}
+    # every copy failing reports the first link and lists all attempts
+    dest2 = tmp_path / "h.pdf"
+    block = rf._download_first_pdf([base + "/landing", base + "/404"], dest2, None)
+    assert block["status"] == "failed" and block["attempted_url"] == base + "/landing"
+    assert "response is not a PDF" in block["error"] and len(block["attempts"]) == 2
+    assert not dest2.exists()
+    # candidates: best first, no duplicates, empty when nothing is open
+    rec = {"oa_pdf_url": "u1", "oa_alt_pdf_urls": ["u1", "u2", None, "u2"]}
+    assert rf._oa_pdf_candidates(rec) == ["u1", "u2"]
+    assert rf._oa_pdf_candidates({"oa_pdf_url": None}) == []
+
+
 def test_ref_fetch_pdf_timeout_and_refused(base, dead_base, rf, tmp_path):
     ok, err = rf._download_pdf(base + "/slow", tmp_path / "t.pdf", None, timeout=0.2)
     assert not ok and err and HITS["/slow"] == rf._MAX_RETRIES

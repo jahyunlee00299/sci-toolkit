@@ -109,6 +109,39 @@ def _http_get_text(url: str, email: Optional[str], timeout: int = _TIMEOUT) -> t
                              timeout=timeout, retries=_MAX_RETRIES, backoff=_RETRY_BACKOFF)
 
 
+def _download_first_pdf(urls: list[str], dest: Path, email: Optional[str]) -> dict[str, Any]:
+    """Try each OA PDF link in order; stop at the first real PDF.
+
+    Returns the ``download`` block of a record. ``attempted_url`` stays the
+    first link (the best OA location); ``attempts`` lists every link tried
+    with its error, so a fallback is never silent.
+    """
+    attempts: list[dict[str, Any]] = []
+    for url in urls:
+        ok, err = _download_pdf(url, dest, email)
+        if ok:
+            block: dict[str, Any] = {"status": "ok", "path": str(dest), "pdf_url_used": url}
+            if attempts:
+                block["fallback_after"] = attempts
+            return block
+        attempts.append({"url": url, "error": err})
+    return {
+        "status": "failed",
+        "error": attempts[0]["error"],
+        "attempted_url": attempts[0]["url"],
+        "attempts": attempts,
+    }
+
+
+def _oa_pdf_candidates(record: dict[str, Any]) -> list[str]:
+    """Best OA PDF link first, then the other OA copies, without duplicates."""
+    out: list[str] = []
+    for url in [record.get("oa_pdf_url"), *(record.get("oa_alt_pdf_urls") or [])]:
+        if url and url not in out:
+            out.append(url)
+    return out
+
+
 def _download_pdf(url: str, dest: Path, email: Optional[str], timeout: int = 60) -> tuple[bool, Optional[str]]:
     """Download an OA PDF link.
 
@@ -239,8 +272,18 @@ def query_openalex(doi: str, email: Optional[str]) -> dict[str, Any]:
     oa = d.get("open_access") or {}
     best_oa = d.get("best_oa_location") or {}
 
+    # Other OA copies of the same work (repository, preprint server). A publisher
+    # PDF link can answer a script with an HTML page while a repository copy of
+    # the same work downloads fine, so the downloader tries these next.
+    alt_pdf_urls: list[str] = []
+    for loc in d.get("locations", []) or []:
+        url = (loc or {}).get("pdf_url")
+        if url and loc.get("is_oa") and url != best_oa.get("pdf_url") and url not in alt_pdf_urls:
+            alt_pdf_urls.append(url)
+
     return {
         "found": True,
+        "oa_alt_pdf_urls": alt_pdf_urls,
         "title": d.get("title"),
         "authors": authors,
         "year": d.get("publication_year"),
@@ -389,16 +432,13 @@ def _reconcile_cached_download(
 
     # The cached path no longer exists (temp dir cleaned, run on another
     # machine, file deleted). Re-download from the OA URL the cache still holds.
-    oa_pdf_url = cached.get("oa_pdf_url")
-    if oa_pdf_url:
+    candidates = _oa_pdf_candidates(cached)
+    if candidates:
         pdf_dir.mkdir(parents=True, exist_ok=True)
-        ok, err = _download_pdf(oa_pdf_url, dest, email)
-        if ok:
-            cached["download"] = {"status": "ok", "path": str(dest),
-                                  "redownloaded": True}
-            return cached
-        cached["download"] = {"status": "failed", "error": err,
-                              "attempted_url": oa_pdf_url}
+        block = _download_first_pdf(candidates, dest, email)
+        if block["status"] == "ok":
+            block["redownloaded"] = True
+        cached["download"] = block
         return cached
     return None
 
@@ -480,22 +520,16 @@ def fetch_one(
         "discrepancies": discrepancies,
         "oa_status": oa_status,
         "oa_pdf_url": oa_pdf_url,
+        "oa_alt_pdf_urls": (openalex.get("oa_alt_pdf_urls") or []) if openalex.get("is_oa") else [],
         "oa_landing_page_url": oa_landing_url,
         "download": None,
     }
 
     if download:
-        if oa_pdf_url:
+        candidates = _oa_pdf_candidates(record)
+        if candidates:
             dest = pdf_dir / f"{doi_to_safe_filename(doi)}.pdf"
-            ok, err = _download_pdf(oa_pdf_url, dest, email)
-            if ok:
-                record["download"] = {"status": "ok", "path": str(dest)}
-            else:
-                record["download"] = {
-                    "status": "failed",
-                    "error": err,
-                    "attempted_url": oa_pdf_url,
-                }
+            record["download"] = _download_first_pdf(candidates, dest, email)
         else:
             record["download"] = {"status": "skipped", "reason": "no_oa_pdf_link (oa_status=closed)"}
 
