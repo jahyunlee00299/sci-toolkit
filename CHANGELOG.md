@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.195] — 2026-12-15
+
+- connectivity: count tests kept in skills/*/scripts/tests and lower the untested ratchet to 46
+
 ## [1.2.194] — 2026-12-15
 
 - llm_call: Haiku-only thinking switch, CLI json and is_error handling, user-bin probe, Batch API

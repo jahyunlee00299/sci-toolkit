@@ -37,8 +37,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "connectivity_check.py"
 
 # Ratchet: 51 reachable-but-untested tools measured 2026-09-03 (52 on 09-02), after the
-# smoke tests for the routed scripts/ tools landed. Only ever lower this number.
-MAX_UNTESTED = 51
+# smoke tests for the routed scripts/ tools landed. 46 on 2026-12-14 once tests kept in
+# skills/*/scripts/tests/ were counted and the ported scripts got tests. Only ever lower this number.
+MAX_UNTESTED = 46
 
 _results: list[tuple[bool, str]] = []
 

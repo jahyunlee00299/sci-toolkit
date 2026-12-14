@@ -116,6 +116,7 @@ TEST_GLOBS = (
     "doctor_lib/*.py",
     "tests/**/*.py",
     "skills/*/tests/**/*.py",
+    "skills/*/scripts/tests/**/*.py",   # some skills keep their tests beside the scripts
     "evals/*.py",
 )
 
