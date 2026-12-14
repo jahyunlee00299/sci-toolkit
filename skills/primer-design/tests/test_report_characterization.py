@@ -61,7 +61,7 @@ def test_successful_reports_close_their_figure_and_keep_their_input():
         if "raised" in entry:
             continue
         assert entry["open_figures_after"] == 0 and entry["design_result_unmodified"], name
-        assert entry["returned_type"] == "PosixPath" or entry["returned_type"] == "WindowsPath"
+        assert entry["returned_type"] == "Path"
         assert entry["returned_the_given_path"] and entry["file_written"] and entry["header_has_todays_date"]
 
 

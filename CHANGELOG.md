@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.170] — 2026-12-15
+
+- primer-design: record an OS-neutral path type in the report golden so it passes on Windows
+
 ## [1.2.169] — 2026-12-15
 
 - capability_diff: escape the percent sign in --help so argparse can render it

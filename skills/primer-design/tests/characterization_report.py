@@ -244,7 +244,7 @@ def snapshot_reports(tmp: Path) -> dict:
             out[name] = {
                 "figure": summarize(captured[0]["figure"], name in FULL_DETAIL),
                 **{k: v for k, v in captured[0].items() if k != "figure"},
-                "returned_type": type(result).__name__,
+                "returned_type": "Path" if isinstance(result, Path) else type(result).__name__,  # OS-neutral: PosixPath vs WindowsPath
                 "returned_the_given_path": result == Path(target),
                 "file_written": result.stat().st_size > 1000,
                 "parent_dir_exists": result.parent.is_dir(),

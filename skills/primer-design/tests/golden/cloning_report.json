@@ -201,7 +201,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "frame_check_empty_dict": {
    "design_result_unmodified": true,
@@ -400,7 +400,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "frame_flags_absent_no_linkers_with_report_text": {
    "design_result_unmodified": true,
@@ -602,7 +602,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "huge_insert_both_tails_min_width": {
    "design_result_unmodified": true,
@@ -805,7 +805,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "insert_len_missing": {
    "design_result_unmodified": true,
@@ -1008,7 +1008,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "long_sequences": {
    "design_result_unmodified": true,
@@ -1213,7 +1213,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "missing_3prime_enzyme_fails_in_header": {
    "file_written": false,
@@ -1439,7 +1439,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "no_frame_check": {
    "design_result_unmodified": true,
@@ -1638,7 +1638,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "only_forward_tail_narrow": {
    "design_result_unmodified": true,
@@ -1841,7 +1841,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "only_reverse_tail_narrow": {
    "design_result_unmodified": true,
@@ -2044,7 +2044,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "out_of_frame_long_topology_5prime_linker_only": {
    "design_result_unmodified": true,
@@ -2247,7 +2247,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "pet28a_full": {
    "design_result_unmodified": true,
@@ -2568,7 +2568,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "qc_missing_and_unknown_verdict": {
    "design_result_unmodified": true,
@@ -2771,7 +2771,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "qc_warning_and_fail": {
    "design_result_unmodified": true,
@@ -2974,7 +2974,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "short_insert_wide_tails": {
    "design_result_unmodified": true,
@@ -3177,7 +3177,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "spacer_keys_absent": {
    "design_result_unmodified": true,
@@ -3380,7 +3380,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "stop_codon_spacers_no_protection": {
    "design_result_unmodified": true,
@@ -3709,7 +3709,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "topology_91_chars": {
    "design_result_unmodified": true,
@@ -3912,7 +3912,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "topology_exactly_90_chars": {
    "design_result_unmodified": true,
@@ -4115,7 +4115,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "warnings_exactly_three": {
    "design_result_unmodified": true,
@@ -4319,7 +4319,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "warnings_four": {
    "design_result_unmodified": true,
@@ -4523,7 +4523,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "warnings_overflow": {
    "design_result_unmodified": true,
@@ -4727,7 +4727,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   },
   "zero_insert_empty_tails": {
    "design_result_unmodified": true,
@@ -4930,7 +4930,7 @@
     "str"
    ],
    "returned_the_given_path": true,
-   "returned_type": "PosixPath"
+   "returned_type": "Path"
   }
  }
 }
