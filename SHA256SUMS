@@ -1,11 +1,11 @@
-f8532d5675a80fcca284bbf6b6b11b2e4aa31f0c147d7ce5d3ac22c28429fe06 *./.claude-plugin/plugin.json
+aa83e5e1a2f706957a8764204d5589edf57a5143a48d6cda6bee758f3df9bb49 *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 cd09f29641dc6cf43d4114910d4db9341df3301607595be69de53e1617ab1da6 *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-3649c5ab78cdc684c9652b8f66e977ee2340c195f52a56d9d06dc9887d439a27 *./CHANGELOG.md
+d6f4edc6e74c70cac3516a28aca6cb89429f69f9c9099f29bc2e0d79ed9aab8d *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -621,7 +621,7 @@ a95dd81fa7e1a3ba154948affd305aea1ab68dd3596d39e59f21f22eb6c415fb *./skills/pubme
 862083de50bb2baa5aeeefced3fc83f928284cf81bdae384775cae014b506863 *./skills/pubmed-database/references/search_syntax.md
 1498ecf417d6ba4bda091f1f4d45a1538b04d98eed632edb8b3a8bfd076a95e2 *./skills/regress-check/SKILL.md
 c1c44181738aa4fcb2e8f52f1cb632908721e34e5df552b2438c757f3ad14bd7 *./skills/research-ideation/SKILL.md
-0e546f75db1e42b660990a15a419989aa91b5a3c1916f462c2b9532ce0f118d0 *./skills/research-lookup/README.md
+4ef4fad3c94c1e224573ee89272b10af0a007ce3f0f257b0458901fd12e71956 *./skills/research-lookup/README.md
 27a791e800fda2e8bb946e3ae3feca7a0a1f04bf6967c059d3e7043336292009 *./skills/research-lookup/SKILL.md
 8919824d3fb657a45f3b3b6d792e4c4a63e80d99a794c7f8a66bcecede13bac8 *./skills/research-lookup/examples.py
 0393da071b62e8f0503e6fd3e507e565d8d0f35726813addf511450a682e3229 *./skills/research-lookup/lookup.py

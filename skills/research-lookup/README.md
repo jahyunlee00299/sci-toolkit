@@ -56,3 +56,4 @@ Each result includes:
 | Deep OpenAlex analysis | `openalex-database` |
 | Advanced PubMed queries | `pubmed-database` |
 | General web search | WebSearch (built-in) |
+| Sequence/bio workflows | `biopython` (Bio.Entrez) |
