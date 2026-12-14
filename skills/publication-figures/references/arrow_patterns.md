@@ -1,7 +1,34 @@
 # Cofactor cycling arrow patterns — academic figure survey
 
-**Project:** publication-figures · Style standards sub-project [0]
-**Compiled:** 2026-05-18
+> ## 🔴 CORRECTION: Pattern A's arrowhead below is WRONG
+>
+> Verified against published open-access cofactor-regeneration schemes.
+>
+> **The SVG below puts the arrowhead at x=138-144 — the RIGHT end, landing on
+> NADP⁺.** For the *regeneration* enzyme that states it consumes NADPH and
+> makes NADP⁺, which is the reverse of what it does. The regeneration arc's
+> head must land on the **reduced** cofactor (NADPH), because handing reduced
+> cofactor back is the whole job.
+>
+> The deeper error is that a cofactor cycle is **two arcs, not one**:
+>
+> ```
+>     S ──────────────[main enzyme]──────────────▶ P
+>              ╭───────────────╮
+>              │               ▼      top arc: NADPH -> NADP⁺  (consumption,
+>           NADPH           NADP⁺               runs WITH the main reaction)
+>              ▲               │
+>              ╰───────────────╯      bottom arc: NADP⁺ -> NADPH (regeneration,
+>     C' ◀─────────────[regen enzyme]──── C         runs AGAINST it)
+> ```
+>
+> One arc cannot express both "the main enzyme consumes NADPH" and "the regen
+> enzyme produces NADPH" without ambiguity, which is how the SVG below ended up
+> backwards. Two arcs with opposite rotational senses, cofactor labels between
+> them.
+>
+> Treat the ASCII and SVG below as historical.
+
 **Scope:** Survey of curved-tick / swing-arc / loop conventions used to draw
 NAD(P)H, ATP, and analogous cofactor regeneration cycles in cascade-scheme
 figures from high-impact biocatalysis venues (JACS, Angew, ACS Catal, Chem Soc

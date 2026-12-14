@@ -1,6 +1,6 @@
 # Publication Figures — recurring patterns
 
-A multi-panel manuscript figure rebuild (5 main + 12 SI) surfaced the patterns below repeatedly.
+A multi-panel manuscript figure rebuild surfaced the patterns below repeatedly.
 Reference script location (example): `<your library path>/<paper>/submissions/<Journal>/figures/`
 
 ---

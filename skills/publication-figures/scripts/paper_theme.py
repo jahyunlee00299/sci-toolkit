@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""paper_theme.py - the Tagatose paper look (Prism style) as a light module.
+"""paper_theme.py - a Prism-style paper look as a light module.
 
 Keeps only what changes how a plot looks: inward ticks with minor ticks, 1.8 pt axes, 1.6 pt lines with circle
-markers, Arial 11/10/10 pt, frameless legend, one colour AND one line style per named entity, 600 dpi PNG plus SVG.
+markers, Arial 11/10/10 pt, frameless legend, one color AND one line style per named entity, 600 dpi PNG plus SVG.
 Panel-letter placement and print-width fitting stay in `aesthetic_helpers.py` (reused, not copied).
 
 Usage in a render script:
@@ -15,7 +15,7 @@ Usage in a render script:
         pt.legend(ax); pt.panel(ax, letter); pt.style_axis(ax)
     fig.tight_layout(); pt.save(fig, "fig.png")          # also writes fig.svg
 
-Colours are the Okabe-Ito palette with its saturation scaled by 0.78 (hue and lightness unchanged), the same
+Colors are the Okabe-Ito palette with its saturation scaled by 0.78 (hue and lightness unchanged), the same
 definition the manuscript theme uses. Register every entity once with `register_series`, then use the name everywhere.
 """
 from __future__ import annotations
@@ -31,14 +31,14 @@ from matplotlib.ticker import AutoMinorLocator
 from aesthetic_helpers import panel_label, smart_legend
 
 FS_AXIS, FS_TICK, FS_LEGEND, FS_PANEL = 11, 10, 10, 16
-SLOT_W_IN = 165.0 / 25.4          # 165 mm slot, the width the Tagatose bioreactor panels use
+SLOT_W_IN = 165.0 / 25.4          # 165 mm slot, a typical full-width panel
 MUTE_KEEP = 0.78
 _RAW = {"orange": "#E69F00", "skyblue": "#56B4E9", "green": "#009E73", "blue": "#0072B2",
         "vermillion": "#D55E00", "purple": "#CC79A7"}
 
 
 def muted(color: str, keep: float = MUTE_KEEP) -> str:
-    """Palette colour with its HLS saturation scaled by `keep` (1 = unchanged)."""
+    """Palette color with its HLS saturation scaled by `keep` (1 = unchanged)."""
     h, l, s = colorsys.rgb_to_hls(*to_rgb(color))
     return to_hex(colorsys.hls_to_rgb(h, l, s * keep))
 
@@ -46,7 +46,7 @@ def muted(color: str, keep: float = MUTE_KEEP) -> str:
 OKABE_ITO = {k: muted(v) for k, v in _RAW.items()}
 GREY = "#666666"                  # no-enzyme / blank traces
 
-# entity -> (colour, line style). Distinct line styles keep the series apart in a black-and-white print.
+# entity -> (color, line style). Distinct line styles keep the series apart in a black-and-white print.
 SERIES = {
     "WT": (OKABE_ITO["blue"], "-"), "variant": (OKABE_ITO["vermillion"], "--"),
     "other protein": (OKABE_ITO["purple"], "-."), "no enzyme": (GREY, ":"),
@@ -54,7 +54,7 @@ SERIES = {
 
 
 def register_series(name: str, color: str, linestyle: str = "-") -> None:
-    """Fix the colour and line style of one entity for every figure (colour via OKABE_ITO[...])."""
+    """Fix the color and line style of one entity for every figure (color via OKABE_ITO[...])."""
     SERIES[name] = (color, linestyle)
 
 
@@ -82,7 +82,7 @@ def apply() -> dict:
 
 
 def plot_series(ax, x, y, name: str, *, markevery=None, zorder: float = 3, **kw):
-    """Line with circle markers in the entity's fixed colour and style. Pass markevery=5 for dense traces."""
+    """Line with circle markers in the entity's fixed color and style. Pass markevery=5 for dense traces."""
     color, linestyle = series_style(name)
     return ax.plot(x, y, color=color, linestyle=linestyle, marker="o", markevery=markevery, zorder=zorder, **kw)
 

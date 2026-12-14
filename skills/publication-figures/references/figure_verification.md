@@ -1,11 +1,11 @@
 # Figure Reconstruction — Verification Protocol
 
-> Compiled: 2026-05-23 | publication-figures skill, Route 5
+> publication-figures skill, Route 5
 > Scope: how to verify a figure rebuilt from rawdata actually matches the
 > published version — in **data** and in **design**, with numbers, not eyeballing.
 
 This reference exists because of a concrete failure mode (see §7). An autonomous
-agent rebuilt 16 figures and reported every one as "match" from visual inspection.
+agent rebuilt a set of figures and reported every one as "match" from visual inspection.
 A later quantitative pass found real design gaps it had missed. Verification must
 be measured.
 
@@ -57,6 +57,38 @@ that holds the *final plotted values* — read headers row-by-row, do not assume
 Column-offset-by-one is the single most common silent error. Verify every column
 index against the sheet header, not against a draft script.
 
+### An isolated test does not prove the pipeline
+
+Measure a proposed fix IN the pipeline, with the same metric, before adopting
+it. Measured on a structure-sharpness problem: rasterising via SVG
+scored 0.00% intermediate-tone pixels in isolation and became the WORST option
+(1.5% against a 0.5% baseline) once placed. The isolated test assumed the
+final size was known before drawing, which the real path cannot provide — the
+save dpi depends on a tight bbox that does not exist until layout has run.
+Write down what an isolated test assumed; whether that assumption holds in the
+real path is the condition for the result transferring at all.
+
+When several independent attempts all fail to move the metric, suspect the
+CAUSE rather than the attempts. Four fixes in that case (supersampling, dpi
+matching, pre-resizing, SVG) gave no improvement or made it worse, because the
+mechanism was not resampling quality: reducing a raster necessarily raises the
+share of partially transparent edge pixels (0.3% at 4000 px, 6% at 500 px).
+That is arithmetic, not a bug, and it caps how sharp a downscaled raster can
+be. Report the limit and stop rather than continuing to try.
+
+### A fix lands on every copy of the defect
+
+Grep for the pattern before fixing, and count. Measured: a proportional
+arrow-barb fix was applied to a shared renderer but not to a second copy inside
+one figure's own script, which had its own implementation because the shared
+helper only handles horizontal arrows. One scheme rendered correctly and the
+other did not, and the working one actively delayed diagnosis — "the other
+figure is fine" reads as evidence that the shared code is fine.
+
+When a figure needs its own implementation of something the shared module
+already does, name in a comment which helper it duplicates and why the shared
+one cannot be used, so the copy is findable when the original changes.
+
 ---
 
 ## 3. Design-similarity check
@@ -78,7 +110,7 @@ both inputs and flags **AR mismatch** when the ratio differs by >10 %. If you se
 that flag, a low SSIM may reflect stretch-during-resize rather than a real design
 difference — re-save the rebuild at the reference's `figsize`.
 
-The `--json` option (verified 2026-05-23) writes a machine-readable summary
+The `--json` option writes a machine-readable summary
 suitable for auto-generating `REBUILD_REPORT.md`: per-figure
 `{figure, status, ssim, mae, verdict, ar_ratio, ar_warn, src_recon, src_ref}` plus
 top-level `mean_ssim` and `n_below_0.70`.
@@ -107,9 +139,9 @@ other vector formats cannot be rasterized by PIL/skimage. `figure_compare.py`
 detects them by extension and refuses with an explicit message — it no longer
 crashes silently.
 
-**This user's WSL has no working EMF rasterizer.** Verified 2026-05-23:
-`libreoffice`, `inkscape`, ImageMagick `convert/magick` are all absent. Don't
-recommend a command-line conversion on this machine; it will fail. Two paths
+**A minimal WSL install may have no working EMF rasterizer** (`libreoffice`,
+`inkscape`, ImageMagick `convert/magick` all absent). Check before recommending a
+command-line conversion; where they are absent it will fail. Two paths
 that actually work:
 
 1. **Skip SSIM, rely on data-integrity + structural check** (panel count, axis
@@ -119,8 +151,8 @@ that actually work:
    → PNG". Drop that PNG next to the reconstruction and run `figure_compare.py`
    normally.
 
-If a future cycle installs `libreoffice` on this WSL, the headless conversion
-becomes available — re-verify before recommending it.
+If `libreoffice` is installed later, headless conversion becomes available — re-verify
+before recommending it.
 
 ### Image-size and aspect-ratio considerations
 
@@ -164,8 +196,8 @@ calling a figure done. Match the *reference*, not a generic house style.
 
 ## 5. Figure-type guidance — what verification means for each kind
 
-Verified against a test pool of real manuscript figures:
-TIFF/JPEG/PNG/EMF inputs across 7 manuscripts, including time-course, kinetic,
+Verified against a test pool of manuscript figures:
+TIFF/JPEG/PNG/EMF inputs across several manuscripts, including time-course, kinetic,
 bar+twin-axis, 3D surface, gel SDS-PAGE, HPLC chromatogram, graphical abstract,
 ChemDraw schemes, and large panorama composites.
 
@@ -193,34 +225,30 @@ the verdict band together usually clarify within seconds.
 The JSON output from `figure_compare.py --batch --json` is the easiest way to
 generate this table programmatically.
 
-| Figure | Sheet block | Data integrity | SSIM | AR flag | Design notes |
+| Figure | Data source | Data integrity | SSIM | AR flag | Design notes |
 |---|---|---|---|---|---|
-| Fig 1 | r37-46 final block | pass (rel<1e-6) | 0.79 good | yes (1.12×) | rebuild figsize too wide; re-save at 5.1×4.1 in |
-| Fig S8 | full sheet | pass | 0.60 moderate | no | ref uses broken y-axis + box spines; rebuild used continuous + L-frame |
-| Fig S5 | full sheet | pass | EMF ref — structural only | n/a | 6-panel layout confirmed |
+| Fig A (line) | sheet "calib", all rows | pass (rel<1e-6) | 0.93 good | no | none |
+| Fig B (bar) | sheet "trial", rows 2-9 | pass | 0.61 moderate | yes (1.3x) | rebuild is wider than reference; re-save at the reference aspect ratio |
+| Fig C (vector scheme) | n/a | n/a | not scored (vector) | n/a | structural diff only: 3 panels, labels match |
+
+(Synthetic example: figure names, scores and notes are invented to show the format.)
 
 Never write "match" without the number behind it. "match" from eyeballing is the
 failure this protocol exists to prevent.
 
 ---
 
-## 7. Case study — a multi-figure rebuild
+## 7. What the protocol catches that eyeballing misses
 
-16 manuscript figures rebuilt from one rawdata xlsx by an autonomous agent.
+An agent that reports "match" after looking at a rebuilt figure is usually right about the data and
+wrong about design. The quantitative pass separates the two:
 
-- Agent reported all 16 as "match" by visual inspection.
-- Quantitative pass: 2D line/scatter plots SSIM 0.79–0.82 (genuinely fine);
-  bar/twin-axis and 3D lower.
-- **Real gap found:** one supplementary figure at SSIM 0.60 — the published reference used a
-  **broken y-axis** (cofactor panel) and **4-side box spines**; the rebuild used a
-  continuous axis and L-frame. The data was correct; the design was not. Eyeballing
-  missed it; SSIM flagged it for inspection.
-- 3D surfaces scored 0.45–0.55 — expected render-engine
-  difference, confirmed correct via data integrity, not treated as defects.
-- **AR-flag side observation:** the batch run after adding the
-  AR-flag showed 11/14 figures with AR>1.10 between rebuild and reference.
-  Part of the moderate-band SSIM penalty traces to figsize choice, not design. A
-  follow-up cycle should align rebuild figsize to each reference before scoring.
+1. **Data correct, design off.** Data integrity passes while SSIM sits in the moderate band: look
+   for legend position over the data, panel-label size, log versus linear axis, tick density.
+2. **Low score that is not a defect.** A raster export compared with a vector reference, or a
+   different antialiasing setting, scores low; confirm through data integrity and do not "fix" it.
+3. **Aspect-ratio drift.** When the AR flag is set, part of the SSIM penalty comes from figsize
+   rather than design; align figsize to the reference and score again before judging design.
 
 Takeaway baked into Route 5: **measure both axes of correctness, record the number,
 treat 3D low scores as normal, watch the AR flag, and never trust "looks right".**

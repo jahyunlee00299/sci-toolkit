@@ -365,13 +365,13 @@ def _demo_all(out_dir: Path):
     # 1. time course (substrate decay + product rise)
     rng = np.random.default_rng(0)
     t = np.linspace(0, 72, 13)
-    gal = 200 * np.exp(-0.06 * t) + rng.normal(0, 3, t.size)
-    tag = 200 * (1 - np.exp(-0.06 * t)) + rng.normal(0, 3, t.size)
+    sub = 200 * np.exp(-0.06 * t) + rng.normal(0, 3, t.size)
+    prod = 200 * (1 - np.exp(-0.06 * t)) + rng.normal(0, 3, t.size)
     fit_t = np.linspace(0, 72, 200)
     tc_data = {
-        "D-Galactose": {"t": t, "y": gal, "yerr": np.full_like(t, 4.0),
+        "D-Glucose": {"t": t, "y": sub, "yerr": np.full_like(t, 4.0),
                         "fit_t": fit_t, "fit_y": 200 * np.exp(-0.06 * fit_t)},
-        "D-Fructose":  {"t": t, "y": tag, "yerr": np.full_like(t, 4.0),
+        "D-Fructose":  {"t": t, "y": prod, "yerr": np.full_like(t, 4.0),
                         "fit_t": fit_t, "fit_y": 200 * (1 - np.exp(-0.06 * fit_t))},
     }
     for preset in ["recommended", "sigmaplot", "prism"]:
@@ -388,9 +388,9 @@ def _demo_all(out_dir: Path):
            + 22*np.exp(-((t_hplc-9.1)/0.13)**2)
            + rng.normal(0, 0.4, t_hplc.size))
     fig = plot_hplc(t_hplc, sig,
-                    peaks=[{"rt":4.2,"name":"D-Rib","color":"#0072B2"},
-                           {"rt":7.6,"name":"Ribitol","color":"#D55E00"},
-                           {"rt":9.1,"name":"L-Arabinose","color":"#009E73"}],
+                    peaks=[{"rt":4.2,"name":"Glucose","color":"#0072B2"},
+                           {"rt":7.6,"name":"Lactate","color":"#D55E00"},
+                           {"rt":9.1,"name":"Ethanol","color":"#009E73"}],
                     title="HPLC chromatogram · sigmaplot",
                     preset="sigmaplot")
     _save(fig, out_dir, "demo_hplc_sigmaplot")
@@ -411,7 +411,7 @@ def _demo_all(out_dir: Path):
 
     # 4. pH-rate
     ph = np.array([5.0, 5.5, 6.0, 6.5, 7.0, 7.4, 7.8, 8.5, 9.0])
-    # bell curve centred ~7.0
+    # bell curve centered ~7.0
     rate = 100 * np.exp(-((ph - 7.0)/1.1)**2) + rng.normal(0, 2.5, ph.size)
     fp = np.linspace(5, 9, 200)
     fr = 100 * np.exp(-((fp - 7.0)/1.1)**2)
@@ -435,9 +435,9 @@ def _demo_all(out_dir: Path):
     _save(fig, out_dir, "demo_bo_surface_recommended")
 
     # 6. bar with error + significance
-    vals = [62, 78, 89, 91]
+    vals = [60, 75, 85, 90]
     errs = [4, 3, 3, 2]
-    labels = ["Control", "+ NoxV", "+ FdhV9", "Both"]
+    labels = ["Control", "+ Enzyme A", "+ Enzyme B", "Both"]
     fig = plot_bar(vals, errors=errs, labels=labels,
                    significance=[(0,1,"*"),(0,2,"**"),(0,3,"***")],
                    ylabel="Conversion (%)",

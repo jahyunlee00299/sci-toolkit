@@ -1,6 +1,6 @@
 # SigmaPlot / GraphPad Prism style — figure conventions
 
-> Compiled: 2026-05-18  |  Project: publication-figures / [C] Data figures sub-project
+> Compiled for the publication-figures skill
 > Scope: Apply SigmaPlot (Systat/Inpixon) and GraphPad Prism default plot aesthetics to
 > matplotlib-generated lab figures (kinetic time courses, HPLC chromatograms, BO surfaces,
 > bar+error, dose-response). Targets: biochemistry / pharmacology / enzyme cascade venues.
@@ -45,7 +45,7 @@ Source notes for the columns:
 
 ## 2. SigmaPlot specifics
 
-Default behaviour (per SigmaPlot 14.5 user guide and Graph Style Gallery):
+Default behavior (per SigmaPlot 14.5 user guide and Graph Style Gallery):
 
 - **Frame style**: L-shape (bottom + left only). Top/right spines hidden by default.
 - **Tick direction**: outward (`out`).
@@ -76,7 +76,7 @@ Citations:
 
 ## 3. GraphPad Prism specifics
 
-Default behaviour (per Prism 10/11 user guide and the `ggprism` R reproduction):
+Default behavior (per Prism 10/11 user guide and the `ggprism` R reproduction):
 
 - **Frame style**: L-shape (bottom + left only). Prism calls this "Plain frame, no offset".
 - **Tick direction**: **inward** (Prism's most distinctive aesthetic).
@@ -105,8 +105,8 @@ Citations:
 - [Prism new color schemes (FAQ 2151)](https://www.graphpad.com/support/faq/prism-color-schemes/)
 - [Prism 11 Colors page](https://www.graphpad.com/guides/prism/latest/user-guide/colors.htm)
 - [ggprism: Themes vignette](https://cran.r-project.org/web/packages/ggprism/vignettes/themes.html)
-- [ggprism: Colour, Fill, and Shape Palettes](https://csdaw.github.io/ggprism/articles/colours.html)
-- [ggprism: prism_colour_pal reference](https://csdaw.github.io/ggprism/reference/prism_colour_pal.html)
+- [ggprism: Color, Fill, and Shape Palettes](https://csdaw.github.io/ggprism/articles/colors.html)
+- [ggprism: prism_color_pal reference](https://csdaw.github.io/ggprism/reference/prism_color_pal.html)
 
 ---
 
@@ -179,11 +179,11 @@ viridis       :  6 colors (Prism integrated viridis)
 ```
 
 Exact HEX values for these palettes are stored as binary R data inside ggprism
-(`ggprism::ggprism_data$colour_palettes`) and are not published as plain text on
+(`ggprism::ggprism_data$color_palettes`) and are not published as plain text on
 the package documentation site; to retrieve them precisely, install ggprism and call
-`prism_colour_pal("floral")(12)` etc.
+`prism_color_pal("floral")(12)` etc.
 
-One verified example from documentation: `prism_colour_pal("starry")(4)` returns
+One verified example from documentation: `prism_color_pal("starry")(4)` returns
 `#000000, #042E3D, #765A22, #44726D`.
 
 ### 5.3 Recommended for our biocatalysis pipeline — Wong / Okabe-Ito (Nature Methods 2011)
@@ -302,9 +302,18 @@ The rcParams above set fonts/axes/ticks, but a plot still looks "matplotlib-ish"
 add the per-artist touches Prism applies by default. Confirmed in practice on a multi-panel
 manuscript figure set:
 
-- **Marker edge** — Prism markers have a thin contrasting outline. Set
-  `markeredgecolor="white"` (or black on light fills) with `markeredgewidth≈1.3`. Without it,
-  overlapping markers smear together and the plot looks flat.
+- **Marker edge** — 🔴 **Do not add a white marker outline.** An older version of this entry
+  recommended `markeredgecolor="white"` with `markeredgewidth≈1.3` so overlapping markers do
+  not smear together. The outline does separate them, but only by punching a white hole through
+  whatever sits underneath: at a crossing point it erases the other series instead of layering
+  over it, and on a tinted panel the ring reads as a defect. Use no marker border.
+
+  The problem the outline was solving is real, so separate series by **stroke shape** instead
+  (a per-series line-style map keyed by the same names as the color map). That axis also
+  survives grayscale, which the outline never addressed: `#0072B2` and `#D55E00` convert to
+  nearly the same gray, and only a solid/dashed contrast keeps the two series apart.
+
+  Set `markeredgecolor="none"` and `markeredgewidth=0`.
 - **Minor ticks** — Prism shows minor ticks by default. Add
   `ax.xaxis.set_minor_locator(AutoMinorLocator(2))` (and y), `tick_params(which="minor",
   direction="in")`. On a categorical (bar) axis, suppress the *category*-axis minor ticks
@@ -404,8 +413,8 @@ GraphPad Prism (official):
 GraphPad Prism (community / R mimic):
 
 - https://cran.r-project.org/web/packages/ggprism/vignettes/themes.html
-- https://csdaw.github.io/ggprism/articles/colours.html
-- https://csdaw.github.io/ggprism/reference/prism_colour_pal.html
+- https://csdaw.github.io/ggprism/articles/colors.html
+- https://csdaw.github.io/ggprism/reference/prism_color_pal.html
 
 SigmaPlot (official / mirrored):
 

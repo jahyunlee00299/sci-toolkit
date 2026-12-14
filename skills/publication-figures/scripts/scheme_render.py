@@ -210,8 +210,8 @@ def draw_cofactor_cycle(ax, cx, cy_arrow_top, *,
     BELOW the backbone with its co-substrate label.
 
     Args:
-        cx, cy_arrow_top: x of cycle centre, y of TOP of main arrow line.
-                          The cycle sits centred on cx, with its bottom
+        cx, cy_arrow_top: x of cycle center, y of TOP of main arrow line.
+                          The cycle sits centered on cx, with its bottom
                           touching y = cy_arrow_top (no overlap with arrow).
     """
     rx = width_cm / 2
@@ -234,8 +234,8 @@ def draw_cofactor_cycle(ax, cx, cy_arrow_top, *,
     # Labels live INSIDE the cycle in 4 quadrants:
     #   Upper-LEFT  : cof_in   (e.g. NADPH)   ← entering top arc
     #   Upper-RIGHT : cof_out  (e.g. NADP+)   ← leaving top arc
-    #   Lower-RIGHT : regen.co_in  (e.g. Formate) ← entering bottom arc
-    #   Lower-LEFT  : regen.co_out (e.g. CO2)     ← leaving bottom arc
+    #   Lower-RIGHT : regen.co_in  (e.g. Ethanol) ← entering bottom arc
+    #   Lower-LEFT  : regen.co_out (e.g. Acetaldehyde) ← leaving bottom arc
     # ------------------------------------------------------------------
     import math as _m
     n_seg = 60  # bezier samples for smooth half-ellipse
@@ -358,7 +358,7 @@ def render_scheme(spec, out_dir, stem, style, *, fig_w_cm=20.0):
     else:
         fig_h_cm = (H_TOP_PAD + H_TITLE + H_CYCLE + H_CYCLE_GAP + H_BACKBONE
                     + H_ENZ_BELOW + H_BOTTOM_PAD)
-    # backbone centre y (cm, from bottom origin)
+    # backbone center y (cm, from bottom origin)
     backbone_y = (H_BOTTOM_PAD
                   + (H_REGEN if has_regen else 0)
                   + H_ENZ_BELOW
@@ -391,7 +391,7 @@ def render_scheme(spec, out_dir, stem, style, *, fig_w_cm=20.0):
         img = render_structure_png(smi, w_px=320, h_px=200) if smi else None
 
         if img is not None:
-            # place the image centred on the backbone row
+            # place the image centered on the backbone row
             extent = (x_cm - NODE_W_CM/2, x_cm + NODE_W_CM/2,
                       backbone_y - NODE_H_CM/2 + 0.18,
                       backbone_y + NODE_H_CM/2 + 0.18)
@@ -469,7 +469,7 @@ def render_scheme(spec, out_dir, stem, style, *, fig_w_cm=20.0):
                 family="Arial", size=style["fonts"]["ec_number"]["size_pt"],
                 color="#7a8399", ha="center", va="top", zorder=5)
 
-        # (b) cofactor cycle — ABOVE backbone, centred at mid_x.
+        # (b) cofactor cycle — ABOVE backbone, centered at mid_x.
         # Skip cycle entirely when this step has no cofactor (e.g. isomerase /
         # epimerase steps that do not use NAD(P)+/NAD(P)H).
         skip_cycle = (step.get("cof_in", "") in ("", "—", "-", None))
@@ -495,7 +495,7 @@ def render_scheme(spec, out_dir, stem, style, *, fig_w_cm=20.0):
             )
 
         # (c) regen enzyme name + EC, drawn BELOW the main enzyme.
-        # The co-substrate flow (Formate→CO2 etc.) is already rendered
+        # The co-substrate flow (Ethanol→Acetaldehyde etc.) is already rendered
         # INSIDE the cycle's bottom arc by draw_cofactor_cycle.
         regen = step.get("regen")
         if regen:
@@ -553,15 +553,15 @@ SPECS = {
             {"label": "Substrate", "sub": "starting material",
              "smiles": "OCC(O)CO"},
             {"label": "Intermediate", "sub": "achiral intermediate",
-             "smiles": "OCC(O)C(O)C(O)CO", "focal": True},
+             "smiles": "OCC(O)C(O)CO", "focal": True},
             {"label": "Product", "sub": "target compound",
-             "smiles": "OCC(O)C(O)C(=O)CO"},
+             "smiles": "OCC(O)C(=O)CO"},
         ],
         "steps": [
             {"enz": "Reductase (E1)", "ec": "1.1.1.x",
              "cof_in": "NADPH", "cof_out": "NADP+",
-             "regen": {"enz": "FDH (E2)", "ec": "1.17.1.10",
-                       "co_in": "Formate", "co_out": "CO₂"}},
+             "regen": {"enz": "ADH (E2)", "ec": "1.1.1.1",
+                       "co_in": "Ethanol", "co_out": "Acetaldehyde"}},
             {"enz": "Oxidase (E3)", "ec": "1.1.1.x",
              "cof_in": "NAD+",  "cof_out": "NADH",
              "regen": {"enz": "NOX (E4)", "ec": "1.6.3.4",

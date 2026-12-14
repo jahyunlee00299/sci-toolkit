@@ -63,7 +63,7 @@ def panel_a(ax, data):
     ax.set_xlabel("X (unit)")
     ax.set_ylabel("Y (unit)")
     # in-axes annotation text: color=C_ANNOT (never a literal hex)
-    # ax.text(0.03, 0.97, r"$\it{Ro}$Gdh", transform=ax.transAxes,
+    # ax.text(0.03, 0.97, r"$\it{Ec}$Mdh", transform=ax.transAxes,
     #         fontsize=FS_ANNOT, va="top", ha="left", color=C_ANNOT)
     apply_axis_style(ax)
     panel_label(ax, "a")

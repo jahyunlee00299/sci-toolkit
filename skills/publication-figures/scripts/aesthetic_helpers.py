@@ -1,7 +1,7 @@
 """Reusable matplotlib aesthetic helpers enforcing figure_aesthetics_rules.md.
 
-Drop-in helpers that bake in the house composition rules (R1-R4 + user-confirmed
-2026-06-26 rules) so every figure obeys them without re-deriving the logic:
+Drop-in helpers that bake in the house composition rules (R1-R4 plus the
+additional house rules) so every figure obeys them without re-deriving the logic:
 
 - smart_legend   : corner-preference legend (no center, no title), raises y-limit
                    to fit upper-right when all corners are crowded (never goes outside axes).
@@ -12,7 +12,7 @@ Drop-in helpers that bake in the house composition rules (R1-R4 + user-confirmed
 - stat_annot / significance_italic: on-figure significance (ns / P / n) in italic
                    per the journal typography rule (never a plain upright 'ns').
 
-These were distilled from a real multi-panel manuscript figure session. See
+These were distilled from multi-panel manuscript figure sessions. See
 references/figure_aesthetics_rules.md for the rules these enforce.
 """
 from __future__ import annotations
@@ -32,8 +32,8 @@ OKABE_ITO = {
 SERIES_COLORS = {
     "ProductA": "#0072B2", "EnzymeA": "#0072B2",   # enzyme + its product share one color
     "ProductB": "#D55E00", "EnzymeB": "#D55E00",
-    "D-Gal": "#009E73",                 # RESERVED for D-galactose only
-    "D-Glc": "#E69F00", "Formate": "#56B4E9", "Levulinic acid": "#CC79A7",
+    "D-Glc": "#009E73",                 # RESERVED for D-glucose only
+    "Lactate": "#E69F00", "Ethanol": "#56B4E9", "Malate": "#CC79A7",
 }
 FS_AXIS, FS_TICK, FS_LEGEND, FS_PANEL, FS_ANNOT, FS_ANNOT_SM = 9, 8, 8, 14, 8, 6.5
 C_ANNOT = "#333333"        # in-axes annotation text color
@@ -206,6 +206,30 @@ def panel_label(ax, letter: str, fontsize=14, weight: str | None = None, pad=4):
                  fontweight=weight or PANEL_WEIGHT, pad=pad)
 
 
+def panel_labels_at_ylabel(fig, axes_letters, fontsize=FS_PANEL, weight=None, pad_pt=4.0):
+    """Panel letters 'a', 'b' (no parentheses, normal weight) whose LEFT edge sits on the LEFT
+    edge of each panel's y-axis label, baseline ``pad_pt`` above the axes top.
+
+    Call ONCE, after all drawing, legends and set_ylim. It draws the figure, then freezes the
+    layout engine: constrained_layout would otherwise move the axes again at savefig and leave
+    the letters behind. A panel without a y label falls back to its tight bbox (tick labels).
+    ``axes_letters``: iterable of (ax, "a") pairs.
+    """
+    fig.canvas.draw()
+    fig.set_layout_engine("none")
+    rend = fig.canvas.get_renderer()
+    inv = fig.transFigure.inverted()
+    out = []
+    for ax, letter in axes_letters:
+        ref = ax.yaxis.label if ax.get_ylabel() else ax
+        x0 = (ref.get_window_extent(rend) if ref is ax.yaxis.label else ax.get_tightbbox(rend)).x0
+        y_top = ax.get_window_extent(rend).y1 + pad_pt * fig.dpi / 72.0
+        xf, yf = inv.transform((x0, y_top))
+        out.append(fig.text(xf, yf, letter, ha="left", va="bottom", fontsize=fontsize,
+                            fontweight=weight or PANEL_WEIGHT))
+    return out
+
+
 def bar_no_edge(ax, *args, **kwargs):
     """ax.bar with no outline (edgecolor='none', linewidth=0) per house rule."""
     kwargs.setdefault("edgecolor", "none")
@@ -260,13 +284,12 @@ def stat_annot(ax, x, y, text, *, ha="center", va="bottom",
 
 # --- Abbreviation consistency lint (academic-term-rules §2) -----------------
 # A set of legend/axis labels must not mix an abbreviation with a full name for
-# the same KIND of entity. The classic miss: "D-Gal" (abbrev) next to "Glucose"
-# (full) — the sugar pair should be D-Gal + D-Glc, OR D-galactose + D-glucose,
+# the same KIND of entity. The classic miss: "D-Fru" (abbrev) next to "Glucose"
+# (full) — the sugar pair should be D-Fru + D-Glc, OR D-fructose + D-glucose,
 # not one of each. Run this on your legend label list before saving the figure.
 
 # Known sugar full<->abbrev pairs (extend as needed; manuscript definition wins).
 _SUGAR_PAIRS = {
-    "d-galactose": "D-Gal", "d-gal": "D-Gal",
     "d-glucose": "D-Glc", "d-glc": "D-Glc", "glucose": "D-Glc",
     "d-fructose": "D-Fru", "d-fru": "D-Fru",
     "d-mannose": "D-Man", "d-man": "D-Man",
@@ -278,11 +301,11 @@ def check_abbrev_consistency(labels):
 
     Flags the case where, within the same figure, one sugar is abbreviated and a
     sibling sugar is spelled out (or vice versa) — they must match in style.
-    Empty list == consistent. This catches the "D-Gal + Glucose" mismatch.
+    Empty list == consistent. This catches the "D-Fru + Glucose" mismatch.
 
-    >>> check_abbrev_consistency(["D-Gal", "D-Glc", "Formate"])
+    >>> check_abbrev_consistency(["D-Fru", "D-Glc", "Lactate"])
     []
-    >>> [lab for lab, _ in check_abbrev_consistency(["D-Gal", "Glucose", "Formate"])]
+    >>> [lab for lab, _ in check_abbrev_consistency(["D-Fru", "Glucose", "Lactate"])]
     ['Glucose']
     """
     norm = [(lab, lab.strip().lower()) for lab in labels]
@@ -303,3 +326,125 @@ def check_abbrev_consistency(labels):
                           f"use '{canon}' to match the abbreviated labels"))
     return issues
 
+
+# ----------------------------------------------------------------------
+# Print width: draw at the journal column width instead of rescaling later.
+#
+# matplotlib fontsize is an ABSOLUTE point size. A figure drawn wider than the
+# column is scaled down at typesetting and takes its text with it: a 15 in
+# figure reduced to 190 mm is scaled 0.5x, so a 10 pt tick label prints at
+# 5 pt. What protects the font size is figsize, not the font tokens.
+# ----------------------------------------------------------------------
+
+# Elsevier artwork sizing (single / 1.5-column / double), mm -> inch.
+# Other publishers differ — check the target journal before reusing these.
+FIG_W_SINGLE = 90 / 25.4     # 3.543 in
+FIG_W_HALF   = 140 / 25.4    # 5.512 in
+FIG_W_DOUBLE = 190 / 25.4    # 7.480 in
+
+# Printed PAGE HEIGHT. A figure can sit inside the column width and still be
+# unplaceable because it is taller than the page it must go on: a
+# three-panel composite rendered 120 x 420 mm exceeds A4 itself (297 mm) and needs 0.59x to fit the 247 mm text block,
+# putting 10 pt labels at 5.9 pt — under PRINT_MIN_PT. Width-based
+# gates alone never notice this.
+PAGE_H_A4_TEXT_MM = 247.0     # A4 text block (297 mm page minus typical margins)
+PAGE_H_A4_MM = 297.0
+FIG_H_MAX = PAGE_H_A4_TEXT_MM / 25.4   # 9.724 in
+
+# Printed-text floor. Elsevier: 7 pt body, 6 pt sub/superscript.
+# For reference, in a sample of papers, Elsevier and ACS put
+# their smallest in-figure text at about 6 pt, so 7 pt is a
+# deliberately conservative target rather than a hard journal minimum.
+PRINT_MIN_PT = 7.0
+PRINT_MIN_PT_SUB = 6.0
+
+
+def effective_pt(nominal_pt: float, fig_w_in: float, target_w_in: float = FIG_W_DOUBLE) -> float:
+    """What `nominal_pt` actually prints at once the figure is scaled to fit.
+
+    Use this BEFORE drawing to check a font token survives the reduction:
+
+        >>> round(effective_pt(10, fig_w_in=16, target_w_in=FIG_W_DOUBLE), 2)
+        4.68
+
+    A figure already at or under the target is not scaled, so the nominal
+    size is what prints.
+    """
+    if fig_w_in <= 0:
+        raise ValueError("fig_w_in must be positive")
+    scale = min(1.0, target_w_in / fig_w_in)
+    return nominal_pt * scale
+
+
+def savefig_print(fig, path, *, max_w_in=None, max_h_in=None, tries=5, **kwargs):
+    """Save with `bbox_inches='tight'` but hold the SAVED width to spec.
+
+    Why this is not a one-liner: `tight` crops to include labels outside the
+    axes, so the written file is WIDER than `figsize` — measured overshoot
+    1.01–1.08x, varying per figure, so setting figsize to 190 mm still
+    produced 192–205 mm files.
+
+    Why it iterates: correcting once from `get_tightbbox()` still overshot
+    (measured 205 -> 197 mm). Because fonts are absolute points, shrinking
+    figsize does not shrink the label band, so the overshoot RATIO changes as
+    you scale. Save, measure the real width, correct, repeat until it fits.
+
+    This removes the spec violation only — it never makes text smaller than
+    what you asked for. Pair it with `effective_pt()` when choosing sizes.
+    """
+    import matplotlib.pyplot as plt
+
+    if max_w_in is None:
+        max_w_in = FIG_W_DOUBLE
+    if max_h_in is None:
+        max_h_in = FIG_H_MAX
+    kwargs.setdefault("bbox_inches", "tight")
+    kwargs.setdefault("facecolor", "white")
+    dpi = kwargs.get("dpi", plt.rcParams["savefig.dpi"])
+
+    for _ in range(max(1, tries)):
+        fig.savefig(str(path), **kwargs)
+        try:
+            from PIL import Image
+            with Image.open(str(path)) as _im:
+                w_px = _im.size[0]
+        except Exception:
+            return          # cannot measure (no Pillow) — the file is written
+        w_in = w_px / float(dpi)
+        if w_in <= max_w_in:
+            _warn_if_too_tall(path, dpi, max_h_in)
+            return
+        cur_w, cur_h = fig.get_size_inches()
+        shrink = max_w_in / w_in
+        fig.set_size_inches(cur_w * shrink, cur_h * shrink, forward=True)
+
+    fig.savefig(str(path), **kwargs)
+    _warn_if_too_tall(path, dpi, max_h_in)
+
+
+def _warn_if_too_tall(path, dpi, max_h_in):
+    """Warn when a saved figure is too tall to place, even if its width is fine.
+
+    Deliberately a warning and not an auto-shrink: shrinking to fit the height
+    would break the width guarantee `savefig_print` exists to provide, and the
+    real fix is a layout change (re-flow stacked panels side by side, split the
+    figure in two), which only the author can choose.
+    """
+    try:
+        from PIL import Image
+        with Image.open(str(path)) as _im:
+            h_px = _im.size[1]
+    except Exception:
+        return
+    h_in = h_px / float(dpi)
+    if h_in > max_h_in:
+        import warnings
+        from pathlib import Path as _P
+        warnings.warn(
+            f"{_P(path).name}: {h_in * 25.4:.0f} mm tall, over the "
+            f"{max_h_in * 25.4:.0f} mm page text height. It cannot be placed "
+            f"without a reduction that takes the type below "
+            f"{PRINT_MIN_PT:.0f} pt. Change the LAYOUT (re-flow panels, split "
+            f"the figure); do not scale it down.",
+            stacklevel=3,
+        )
