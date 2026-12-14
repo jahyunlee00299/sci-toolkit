@@ -106,7 +106,7 @@ fixed step and not left to inspiration.
   route (state the gap in the verdict). Conference abstracts, theses and non-indexed preprints are
   invisible.
 - The script reads titles and metadata; closeness is judged only in step 6.
-- Offline self-checks: `scripts/test_novelty_search.py` (pytest) or `novelty_search.py --self-test`.
+- Offline self-checks: `scripts/tests/test_novelty_search.py` (pytest) or `novelty_search.py --self-test`.
 - A zero-hit B query is recorded with its exact wording; do not conclude absence from one query.
 
 ## Related skills

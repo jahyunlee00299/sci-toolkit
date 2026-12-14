@@ -75,7 +75,7 @@
     },
     "journal-reformat": {
       "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
-      "toolkit_fp": "b0fd32c4f7b751d3",
+      "toolkit_fp": "0b1262f1ae9c040e",
       "runtime_fp": "9663db0c4fa3fb71",
       "declared": "2026-12-15"
     },
@@ -111,7 +111,7 @@
     },
     "manuscript-scaffold": {
       "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
-      "toolkit_fp": "9f62815e02a26cc0",
+      "toolkit_fp": "ca3e36208a9e6087",
       "runtime_fp": "25ce979b21a08be7",
       "declared": "2026-12-15"
     },
@@ -129,7 +129,7 @@
     },
     "novelty-check": {
       "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
-      "toolkit_fp": "4971bcb002e468ae",
+      "toolkit_fp": "8efec565ef55c677",
       "runtime_fp": "87c98da3d0979d25",
       "declared": "2026-12-15"
     },
@@ -171,13 +171,13 @@
     },
     "repo-method-audit": {
       "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
-      "toolkit_fp": "5a869498bce93b25",
+      "toolkit_fp": "b5592852bc93ab4b",
       "runtime_fp": "26ae58e1efccf6d8",
       "declared": "2026-12-15"
     },
     "repo-refactor-gate": {
       "reason": "Distribution copy: English SKILL.md, examples and tests written new from textbook material, setup-specific steps left out.",
-      "toolkit_fp": "725b0a539c971ee2",
+      "toolkit_fp": "491b994170f05226",
       "runtime_fp": "1bc849a480219ecf",
       "declared": "2026-12-15"
     },

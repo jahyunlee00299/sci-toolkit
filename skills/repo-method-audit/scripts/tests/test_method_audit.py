@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 import openalex_sweep as sw  # noqa: E402
 import prefilter_score as pf  # noqa: E402

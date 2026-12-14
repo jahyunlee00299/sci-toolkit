@@ -1828,7 +1828,7 @@ wired-by: skills/language-gate/scripts/lang_gate.py
 
 **Evidence** — `python -m pytest -o python_files='test_*.py' skills/novelty-check`.
 
-wired-by: skills/novelty-check/scripts/test_novelty_search.py
+wired-by: skills/novelty-check/scripts/tests/test_novelty_search.py
 wired-by: skills/novelty-check/scripts/kci_search.py
 wired-by: skills/novelty-check/scripts/novelty_search.py
 
@@ -1856,7 +1856,7 @@ wired-by: skills/researcher-finder/scripts/researcher_finder.py
 
 **Evidence** — `python -m pytest -o python_files='test_*.py' skills/repo-method-audit`.
 
-wired-by: skills/repo-method-audit/scripts/test_scripts.py
+wired-by: skills/repo-method-audit/scripts/tests/test_method_audit.py
 wired-by: skills/repo-method-audit/scripts/openalex_sweep.py
 wired-by: skills/repo-method-audit/scripts/prefilter_score.py
 
@@ -1870,7 +1870,7 @@ wired-by: skills/repo-method-audit/scripts/prefilter_score.py
 
 **Evidence** — `python -m pytest -o python_files='test_*.py' skills/repo-refactor-gate`.
 
-wired-by: skills/repo-refactor-gate/scripts/test_refactor_gate.py
+wired-by: skills/repo-refactor-gate/scripts/tests/test_refactor_gate.py
 wired-by: skills/repo-refactor-gate/scripts/branch_triage.py
 wired-by: skills/repo-refactor-gate/scripts/harness_doctor.py
 wired-by: skills/repo-refactor-gate/scripts/refactor_scan.py

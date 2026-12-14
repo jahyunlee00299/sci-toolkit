@@ -58,8 +58,8 @@ library only (`harness_doctor.py` also needs `pytest` importable in the target e
 | `scripts/branch_triage.py` | what do the unmerged branches deserve? | `branch_triage.py --repo PATH [--base origin/main] [--json]` |
 | `scripts/refactor_scan.py` | where is the structural risk, and what is untested? | `refactor_scan.py --repo PATH [--top N] [--long LINES] [--json]` |
 
-Tests for all three live in `scripts/test_refactor_gate.py` (throwaway git repos built in the test;
-run `python -m pytest -p no:cacheprovider scripts/test_refactor_gate.py`).
+Tests for all three live in `scripts/tests/test_refactor_gate.py` (throwaway git repos built in the test;
+run `python -m pytest -p no:cacheprovider scripts/tests/test_refactor_gate.py`).
 
 `harness_doctor.py` checks for a pytest config with `testpaths`, a `conftest.py`, a non-interactive
 matplotlib backend, and counts collection errors. Collection errors are the common hidden blocker:

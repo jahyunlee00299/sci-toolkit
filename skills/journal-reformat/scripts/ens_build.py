@@ -64,7 +64,7 @@ def main() -> int:
     print(f"src {a.src} md5 {md5(a.src)}")
 
     want = {}
-    for tname, elems in spec["templates"].items():
+    for tname, elems in spec.get("templates", {}).items():
         code = rt.code_for(tname, types)
         for el in elems:
             f = el["field"]

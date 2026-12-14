@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.203] — 2026-12-15
+
+- skills: keep the new skills' tests under scripts/tests, add tests for ens_build, pipeline_si and measure_format, and let ens_build accept a spec without templates
+
 ## [1.2.202] — 2026-12-15
 
 - skills: add eleven skills (novelty-check, researcher-finder, repo-method-audit, repo-refactor-gate, scholar-evaluation, spoken-plan-restructure, avoid-ai-visuals, cascade-scheme-renderer, manuscript-scaffold, academic-poster, journal-reformat) with new textbook examples and tests
