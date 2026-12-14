@@ -3,7 +3,7 @@
 Run:  python tests/test_cwyw_guard.py
 Exit: 0 all pass | 1 a detector missed its case
 
-Each 261002 failure (SHIFT, RESURRECTION) is rebuilt as a tiny docx so the detector is proven
+Each measured failure (SHIFT, RESURRECTION) is rebuilt as a tiny docx so the detector is proven
 on the exact shape it must catch, plus the cases that must NOT fire (legitimate merges).
 """
 
@@ -107,6 +107,12 @@ check("inline payload decoded", [x["recnum"] for x in cs[0]["cites"]] == [1])
 check("nested EN.CITE.DATA payload decoded", [x["recnum"] for x in cs[1]["cites"]] == [2, 3])
 check("rendered result captured", cs[1]["rendered"].startswith("(Beta"))
 check("marker parsed", [x["recnum"] for x in cs[2]["cites"]] == [4])
+cs = en_fields.docx_citations(D(text("{Alpha, 2001 #1@@author-year} {see \\Beta, 2002 #2@15`, Table 2; "
+                                    "Delta, Jr., 2003 #3}")))
+check("marker switches, prefix, pages and suffix parsed (false SHIFT)",
+      [[x["recnum"] for x in c["cites"]] for c in cs] == [[1], [2, 3]], cs)
+check("@@author-year flag kept", cs[0]["cites"][0]["flags"] == ["author-year"], cs)
+check("prefix stripped from author", cs[1]["cites"][0]["author"] == "Beta", cs)
 cs = en_fields.docx_citations(D(field([1], "(Alpha, 2001)", deleted=True) + text("{Delta, 2003 #3}", inserted=True)))
 check("tracked-deleted field flagged", cs[0]["deleted"] and cs[0]["cites"][0]["recnum"] == 1)
 check("inserted marker flagged", cs[1]["kind"] == "marker" and cs[1]["inserted"])
@@ -154,6 +160,14 @@ left = D(field([1], "(Alpha, 2001)") + text(" {Beta, 2002 #2}") + field([3], "(D
          + field([4], "(Epsilon, 2004)"))
 p = cwyw_guard.verify(snap, left, LIB)
 check("unconverted marker fails", any("not converted" in x for x in p), p)
+ay = cwyw_guard.snapshot(D(text("{Alpha, 2001 #1@@author-year} showed {Beta, 2002 #2}")))
+check("@@author-year marker stays in the snapshot", ay["groups"] == [[1], [2]] and ay["author_year"] == [1], ay)
+p = cwyw_guard.verify(ay, D(field([1], "Alpha (2001)") + field([2], "(Beta and Gamma, 2002)")), LIB)
+check("narrative rendering of @@author-year passes", p == [], p)
+p = cwyw_guard.verify(ay, D(field([1], "(Alpha, 2001)") + field([2], "(Beta and Gamma, 2002)")), LIB)
+check("@@author-year rendered parenthetical fails", any("@@author-year" in x for x in p), p)
+_, f = cwyw_guard.precheck(D(text("{Alpha 2001 #1}")), LIB)
+check("unparsed marker warns", any(x[1] == "unparsed" for x in f), f)
 wrong_render = D(field([1], "(Delta, 2003)") + field([2], "(Beta and Gamma, 2002)") + field([3], "(Delta, 2003)")
                  + field([4], "(Epsilon, 2004)"))
 p = cwyw_guard.verify(snap, wrong_render, LIB)
@@ -174,7 +188,26 @@ check("replacement done right passes", cwyw_guard.verify(snap, fine, LIB) == [])
 numbered = D(field([3], "1") + field([4], "2"))
 check("numbered style skips author check", cwyw_guard.verify(snap, numbered, LIB) == [])
 
+# '{Author, 2026 #7@@author-year}' in a numbered style prints 'Author et al. [12]': author, no year
+class _Lib:
+    refs = {7: (0, "Author, A.", "2026")}
+
+    def surname(self, rid):
+        return self.refs[rid][1].split(",")[0]
+
+
+def _f(txt):
+    return {"deleted": False, "kind": "field", "rendered": txt, "cites": [{"recnum": 7}]}
+
+
+check("numbered narrative field needs no year", cwyw_guard.rendered_problems([_f("Author et al. [12]")], _Lib()) == [])
+check("numbered narrative field, range", cwyw_guard.rendered_problems([_f("Author et al. [12\u201314]")], _Lib()) == [])
+check("author-year field still needs its year", bool(cwyw_guard.rendered_problems([_f("(Author et al.)")], _Lib())))
+check("numbered narrative field still needs its author",
+      bool(cwyw_guard.rendered_problems([_f("Park et al. [12]")], _Lib())))
+
 for t in tmp:
     os.remove(t)
 print("\n%d failure(s)" % len(failures))
 sys.exit(1 if failures else 0)
+

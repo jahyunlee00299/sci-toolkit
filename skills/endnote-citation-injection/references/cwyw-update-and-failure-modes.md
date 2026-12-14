@@ -26,9 +26,23 @@ Always re-verify the result: `manuscript-pipeline/scripts/endnote_biblio_check.p
 `manuscript-pipeline/scripts/reference_validator.py`, and read every rendered citation against
 its sentence.
 
+**`--attached` on a cloud-synced document dies in the guard, not in the macro.** For a file inside
+a synced cloud library (SharePoint) Word reports `Document.FullName` as an `https://...` URL;
+`cwyw_guard.precheck` hands that string to `zipfile.ZipFile` and the run ends in
+`OSError: [Errno 22]` before anything is checked. Copy the file locally (`shutil.copy2` works on a
+document open in Word; the lock only blocks writes), run the guard on the copy
+(`cwyw_guard.precheck(local_copy, cwyw_guard.Library(db))`), read its findings, and only then
+re-run with `--no-guard`.
+
+**A guard WARN `revisions: N tracked-change element(s)` is a stop, not a note.** CWYW is held until
+the author accepts the changes, which is the standing rule anyway. Unformatted `{Author, Year #RN}`
+markers are inert plain text and survive a figure swap, a new version and a reopen, so holding
+costs nothing.
+
 ## Guarded by default: `cwyw_guard.py` + `en_fields.py`
 
-`cwyw_update.py` wraps the macro in three gates (`--no-guard` turns them off):
+`cwyw_update.py` wraps the macro in four gates (`--no-guard` turns the first, third and fourth
+off):
 
 1. **precheck** (`cwyw_guard.py precheck doc.docx`) - BLOCK on a tracked-deleted citation field
    (resurrection, below), a cite whose `db-id` is not this library's (CWYW would resolve its
@@ -46,13 +60,39 @@ its sentence.
    are aligned with the fields after it. Adjacent groups may merge and reorder inside a group
    (CWYW does that legitimately); a different record at a position (SHIFT), a record that
    existed only in deleted citations (RESURRECTED), an unconverted marker, or an author-year
-   rendering that does not name the record's first author and year fails with **exit 4**.
+   rendering that does not name the record's first author and year fails with **exit 4**. Every
+   `{... #N@@author-year}` marker must also come out as a narrative "Author (Year)" field
+   (counted per record, so the check survives CWYW merging neighboring groups). In a numbered
+   style a narrative field prints `Roe et al. [12]`: author, no year, so only the author is
+   checked when the rendering ends in `[n]`.
+
+   **A SHIFT on EVERY citation is first a reader failure, not a CWYW failure.** The marker
+   parser once demanded that a marker end right after the RecNum, so every marker carrying a
+   switch (`@@author-year`, `@@exclude-author`), a page (`@15`), a prefix (`\See `) or a suffix
+   (`` `, Table 2``) parsed to no record, dropped out of the snapshot, and every later group
+   looked one position off: every group reported shifted while the real output was correct.
+   The switches now parse and precheck WARNs `unparsed` on any marker it cannot read. Rule that
+   outlives the fix: if verify reports a SHIFT, read precheck's `unparsed` count before believing
+   it, and if it is non-zero compare marker order against field order by RecNum yourself
+   (`en_fields.docx_citations` on the before and after copies) instead of re-running CWYW.
+4. **bibliography wait** - the macro can return before EndNote has written the reference list
+   (on a long document the file saved a few seconds later had the citations and NO list, and a
+   reference-cutting invariant cannot see an absent list). After the macro `cwyw_update.py` waits
+   until the `EN.REFLIST` field exists and the field count has stopped changing, saves, and
+   re-reads the saved file; a list that never appears is **exit 5**. `--no-wait-bibliography`
+   restores the old fixed 3 s pause, `--bib-timeout N` bounds the wait. There is nothing to run
+   afterwards. Tests: `"$PY" tests/test_cwyw_wait.py` (scripted fake document and clock).
 
 The reader underneath, `en_fields.py`, is the documented answer to "a flat begin/end parser
 mis-pairs the nested field": it walks the XML with a field stack, decodes inline payloads and
 the nested `EN.CITE.DATA` fldData (plain base64 of UTF-8 `<EndNote>` XML, no compression), reads
 `{...#N}` markers at their position in the paragraph, and flags `<w:del>`/`<w:ins>`.
-Tests: `"$PY" tests/test_cwyw_guard.py` (synthetic SHIFT / RESURRECTION / merge / husk cases).
+The same walk also reads Zotero and Mendeley citations into the same cite shape (every cite
+carries a manager-neutral `key`, every citation a `manager`); `cwyw_guard.py` looks only at the
+EndNote ones (`references/zotero-mendeley-csl.md`). A payload is decoded as UTF-8, or as UTF-16LE
+when its second byte is NUL (both occur).
+Tests: `"$PY" tests/test_cwyw_guard.py` (synthetic SHIFT / RESURRECTION / merge / husk / marker
+switch cases).
 
 ## A tracked-DELETED citation field does NOT survive CWYW
 

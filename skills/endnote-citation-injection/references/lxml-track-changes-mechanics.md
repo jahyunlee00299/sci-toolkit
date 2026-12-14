@@ -64,7 +64,7 @@ Note: deletion uses `<w:delText>`, insertion uses `<w:t>`. ID must be unique per
 
 ## Apply incrementally per find_text group
 
-Same substring may appear multiple times in same paragraph (e.g., `(Liu et al., 2019)` appearing twice). Loop within paragraph:
+Same substring may appear multiple times in same paragraph (e.g., `(Author A et al., 2019)` appearing twice). Loop within paragraph:
 ```python
 for find_text, ops in op_groups.items():
     found_count = 0

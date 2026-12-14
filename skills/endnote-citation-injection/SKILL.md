@@ -1,6 +1,6 @@
 ---
 name: endnote-citation-injection
-description: EndNote 2025 library and its Word citations. INJECT - turn (Author, Year) citations into {Author, Year #RecNum} via Track Changes, with DOI verification, hallucination checks and rule-checked inserts (en_insert.py). REPAIR - fix library records that render wrongly (merged or garbled authors, wrong reference type, broken journal names) with safe_refs_update.py, never a hand-written UPDATE. ADD records with en_insert.py. FORMAT - guarded CWYW (cwyw_update.py) and .ens output styles read and edited with ens_style.py. Use when a thesis or manuscript draft has parenthetical citations to convert to EndNote form, or when an EndNote bibliography renders wrongly.
+description: EndNote 2025 library and its Word citations. INJECT - turn (Author, Year) citations into {Author, Year #RecNum} via Track Changes, with DOI verification, hallucination checks and rule-checked inserts (en_insert.py). REPAIR - fix library records that render wrongly (merged or garbled authors, wrong reference type, broken journal names) with safe_refs_update.py, never a hand-written UPDATE. ADD records with en_insert.py. FORMAT - guarded CWYW (cwyw_update.py) and .ens output styles read and edited with ens_style.py; Zotero/Mendeley citation guards and CSL style lint. Use when a thesis or manuscript draft has parenthetical citations to convert to EndNote form, or when an EndNote bibliography renders wrongly.
 ---
 
 # EndNote Citation Injection
@@ -51,18 +51,33 @@ break nothing; the formatted state is only produced once, where it can be audite
 - **Same surname, different year is a trap** - a wrong id resolves silently to a different paper. Confirm id, year AND title together, never surname + year from memory.
 - **Corporate author = the record's exact author string** (`FAO`, not `Food and Agriculture Organization`; see Phase 6 "Author normalization"). A long-form record stops `{Author, Year #N}` from resolving and prints as the wrong name.
 - A marker whose id has no row in `refs` is an orphan (Phase 6.1). While it is still an unformatted marker, correcting the brace text IS the repair; field re-linking is only for already-formatted fields.
+- **Manuscript open in Word = insert the marker in that session**: attach via COM and insert it as a tracked change right after the neighbouring field. Do not edit the file on disk behind Word, and do not ask the author to close it.
+- **A name typed in prose beside a live citation field prints twice** (`because Roe et al. (Roe et al., 2025) also start`). Never move the field (each moved field adds a rebuild and a CWYW debt): replace only the plain name run, fix the verb agreement, leave narrative mentions that have no field. Replace inside the single run that holds the text and prove the field untouched (fldChar and instrText counts unchanged, 0 new markers).
+
+## Modes
+
+| mode | when | entry command |
+| --- | --- | --- |
+| INJECT | (Author, Year) citations in a docx become `{Author, Year #RecNum}` as Track Changes, DOIs dual-verified | multi-agent pipeline, Phases 0-10 below, inserts through `en_insert.py` |
+| REPAIR | an existing record renders wrongly (merged authors, wrong type, broken journal name, title italics/superscripts) | `"$PY" safe_refs_update.py --spec fix.json`, then `--apply`; term-list rows: `jterms_update.py --spec terms.json` |
+| ADD | new records that have no DOI match in the library | `"$PY" en_insert.py --spec new_refs.json`, then `--apply --json ids.json` |
+| FORMAT | the single pre-submission "Update Citations and Bibliography"; `.ens` and CSL styles | `"$PY" cwyw_update.py manuscript.docx`; `"$PY" ens_style.py templates STYLE.ens --type "Journal Article"` |
 
 ## Tools in this skill
 
 | script | job |
 | --- | --- |
 | `en_insert.py` | add records (validated spec, rehearsal on a copy, backup, verification) |
-| `safe_refs_update.py` | edit existing records (rehearse, back up, verify, auto-restore) |
-| `cwyw_update.py` + `cwyw_guard.py` + `en_fields.py` | the one guarded Update Citations run |
+| `safe_refs_update.py` + `text_styles.py` | edit existing records, including title italics/superscripts (rehearse, back up, verify, auto-restore) |
+| `jterms_update.py` | add or complete Journals term-list rows (same guarded pipeline) |
+| `cwyw_update.py` + `cwyw_guard.py` + `en_fields.py` + `cite_core.py` | the one guarded Update Citations run (precheck, unhusk, verify, bibliography wait) |
+| `csl_guard.py` + `csl_fields.py`, `csl_style.py` | Zotero/Mendeley refresh guard (fixtures only), CSL style lint/render/diff (`references/zotero-mendeley-csl.md`) |
 | `endnote_library_audit.py` | read-only author-notation and DOI audit of the whole library (`references/library-audit-and-ens-styles.md`) |
-| `ens_style.py` | read and edit `.ens` output styles (`references/library-audit-and-ens-styles.md`) |
+| `ens_style.py` | read and edit `.ens` output styles, incl. whole templates and page-number format (`references/library-audit-and-ens-styles.md`) |
 | `en_reftypes.py`, `en_journal.py`, `en_make_sort_key.py`, `enci_base_collation.py` | support modules (type by name, journal normalization, sort key, collation) |
 | `../manuscript-pipeline/scripts/endnote_biblio_check.py` | post-render QC gate on a docx |
+
+Library organization (one master, labels, groups, backups, sharing): `references/library-organization.md`.
 
 Tests run on synthetic data and skip cleanly when no EndNote library or install is present:
 `for t in tests/test_*.py; do "$PY" "$t"; done`.
@@ -118,16 +133,16 @@ Before any edit:
    ```bash
    cp "$ENDNOTE_DATA/sdb/sdb.eni" "$ENDNOTE_DATA/sdb/sdb.eni.refs-backup-<YYYYMMDD>"
    ```
-   Where `$ENDNOTE_DATA = ~/Documents/My EndNote Library_2025.Data/`
+   Where `$ENDNOTE_DATA = ~/Documents/Example Library.Data/`
 
    **Read the library ONLY through `$ENDNOTE_DATA/sdb/sdb.eni`. The sibling
-   `My EndNote Library_2025.enl` is a stale snapshot and querying it produces false "not in the
+   `Example Library.enl` is a stale snapshot and querying it produces false "not in the
    library" answers.** Measured: the `.enl` was a copy whose highest record id was far below the
    live file's, so a lookup reported a paper absent that the live `sdb.eni` held, and the false
    verdict was relayed before it was caught. A wrong absence verdict is expensive: it sends the
    next step off to re-import a reference that already exists. Copy `sdb.eni` to a scratch path
    and open the copy read-only (`file:...?mode=ro`); never read or write the live file in place.
-   A read-only query is also the fastest way to resolve "which Chen 2021 is this?": list every
+   A read-only query is also the fastest way to resolve "which Author 2021 is this?": list every
    candidate with id, authors, title and DOI before judging.
 3. Working dir: `~/AppData/Local/Temp/refs_work/` (Windows) — short path, no OneDrive sync
 4. Copy both target docx files to working dir as `v2.docx` (body target) and `v2_refs.docx` (refs source)
@@ -257,12 +272,12 @@ AFTER-UPDATE trigger that needs the real collation and can corrupt the sort inde
 ```
 
 Spec, allow-listed columns, tests and the `jterms` term-list exception:
-`references/endnote-sqlite-update-rules.md`. Wrong reference types are fixed the same way.
+`references/endnote-sqlite-update-rules.md`. Wrong reference types and title italics/superscripts (`text_styles`) are fixed the same way.
 
 ### Running Update Citations: `cwyw_update.py`
 
 Only step 4 of the pre-submission sequence above. It is guarded by default (precheck, unhusk,
-verify with exit 4 on a shifted or resurrected citation). The measured failure modes, the
+verify with exit 4 on a shifted or resurrected citation, bibliography wait with exit 5). The measured failure modes, the
 untracked-delete route for replacing a citation, and the benign `empty_field_result` artifact:
 `references/cwyw-update-and-failure-modes.md`.
 
@@ -356,8 +371,8 @@ Worked example of the note (`endnote_injection_<project>.md`): `references/memor
 
 ## Reference Run
 
-Validated end-to-end (thesis-review .docx): 34 candidate refs → 33 INSERT-ed (1 dropped) → 34
-transformations, a contiguous block of new record ids, zero corruption, in-place overwrite.
+Validated end-to-end (a review-style .docx): about 30 candidate refs → all but one INSERT-ed, one rewrite per citation group,
+a contiguous block of new record ids, zero corruption, in-place overwrite.
 
 ---
 

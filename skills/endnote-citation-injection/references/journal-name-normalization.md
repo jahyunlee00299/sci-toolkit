@@ -19,7 +19,7 @@ and the frozen-`fldData` problem that survives a normal Update Citations.
    - For journals missing from `Chemical.txt` (newer titles like *Green Chem.*, *ACS Sustainable Chem. Eng.*), look up the CASSI abbreviation at https://cassi.cas.org and add via "New Term".
 3. **Never rely on the raw source string being RSC-correct.** The term-list layer is what guarantees consistency; the DB field just needs the clean full name that matches a term-list "Full Name" entry.
 
-**Term list hygiene — duplicates are the #1 cause of "abbreviation just doesn't apply" (260715 finding):**
+**Term list hygiene — duplicates are the #1 cause of "abbreviation just doesn't apply":**
 - **No duplicate term rows for the same journal.** Importing `Chemical.txt` (or any RIS/term-list
   import) merges with the library's existing Journals term list rather than replacing it — if the
   library already had a manually-added row for a journal (e.g. from an earlier RIS import), the
@@ -46,7 +46,7 @@ and the frozen-`fldData` problem that survives a normal Update Citations.
   session. Don't conclude the term list was wiped/corrupted from this message alone; restart first
   and re-check before treating it as data loss.
 
-## ⚠️ Frozen-abbreviation problem: term-list import + Update Citations is NOT always enough (260715 finding)
+## ⚠️ Frozen-abbreviation problem: term-list import + Update Citations is NOT always enough
 
 Each in-text/bibliography citation's rendered text is stored as **`fldData` (a frozen snapshot)**
 inside the docx field, captured at the moment the citation was last formatted. Importing the
@@ -67,8 +67,8 @@ full names / inconsistent abbreviations — those are the frozen ones.
    `fldData` snapshot from scratch against the *current* term list + style. This is the only way
    to guarantee no citation is silently exempt from the abbreviation pass.
 4. Re-run `endnote_biblio_check.py` (`check_non_cassi_journal`) after this round-trip to confirm
-   the frozen entries are gone — do not assume "I ran Update, so it must be fixed" (see C-40:
-   this is exactly a "distrust self-report, re-parse ground truth" case).
+   the frozen entries are gone — do not assume "I ran Update, so it must be fixed" (this is exactly a "distrust
+   the self-report, re-parse ground truth" case).
 
 Do this Unformatted→Formatted round-trip **any time** the term list is imported/edited, the
 style's Journal Name Format is changed, or `secondary_title` values are corrected on existing

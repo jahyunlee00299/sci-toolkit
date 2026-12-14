@@ -1,7 +1,7 @@
 """
 ens_style.py — read, inspect and edit EndNote output styles (.ens) without the GUI.
 
-Format (reverse-engineered 261023; byte-exact round trip on all 503 styles shipped with
+Format (reverse-engineered; byte-exact round trip on every style shipped with
 EndNote 2025, see tests/test_ens_style.py). PRONOM fmt/324 names the signature; the old
 Zotero.ENConverter was the only prior parser and documented none of the layout.
 
@@ -25,7 +25,11 @@ Known tags (from the GUI panels they reproduce; anything else is kept verbatim):
          1023       templates: 10a0 per type {10a1 type code, 10a2 > 1090 element
                     {1091 field id (RefTypeTable numbering), 1092/0012 style bits
                     (1 bold, 2 italic — verified on rendered output), 1094 prefix, 1095 suffix}}
-    1003-100a      other panels (citations, footnotes, ...): parsed and preserved, not yet named
+    1005       page-number format (int; rendered: 1 = first page only, 3 and 0 = full range)
+    1006/1060   journal-name format (int; 0 = full names, 2 = abbreviation in an abbreviating style)
+    1024       bibliography numbering: one element, field 16385, prefix '[' suffix ']' + tab
+    1003-100a  the other panels (citations, footnotes, ...): parsed and preserved, not yet named
+               (1003 citation templates and author lists, 1004 footnotes, 1007 anonymous works, ...)
     rich text      0020 text + 0021 runs; run 0022 {0023 start offset, 0026 style bits}
 
 Editing goes through Node objects and `dump()`; the tree keeps unknown records and their
@@ -36,6 +40,7 @@ order, so an untouched file re-serialises to identical bytes.
     python ens_style.py strings "Style.ens"                 # every text value with its path
     python ens_style.py templates "Style.ens" [--type "Journal Article"]
     python ens_style.py set-template "In.ens" "Out.ens" --type "Journal Article" --field 7 --bits 0
+    python ens_style.py put-template "In.ens" "Out.ens" --type "Web Page" --spec spec.json
     python ens_style.py replace "In.ens" "Out.ens" --path 1002/1021/1075/1081 --text ", et al"
 
 Output always goes to a NEW file (put it in Documents\\EndNote\\Styles under a new name); the
@@ -208,7 +213,8 @@ def _txt(n, tag):
     return c.text if c is not None else None
 
 
-STYLE_BITS = {1: "bold", 2: "italic"}   # verified 261023 against a CWYW-rendered bibliography
+ACCESS_DATE_ID = 51   # "Access Date": not listed for Web Page in RefTypeTable, but a template using it renders (probe)
+STYLE_BITS = {1: "bold", 2: "italic"}   # verified against a CWYW-rendered bibliography
 
 
 def bibliography_templates(root):
@@ -238,7 +244,7 @@ def render_template(elems, field_names):
         if e["field"] == 0:          # closing element of every template; meaning unverified
             out.append("%s<end>%s" % (e["prefix"], e["suffix"]))
             continue
-        name = field_names.get(e["field"], "field#%s" % e["field"])
+        name = field_names.get(e["field"]) or ("Access Date" if e["field"] == ACCESS_DATE_ID else "field#%s" % e["field"])
         bits = e["bits"] or 0
         if bits & 2:
             name = "*%s*" % name
@@ -261,6 +267,51 @@ def set_text(node, text):
         raise FormatError("text %r carries formatting runs at offsets %s; a length change would "
                           "misplace them — edit in the EndNote GUI or keep the length" % (target.value, inner))
     target.value = text
+
+
+def new_text(tag, text):
+    """A rich-text node the way the GUI writes it: 0020 text, plus an empty 0021 run list
+    when the text is not empty (measured on shipped styles: an empty value has no 0021)."""
+    kids = [Node(0x0020, STRING, text)]
+    if text:
+        kids.append(Node(0x0021, CONTAINER))
+    return Node(tag, CONTAINER, children=kids)
+
+
+def new_element(field, prefix="", suffix="", bits=0, flag=0):
+    """One template element (1090). `field` 0 is the separator element (shown as <end>);
+    `flag` is 1093, copied from the shipped style being imitated (meaning not named)."""
+    return Node(0x1090, CONTAINER, children=[
+        Node(0x1091, INTEGER, field),
+        Node(0x1092, CONTAINER, children=[Node(0x0010, INTEGER, 1), Node(0x0011, INTEGER, 0),
+                                          Node(0x0012, INTEGER, bits)]),
+        Node(0x1093, INTEGER, flag),
+        new_text(0x1094, prefix), new_text(0x1095, suffix),
+        Node(0x1096, CONTAINER), Node(0x1097, CONTAINER)])
+
+
+def put_template(root, type_code, elements):
+    """Replace (or insert, keeping the shipped styles' ascending type order) the bibliography
+    template of one reference type. `elements` = [{field, prefix, suffix, bits?, flag?}]."""
+    bib = root.find(0x1000, 0x1002, 0x1023)
+    if bib is None:
+        raise FormatError("style has no bibliography templates (1002/1023)")
+    fresh = Node(0x10A0, CONTAINER, children=[
+        Node(0x10A1, INTEGER, type_code),
+        Node(0x10A2, CONTAINER, children=[
+            new_element(e["field"], e.get("prefix", ""), e.get("suffix", ""), e.get("bits", 0), e.get("flag", 0))
+            for e in elements])])
+    for i, t in enumerate(bib.children):
+        if t.tag == 0x10A0 and t.find(0x10A1) is not None:
+            code = t.find(0x10A1).value
+            if code == type_code:
+                bib.children[i] = fresh
+                return "replaced"
+            if code > type_code:
+                bib.children.insert(i, fresh)
+                return "inserted"
+    bib.children.append(fresh)
+    return "inserted"
 
 
 def strings(root):
@@ -319,6 +370,11 @@ def main(argv=None):
     p = sub.add_parser("replace", help="set the first node at a hex tag path")
     p.add_argument("ens"); p.add_argument("out")
     p.add_argument("--path", required=True); p.add_argument("--text"); p.add_argument("--int", type=int)
+    p = sub.add_parser("put-template", help="replace or add a whole bibliography template from a JSON spec")
+    p.add_argument("ens"); p.add_argument("out")
+    p.add_argument("--type", required=True, help="reference type name, e.g. 'Web Page'")
+    p.add_argument("--spec", required=True,
+                   help="JSON list of {field, prefix, suffix, bits?, flag?}; field 0 = separator (<end>)")
     p = sub.add_parser("set-template", help="edit one field of one bibliography template")
     p.add_argument("ens"); p.add_argument("out")
     p.add_argument("--type", required=True, help="reference type name, e.g. 'Journal Article'")
@@ -369,6 +425,17 @@ def main(argv=None):
                 set_text(node, args.text)
             else:
                 raise FormatError("give --text or --int")
+        elif args.cmd == "put-template":
+            import json
+            code = en_reftypes.code_for(args.type, types)
+            with open(args.spec, encoding="utf-8") as fh:
+                spec = json.load(fh)
+            valid = en_reftypes.fields().get(code, {})
+            for el in spec:
+                if el["field"] not in (0, ACCESS_DATE_ID) and el["field"] not in valid:
+                    raise FormatError("field %s is not a %s field (valid: %s)" % (
+                        el["field"], args.type, ", ".join("%d %s" % kv for kv in sorted(valid.items()))))
+            print(put_template(root, code, spec), args.type)
         else:
             code = en_reftypes.code_for(args.type, types)
             e = _template_node(root, code, args.field)
@@ -386,7 +453,7 @@ def main(argv=None):
     save(root, args.out)
     load(args.out)                                    # the written file must parse back
     print("written %s" % args.out)
-    if args.cmd == "set-template":
+    if args.cmd in ("set-template", "put-template"):
         for c, elems in bibliography_templates(load(args.out)):
             if c == code:
                 print("  now: %s" % render_template(elems, en_reftypes.fields().get(code, {})))

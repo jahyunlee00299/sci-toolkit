@@ -2,7 +2,7 @@
 en_insert.py — the one supported way to ADD records to an EndNote 2025 library from Python.
 
 Every INSERT incident this skill has recorded came from a field written without a rule:
-reference_type left at a default (260714: 33 Bill + 2 Generic), authors joined with \\n
+reference_type left at a default (an earlier run produced many Bill and Generic records), authors joined with \\n
 (bibliography folds them into one name), a raw PubMed journal string (no abbreviation),
 a DOI already in the library (duplicate record). This tool makes each of those a refusal
 instead of a post-hoc audit finding, then reuses safe_refs_update.py's rehearse-then-apply

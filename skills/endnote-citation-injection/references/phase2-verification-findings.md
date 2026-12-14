@@ -1,6 +1,6 @@
 # Phase 2 — Dual DOI verification common findings
 
-Measured distribution from a real thesis review run (34 refs), useful for calibrating how much
+Typical distribution from a review run of a few dozen refs, useful for calibrating how much
 of a batch will typically need Phase 3 hallucination recovery:
 
 - Hallucinated DOI (resolves to wrong paper): ~10% of refs

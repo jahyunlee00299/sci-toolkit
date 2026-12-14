@@ -24,7 +24,7 @@ library. Apply fixes with `safe_refs_update.py`.
 
 Two caller traps, both caught by running the tool rather than reading it:
 `_crossref_check(ctx_surnames=...)` needs a **set of LOWERCASED** surnames (a list raises
-TypeError; mixed case flagged 9 of 9 correct DOIs as `mismatch_weak`), and `sqlite3.connect` is
+TypeError; mixed case flags correct DOIs as `mismatch_weak`), and `sqlite3.connect` is
 lazy, so a file that is not a database opens cleanly and fails on the first query: wrap the query
 or a blind run exits 1 and reads as "findings to review".
 
@@ -50,3 +50,33 @@ small, named variant. Limits: only the bibliography section (1002) is named; oth
 preserved byte-for-byte but not interpreted; a text edit that changes length over an inner
 formatting run is refused. Select the new style in a document, then run `cwyw_update.py`
 (guarded). Tests: `tests/test_ens_style.py`.
+
+### Whole templates and the page-number format
+
+```bash
+"$PY" ens_style.py put-template IN.ens OUT.ens --type "Web Page" --spec web.json
+#   web.json: [{"field": 2, "suffix": ", "}, {"field": 4}, {"field": 20, "prefix": ". "}, ...]
+"$PY" ens_style.py replace IN.ens OUT.ens --path 1005 --int 3      # page-number format
+```
+
+- A **template element** carries its OWN punctuation: a field that is empty in a record drops its
+  prefix and suffix (probed with a style that labelled every field and rendered it through CWYW).
+  So write `{"field": 43, "prefix": ". https://doi.org/"}` and an absent DOI prints nothing.
+  Field `0` is the closing/separator element (`<end>` in the notation). Field ids are the
+  per-type ids of `RefTypeTable.xml` (`ens_style.py templates` prints the names); `put-template`
+  refuses a field the type does not have. **51 (Access Date) renders for a Web Page although the
+  type table does not list it**; without it a stored access date is never printed. It prints as
+  stored (`2025-01-15`); a Last Update Date (17) is mangled (hyphens become en dashes), so do
+  not print it.
+- Built templates are byte-identical to the GUI's: rebuilding every plain shipped template with
+  `new_element` re-dumps every shipped style unchanged (`tests/test_ens_style.py`).
+- A reference type the style has no template for falls back to the **Generic** template (which is
+  why Web Page / Report / Patent entries can print no title). Add the type's own template.
+- **Page-number format = top-level integer tag `1005`.** Evidence: the physics styles that cite a
+  first page only are `1`; setting `3` and `0` rendered `669-677` for a record stored as `669-677`
+  where `1` had printed `669`. `3` (EndNote's default for new styles) and `0` were
+  indistinguishable on records with no abbreviated range. `5` (Chicago styles) and `2` (Annual
+  Reviews type) are inferred from the style families, not rendered.
+- `1006`/`1060` hold the journal-name format (`0` = full names, `2` = abbreviation); `1024` holds
+  the bibliography numbering (`[` `]` + tab, field 16385). The meaning of element tag `1093`
+  (0/1) is not located: copy it from a shipped style that has the same element.

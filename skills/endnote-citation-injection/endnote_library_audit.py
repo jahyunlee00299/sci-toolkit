@@ -1,6 +1,6 @@
 """Library-side quality audit for an EndNote library: author-name notation and DOI accuracy.
 
-WHY THIS EXISTS (the delta over what already shipped, measured 261002)
+WHY THIS EXISTS (the delta over what already shipped)
 ----------------------------------------------------------------------
 `manuscript-pipeline/scripts/reference_validator.py` already covers two neighboring jobs and
 this tool deliberately does NOT redo them:
@@ -12,7 +12,7 @@ this tool deliberately does NOT redo them:
 
 Two gaps follow from that shape:
   1. The DOI pass is DOCX-DRIVEN. A record whose DOI is wrong but which no manuscript currently
-     cites is never checked -- and an uncited record today is a citation tomorrow. 261002: the
+     cites is never checked -- and an uncited record today is a citation tomorrow. The
      library held 475 records, 161 referenced, so 314 DOIs had never been verified by anything.
   2. The author pass detects one defect class. Measured on the same library: a `\\n` separator
      renders the whole author list as one name (silently -- EndNote's UI shows \\r and \\n
@@ -55,7 +55,7 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
-DEFAULT_DB = Path.home() / 'Documents/My EndNote Library_2025.Data/sdb/sdb.eni'
+DEFAULT_DB = Path.home() / 'Documents/Example Library.Data/sdb/sdb.eni'
 CACHE = Path.home() / '.cache' / 'sci-toolkit' / 'endnote_doi_cache.json'
 
 
@@ -101,8 +101,8 @@ JOURNAL_TYPES = {0}          # stock EndNote 2025 RefTypeTable.xml: 0 = Journal 
 DOI_RE = re.compile(r'^10\.\d{4,9}/\S+$')
 
 # Registrars whose DOIs are NOT in CrossRef, so a CrossRef miss says nothing about validity.
-# 261002: arXiv mints DataCite DOIs under the 10.48550 prefix. Three NeurIPS preprints
-# (three records of one library) were reported D2_unresolvable purely
+# arXiv mints DataCite DOIs under the 10.48550 prefix. arXiv preprints
+# would be reported D2_unresolvable purely
 # because api.crossref.org does not hold them. Their DOIs are fine.
 NON_CROSSREF_PREFIXES = ('10.48550/',)      # arXiv (DataCite)
 CORPORATE_HINT = re.compile(
@@ -114,7 +114,7 @@ CORPORATE_HINT = re.compile(
 def is_organisation(name: str) -> bool:
     """An organization author legitimately has no comma and no given name.
 
-    A 2026-10 run: A6 first fired on IPCC, JECFA and a company name, all of which are CORRECT as
+    In practice, A6 can fire on IPCC, WHO or a company name, all of which are CORRECT as
     stored -- EndNote resolves {IPCC, 2023 #N} from exactly that short form, and forcing a
     comma into them would break the citation key. So a single token, an all-caps acronym, or a
     corporate keyword counts as an organization rather than a swallowed given name.
@@ -124,7 +124,7 @@ def is_organisation(name: str) -> bool:
         return False
     if CORPORATE_HINT.search(n):
         return True
-    if ' ' not in n:                       # IPCC, JECFA, Bonumose
+    if ' ' not in n:                       # IPCC, WHO, Examplecorp
         return True
     letters = [c for c in n if c.isalpha()]
     if letters and sum(c.isupper() for c in letters) / len(letters) > 0.7:
@@ -152,7 +152,7 @@ def surname(a: str) -> str:
 def simple(name: str) -> str:
     """Compare surnames without being defeated by punctuation or diacritics.
 
-    A 2026-10 run: "Sobol" vs CrossRef's "Sobol′" (U+2032 prime) and "Christ" vs "N. Christ" both read
+    In practice, "Sobol" vs CrossRef's "Sobol′" (U+2032 prime) and "Christ" vs "N. Christ" both read
     as mismatches before this. Strip accents, drop everything that is not a letter, casefold.
     """
     s = unicodedata.normalize('NFKD', name or '')
@@ -191,7 +191,7 @@ def audit_authors(rows):
 
         parts = authors_of(a)
         # A5 malformed initial -- a lowercase letter where an initial belongs ("S. i." for
-        # "S.-I."). A 2026-10 run: this started life as a "mixed initials vs full names in one record"
+        # "S.-I."). In practice, this started life as a "mixed initials vs full names in one record"
         # check and was too noisy to keep: one record stores five full given names plus one author the
         # publisher printed as an initial, which is correct, not a defect. Publishers genuinely
         # mix the two. The lowercase-initial malformation is the part that is always wrong.
@@ -204,9 +204,9 @@ def audit_authors(rows):
         #
         # The comma is what EndNote uses to decide where a surname ends. A multi-word author with
         # NO comma gets split on the last space, so "U.S. Food and Drug Administration" is read
-        # as surname "Administration" -- which is exactly why one manuscript printed
-        # "(Administration, 2001)". A single token has no space to split on, so IPCC / JECFA /
-        # Bonumose are correct as stored and must not be flagged.
+        # as surname "Administration" -- which is exactly how a manuscript ends up printing
+        # "(Administration, 2001)". A single token has no space to split on, so IPCC / WHO /
+        # Examplecorp are correct as stored and must not be flagged.
         #
         # Two earlier versions of this check were both wrong and the data said so:
         #   * "any long corporate name" flagged "Food and Agriculture Organization of the
@@ -261,7 +261,7 @@ def datacite_ok(doi: str) -> bool:
 def save_cache(cache):
     """Atomic write: a kill DURING the write must not leave a truncated cache behind.
 
-    A 2026-10 run: the first version saved the cache once, after the whole DOI pass. A full run was
+    In practice, the first version saved the cache once, after the whole DOI pass. A full run was
     killed partway (the host ran low on memory while the session was idle) and every verdict
     except the 12 already on disk was lost -- roughly 300 CrossRef + OpenAlex calls thrown away.
     Writing to a sibling temp file and os.replace() makes the swap atomic on Windows and POSIX,
@@ -308,10 +308,10 @@ def audit_dois_real(recs, offline, limit, cache):
             if limit is not None and checked >= limit:
                 continue
             checked += 1
-            # _crossref_check's contract, learned the hard way 261002: ctx_surnames must be a
+            # _crossref_check's contract, learned the hard way: ctx_surnames must be a
             # SET (it intersects, so a list raises TypeError) of LOWERCASED surnames (it
             # lowercases only the CrossRef side, so mixed case makes every record look like
-            # 'mismatch_weak' -- 9 of 9 correct DOIs were flagged before this line was fixed).
+            # 'mismatch_weak' -- every correct DOI is flagged without this line).
             sur = {surname(a).lower() for a in authors_of(r['author'])[:3] if surname(a)}
             yrs = {str(r['year'])} if str(r['year']).isdigit() else set()
             cr = (_crossref_check(doi, EMAIL, ctx_surnames=sur, ctx_years=yrs)
@@ -332,14 +332,13 @@ def audit_dois_real(recs, offline, limit, cache):
         # CrossRef answers ONE question here: does the DOI resolve. Author/year judgement is
         # taken from OpenAlex, which returns them as structured fields.
         #
-        # A 2026-10 run: letting _crossref_check decide the context produced 16 'mismatch_weak'
-        # findings whose titles all matched, i.e. zero real mis-citations. Its author test is
+        # In practice, letting _crossref_check decide the context produces many 'mismatch_weak'
+        # findings whose titles all match, i.e. no real mis-citations. Its author test is
         # `ctx_surnames & cr_families`, which cannot work when CrossRef holds NO author list at
         # all -- true for institutional reports (FAO, EFSA) -- nor when
         # CrossRef stores initials inside `family` ("N. Christ") or a prime ("Sobol′"), nor for
         # a corporate author whose counterpart is the full 100-name drafting team (IPCC).
-        # Its year test is exact equality, so the routine online-first/issue-year split (ten of
-        # the sixteen) read as a mismatch too.
+        # Its year test is exact equality, so the routine online-first/issue-year split reads as a mismatch too.
         if 'not_found' in st or '404' in st or st == 'missing':
             out.append((rid, 'D2_unresolvable', doi[:60]))
             continue
@@ -389,7 +388,7 @@ def main():
         return 2
 
     # sqlite3.connect is lazy: a file that is not a database opens fine and fails on the FIRST
-    # QUERY. 261002 refutation: a junk file exited 1 ("findings to review") instead of 2, which
+    # QUERY. A refutation run showed a junk file exited 1 ("findings to review") instead of 2, which
     # is the one outcome this contract must never produce -- a blind run read as a pass.
     try:
         rows = con.execute(

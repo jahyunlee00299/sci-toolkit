@@ -6,11 +6,11 @@ INSTALLATION (not per library) in ``%APPDATA%\\EndNote\\RefTypeTable.xml``:
 
     <RefTypes version="22"><RefType id="0" name="Journal Article"> ... <RefType id="17" name="Bill">
 
-Measured 261023: the library's own ``misc`` table holds no type table, and the XML agrees
+Measured: the library's own ``misc`` table holds no type table, and the XML agrees
 with every code the live library uses (0 Journal Article, 1 Book, 3 Conference Proceedings,
 7 Book Section, 10 Report, 12 Audiovisual Material, 15 Patent, 16 Web Page, 31 Generic).
 Code 17 is **Bill** — the "default to 17" advice that used to sit in SKILL.md is exactly how
-the 260714 incident created 33 Bill-template records. Never pick a code by number; resolve it
+an earlier incident created many Bill-template records. Never pick a code by number; resolve it
 from the name with this module.
 
 ``RefTypeX`` entries are types the user has hidden; they are still valid codes.
@@ -22,7 +22,7 @@ import re
 DEFAULT_TABLE = os.path.join(os.environ.get("APPDATA", ""), "EndNote", "RefTypeTable.xml")
 
 # Codes whose template drops journal italics / volume bold. An INSERT that lands here is
-# almost always a missing type, never an intended one (260714: 33 Bill + 2 Generic).
+# almost always a missing type, never an intended one (an earlier run produced many Bill and Generic records).
 SUSPECT_NAMES = {"Bill", "Generic"}
 
 

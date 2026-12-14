@@ -53,7 +53,7 @@ VALUES (?, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
 ⚠️ **Critical**: EndNote uses `\r` (CR, 0x0D) as the author separator, NOT `\n` (LF, 0x0A). Using `\n` causes the bibliography output to LOSE author separators entirely — the result is broken text like "Krause-Jensen, D. D., C. M." instead of "Krause-Jensen, D.; Duarte, C. M.". This is the most easily-missed pitfall: the DB save succeeds, the EndNote UI displays authors correctly (since both \r and \n look identical there), but **bibliography rendering fails silently**.
 
-How to verify: query an existing pre-existing working ref (e.g., id < 100) and confirm `\r` separators. Our pre-existing refs with id 450–600 show `\r`; only newer refs (e.g., id 735) imported via certain RIS workflows show `\n` and exhibit the same bug.
+How to verify: query an existing pre-existing working ref (e.g., id < 100) and confirm `\r` separators. Pre-existing refs in a long-used library show `\r`; only newer refs (a recent id) imported via certain RIS workflows show `\n` and exhibit the same bug.
 
 Fix for existing records: a `safe_refs_update.py` spec with the corrected `author` list (joined
 with ``); never a bare `UPDATE ... REPLACE(author, x'0A', x'0D')` on a shared library. See

@@ -6,8 +6,8 @@ Exit: 0 all pass | 1 failure
 The round trip covers every style shipped with the local EndNote install (skipped when absent):
 an untouched parse -> dump must reproduce the file byte for byte, which is the evidence that
 the layout (record header, 0xFB padding, the container-length rule, both byte orders) is fully
-understood. The end-to-end proof that EndNote READS an edited file is recorded in SKILL.md
-(CWYW rendering with a modified style, 261023); it needs Word and is not repeated here.
+understood. The end-to-end proof that EndNote READS an edited file is recorded in references/library-audit-and-ens-styles.md
+(CWYW rendering with a modified style); it needs Word and is not repeated here.
 """
 
 import glob
@@ -84,6 +84,32 @@ check("template rendering marks bold/italic",
                           {"field": 0, "prefix": "", "suffix": ".", "bits": 0}],
                          {6: "Journal", 7: "Volume"}) == "*Journal*, **Volume**<end>.")
 
+print("template builder")
+def _style(codes):
+    root = es.Node(-1, es.CONTAINER)
+    root.value = es.MAGIC
+    top = es.Node(0x1000, es.CONTAINER, children=[es.Node(0x1002, es.CONTAINER, children=[
+        es.Node(0x1023, es.CONTAINER)])])
+    root.children = [top]
+    for c in codes:
+        es.put_template(root, c, [{"field": 2, "suffix": ", "}, {"field": 0, "prefix": "."}])
+    return root
+
+
+root = _style([0, 10, 31])
+check("put_template keeps ascending type order when inserting",
+      [c for c, _ in es.bibliography_templates(root)] == [0, 10, 31]
+      and es.put_template(root, 16, [{"field": 4}]) == "inserted"
+      and [c for c, _ in es.bibliography_templates(root)] == [0, 10, 16, 31])
+check("put_template replaces an existing type in place",
+      es.put_template(root, 10, [{"field": 4, "prefix": "T:"}]) == "replaced"
+      and dict(es.bibliography_templates(root))[10][0]["prefix"] == "T:")
+again = es.parse(es.dump(root))
+check("built templates survive dump -> parse",
+      dict(es.bibliography_templates(again))[16][0]["field"] == 4 and es.dump(again) == es.dump(root))
+check("access date renders by name where the type table lacks it",
+      es.render_template([{"field": 51, "prefix": " (accessed ", "suffix": ")", "bits": 0}], {}) == " (accessed Access Date)")
+
 print("shipped styles")
 files = sorted(glob.glob(r"C:\Program Files*\EndNote*\Styles\*.ens"))
 if not files:
@@ -100,6 +126,33 @@ else:
             bad.append("%s (%s)" % (os.path.basename(f), exc))
     check("%d/%d shipped styles round-trip byte-identical" % (len(files) - len(bad), len(files)),
           not bad, bad[:5])
+    rebuilt = same = 0
+    for f in files:
+        with open(f, "rb") as fh:
+            data = fh.read()
+        root = es.parse(data)
+        bib = root.find(0x1000, 0x1002, 0x1023)
+        if bib is None:
+            continue
+        for t in list(bib.children):
+            spec = []
+            for e in t.find(0x10A2).children:
+                kids = {c.tag: c for c in e.children}
+                plain = (len(e.children) == 7 and not kids[0x1096].children and not kids[0x1097].children
+                         and not (kids[0x1094].find(0x0021) is not None and kids[0x1094].find(0x0021).children)
+                         and not (kids[0x1095].find(0x0021) is not None and kids[0x1095].find(0x0021).children))
+                if not plain:
+                    spec = None
+                    break
+                spec.append({"field": kids[0x1091].value, "prefix": kids[0x1094].text or "",
+                             "suffix": kids[0x1095].text or "", "bits": kids[0x1092].find(0x0012).value,
+                             "flag": kids[0x1093].value})
+            if spec is not None:
+                es.put_template(root, t.find(0x10A1).value, spec)
+                rebuilt += 1
+        same += es.dump(root) == data
+    check("templates rebuilt with new_element (%d) leave every shipped style byte-identical" % rebuilt,
+          same == len([f for f in files]), "%d/%d" % (same, len(files)))
     jt = [f for f in files if os.path.basename(f) == "Numbered.ens"]
     if jt:
         root = es.load(jt[0])

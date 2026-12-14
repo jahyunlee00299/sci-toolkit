@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from en_make_sort_key import author_sort_key, en_make_sort_key  # noqa: E402
 
-DB = os.path.expanduser(r"~\Documents\My EndNote Library_2025.Data\sdb\sdb.eni")
+DB = os.path.expanduser(r"~\Documents\Example Library.Data\sdb\sdb.eni")
 
 # (author field, expected key_2, what the case pins down)
 FIXTURES = [

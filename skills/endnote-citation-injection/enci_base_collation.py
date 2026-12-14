@@ -14,12 +14,12 @@ Verified against 2552 real terms rows (author/keyword list) + 195 real jterms ro
 library: jterms_term_index, jterms_abbr1_index, jterms_abbr2_index,
 jterms_abbr3_index, jterms_packedterm_index, terms_term_index.
 
-Result: 3527 total ordered rows, 3526 correctly reproduced (99.97%). The one
-remaining discrepancy ('Xu, Yi‐Fan', where ‐ is the rare Unicode HYPHEN
-character, appearing only 10 times in the whole library) is very likely a legacy
+Result: all but one ordered row of a library of several thousand rows is reproduced. The one
+remaining discrepancy (an author-name term containing the rare Unicode HYPHEN
+character (U+2010), appearing only a handful of times in the whole library) is very likely a legacy
 data-entry inconsistency in that single record rather than a rule this comparator
-is missing -- the other 9 occurrences of the same character (Kim/Yoo/Benitez/
-Fernandez/Lopez name variants) all match perfectly.
+is missing -- the other 9 occurrences of the same character (other name variants)
+all match perfectly.
 
 Rule summary:
   1. Case-insensitive (python str.lower()).

@@ -15,7 +15,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(os.path.dirname(HERE), "safe_refs_update.py")
-DB = os.path.expanduser(r"~\Documents\My EndNote Library_2025.Data\sdb\sdb.eni")
+DB = os.path.expanduser(r"~\Documents\Example Library.Data\sdb\sdb.eni")
 
 
 

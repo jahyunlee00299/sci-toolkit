@@ -38,7 +38,7 @@ spec without a `type`.
 - **Left unset renders as Bill.** A record inserted with `reference_type` 0/NULL/omitted on an
   install where 17 is Bill, or with the "default" copied from another source, renders with the
   Bill template: journal-name italics and bold volume vanish, and the EndNote UI shows no error.
-  One run produced 33 Bill and 2 Generic records this way.
+  An earlier run produced many Bill and Generic records this way.
 - **"Default to 17 (Journal Article)" was wrong.** An older version of this skill said exactly
   that. 17 is Bill in the SQLite column; it is Journal Article only in the XML numbering.
   Following the advice created the very records it warned about.
@@ -61,6 +61,8 @@ spec without a `type`.
 3. The sort-key table `en_make_sort_key.TYPE_NAMES` must carry the name of any code you store, or
    `safe_refs_update.py` stops at the rehearsal with a sort-key mismatch (it stopped exactly this
    way for the Patent code before the live file was touched).
+   `TYPE_NAMES` already carries Statute (22) as well; add any other code the first time a record
+   of that type is stored.
 
 ## Fixing wrong types
 

@@ -22,7 +22,7 @@ import en_journal  # noqa: E402
 import en_reftypes  # noqa: E402
 from en_insert import SpecError, build_rows  # noqa: E402
 
-DB = os.path.expanduser(r"~\Documents\My EndNote Library_2025.Data\sdb\sdb.eni")
+DB = os.path.expanduser(r"~\Documents\Example Library.Data\sdb\sdb.eni")
 TYPES_XML = ('<RefTypes version="22"><RefType id="0" name="Journal Article"></RefType>'
              '<RefType id="16" name="Web Page"></RefType><RefType id="17" name="Bill"></RefType>'
              '<RefType id="31" name="Generic"></RefType><RefTypeX id="41" name="Grant"></RefTypeX>'

@@ -20,7 +20,7 @@ collation live inside EndNote.exe, so a plain `sqlite3.connect()` fails with
 `no such collation sequence: ENCIN_ko_KR`, and registering a *wrong* implementation
 silently writes sort keys that disagree with EndNote's own ordering.
 
-DERIVATION (260726)
+DERIVATION
 -------------------
 Ground truth = the 444 rows already stored in `refs_ord` of the live library. Rules were
 refined until every trigger-produced row was reproduced exactly:
@@ -32,10 +32,10 @@ refined until every trigger-produced row was reproduced exactly:
 **key_2 rules** (each verified against the stored rows):
   1. Authors are separated by ``\\r`` ONLY. A ``\\n`` is *not* a separator — EndNote then
      treats the whole string as one author, which is exactly how a mis-imported record
-     ends up rendering as "Smith, Anna MariaJones, Peter...".
+     ends up rendering as "Smith, Jane DoeRoe, John...".
   2. Per author: text before the first comma is the surname, text after it is the given
      name. With no comma at all, the LAST whitespace token is the surname and everything
-     before it supplies the initials ("Cassandra De Muynck" -> "MUYNCK CD").
+     before it supplies the initials ("Maria De Smith" -> "SMITH MD").
   3. Given names split on whitespace, ``.`` and U+2010 HYPHEN. Each piece contributes its
      first letter; non-letters are skipped ("(NDA)" -> "N").
   4. An ASCII hyphen is preserved inside the initials ("Chi-Huey" -> "C-H"). A piece that
@@ -75,12 +75,14 @@ TYPE_NAMES = {
     7: "BOOK SECTION",
     10: "REPORT",
     12: "AUDIOVISUAL MATERIAL",
-    # 15/16 were absent from the live library until 260926 (first Patent / Web Page records).
+    # 15/16 were absent from the live library until the first Patent / Web Page records appeared.
     # Code order follows EndNote's reference-type table; 10 -> "Report" and 27 -> "Equation"
     # were confirmed against rendered <ref-type name=...> in a manuscript's CWYW fields, and
     # 27 is NOT Report (that is the XML ref-type number, a different numbering).
     15: "PATENT",
     16: "WEB PAGE",
+    # 22 added for the first Statute record; name from RefTypeTable.xml.
+    22: "STATUTE",
     27: "EQUATION",
     31: "GENERIC",
 }
