@@ -16,7 +16,7 @@ Extract tables, figures, and text from research paper PDFs and Word documents (d
 
 - User wants to extract tables or figures from a research paper PDF or Word document
 - Preparing patent applications and need prior-art data
-- Literature review requiring data from published papers
+- Literature review requiring data from published papers (pull the table/figure data here instead of re-implementing extraction inside the review skill)
 - Importing graphs/charts from papers into manuscripts or presentations
 - Extracting assets from Word manuscripts (e.g., your own manuscript .docx files)
 

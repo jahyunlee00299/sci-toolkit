@@ -1,11 +1,11 @@
-e1a3ab34919c3861d146111ed754283685c34878843074a6cf09b873d7e918d1 *./.claude-plugin/plugin.json
+9670d923bde6d2d59ac2f678f36ccd81077b796c9708c9d1fc1ffd4fbbccb4d2 *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 cd09f29641dc6cf43d4114910d4db9341df3301607595be69de53e1617ab1da6 *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-1a2527ca9fff98b7ded4cf83cb3d8362d5b3faadc302fe7d61602de03a0f91d0 *./CHANGELOG.md
+3868297936f1b075624db127d96aa0efc2975a5bae1695f930b7cb9ee78f3041 *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -519,7 +519,7 @@ fb1d8cc054cb3160b40f6ec3489e87fc7a27d1a507e84ee303ad7a879ed00db5 *./skills/marki
 95e9c3ef2d7ad98ccf06e51879cd1875e8fa9ce96a66bda8fd64fe8f6d011c05 *./skills/openalex-database/references/common_queries.md
 0f6e8191c16e99517bd91b25899134280b4f5287e42ba8a926583a23dc2ccb36 *./skills/openalex-database/scripts/openalex_client.py
 84c2d5f8b0305e039bfc07a170e19868b23e0abf05172fb131696f452c3160eb *./skills/openalex-database/scripts/query_helpers.py
-c3420d69fb1932894d373762199dbf7a30767bbb073ff364a2cde756180ccf24 *./skills/paper-extract/SKILL.md
+b0691a2102fd5fd834fefb612a6e8b05f67e67a3c27fa64fc5e2d2c358fc09a7 *./skills/paper-extract/SKILL.md
 89157edd1a0396cf7c317643fc7d6f494d61b393bda898adef7ba4227dd4cb03 *./skills/paper-extract/scripts/extract_paper_assets.py
 f3c6144bb0dcd36028627feec115f18f7cdea8965291ffcd73132a615d968c3c *./skills/patent-invention-disclosure/SKILL.md
 a65a8b698d3fa68b6464f4233f3fa25c2ad6f66f7456b96138aebf4b0b1a9f04 *./skills/patent-invention-disclosure/references/citation_repositioning.md

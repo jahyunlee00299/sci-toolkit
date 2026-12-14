@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.183] — 2026-12-15
+
+- paper-extract: note reuse from literature reviews
+
 ## [1.2.182] — 2026-12-15
 
 - generate-image: read the key from the environment first, handle HTTP 402
