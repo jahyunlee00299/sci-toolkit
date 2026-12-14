@@ -17,7 +17,7 @@ never naming the connector — is what steers an agent toward whatever tool it
 already has, which is MCP.
 
 A second blind spot surfaced in the same pass. `test_skill_references.py` was
-extended on 260807 to look at documents **outside** skills/, but the reverse
+extended on 2026-08-07 to look at documents **outside** skills/, but the reverse
 case — a document **inside** skills/ pointing at a skill that isn't actually
 shipped — still had nobody looking at it. A dead skill reference is itself
 another trigger for the same fallback.

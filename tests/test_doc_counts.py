@@ -134,7 +134,7 @@ def main() -> int:
     # Only look at actual execution points. Treating this as a plain
     # substring search over the whole source would let **writing the name
     # in a comment on one line** pass the check — a gate that's green while
-    # the test itself runs nowhere, approved by the gate (measured 260807).
+    # the test itself runs nowhere, approved by the gate (measured 2026-08-07).
     # So only a string literal that appears as `"tests/....py"` counts as
     # an execution path: both SELF_TEST_SCRIPTS entries and
     # _run_test_script() calls take this form.

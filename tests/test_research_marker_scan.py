@@ -17,7 +17,7 @@ Two MUST_FLAG contracts run here:
   · synthetic — config/research_markers.example.json, always present, proves
     the loader and the scan mechanics on invented names;
   · real — the "must_flag" list in the local marker file
-    (config/research_markers.local.json, gitignored since 260925 because this
+    (config/research_markers.local.json, gitignored since 2026-09-25 because this
     repo is public and the list names the unpublished work). Every string
     there was **actually found in the distribution**. Delete or weaken a case
     and the same leak passes right back through. Without the local file this

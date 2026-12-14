@@ -82,7 +82,7 @@ SENTINEL_LOCAL_ONLY_FILES = {
 # symbol.
 #
 # The patterns themselves name the unpublished work, so they are NOT in git
-# (measured 260924: this repo is public, and the old inline list published every
+# (measured 2026-09-24: this repo is public, and the old inline list published every
 # marker it was meant to protect). They live in a local JSON file:
 #   $SCI_TOOLKIT_RESEARCH_MARKERS, else config/research_markers.local.json
 # Like config/credentials.json it is gitignored AND distignored (a distribution
@@ -312,7 +312,7 @@ PERSONAL_NAME_PATTERNS = [
 # trains people to ignore this check — which is worse than not having it.
 PERSONAL_NAME_ALLOWLIST = frozenset({
     "지도교수", "담당교수", "책임교수", "주임교수", "겸임교수", "객원교수",
-    "부교수", "정교수", "조교수", "석좌교수", "명예교수",
+    "부교수", "정교수", "조교수", "석좌교수", "명예교수", "연구교수",
     "지도박사", "담당박사", "박사후연구원",
     "담당선생님", "학과선생님",
 })

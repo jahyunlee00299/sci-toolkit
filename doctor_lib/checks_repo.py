@@ -25,7 +25,7 @@ def check_sha256sums(root: Path) -> CheckResult:
         # intact"; with no manifest that question cannot be answered, and
         # reporting OK means a copy that lost its manifest in transit — the
         # exact failure the manifest guards against — scores full marks
-        # (measured 260807: 10 OK / 0 FAIL on a tree with SHA256SUMS removed).
+        # (measured 2026-08-07: 10 OK / 0 FAIL on a tree with SHA256SUMS removed).
         # It stays WARN rather than FAIL because a single skill folder copied
         # out of the package legitimately has no manifest.
         return CheckResult(
@@ -86,7 +86,7 @@ def check_credentials_divergence(root: Path) -> CheckResult:
     """Warn when tokens registered in this package's credentials.json are
     invisible to a pre-existing ~/.claude/scripts/ automation setup.
 
-    [260810] Filed by an actual installer (issue #3): register_token.py makes
+    [2026-08-10] Filed by an actual installer (issue #3): register_token.py makes
     a token work for scripts/connectors/*, but a coexisting ~/.claude install
     has its own shared secrets store with different key names (notion.token
     vs NOTION_TOKEN) that scripts/connectors/ never touches and vice versa.
@@ -95,7 +95,7 @@ def check_credentials_divergence(root: Path) -> CheckResult:
     never checked. This is a WARN, not a FAIL: not having a ~/.claude/
     install at all is the common case and entirely fine.
 
-    [260822] The shared store moved from ~/.claude/secrets.json to
+    [2026-08-22] The shared store moved from ~/.claude/secrets.json to
     ~/.secrets/secrets.json, so a tool-owned directory can no longer claim it.
     Both are probed, newest location first: an installer who has not migrated
     yet still gets a correct answer, and one who has is no longer told the
@@ -135,7 +135,7 @@ def check_credentials_divergence(root: Path) -> CheckResult:
     if not registered:
         return CheckResult(name, STATUS_OK, "no services registered in credentials.json yet")
 
-    # Newest location first. ~/.claude/secrets.json is the pre-260816 path and
+    # Newest location first. ~/.claude/secrets.json is the pre-2026-08-16 path and
     # is kept only so an unmigrated installer still gets a correct answer.
     SECRETS_CANDIDATES = (
         Path("~/.secrets/secrets.json").expanduser(),

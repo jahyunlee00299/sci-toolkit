@@ -79,7 +79,7 @@ if m:
     close = rest.find(q)         # position of the matching closing quote
     span = rest if close == -1 else rest[:close]  # if unterminated, go to the end (safe side)
     if "\n" in span:
-        # [260801] Narrowed the condition — measurement split the rationale in two.
+        # [2026-08-01] Narrowed the condition — measurement split the rationale in two.
         #   Actually running a multiline `python -c` on git-bash shows:
         #     · newlines/quotes → work fine (rc=0, all lines execute as written)
         #     · non-ASCII (e.g. Korean) → mangled by cp949 ({"한글":1} -> {"??":1})

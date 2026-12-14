@@ -80,7 +80,7 @@ def iter_files(patterns: list[str]):
     `sorted(ROOT.rglob("*"))` sorts Path objects, and that comparison differs
     by OS. On Windows `config/...` comes after `CLAUDE.md`, while on Linux
     `LICENSE` comes first — same file set, different manifest line order,
-    which makes CI keep reporting "the manifest is stale" (measured 260807:
+    which makes CI keep reporting "the manifest is stale" (measured 2026-08-07:
     62 lines differed, content identical). Sorting on the relative-path
     string instead gives the same output regardless of which OS built it.
     """
@@ -94,7 +94,7 @@ def iter_files(patterns: list[str]):
         # simply placing the repo under a commonly-named folder like
         # `~/out/sci-toolkit` would then exclude every single file. The
         # manifest ends up with 0 entries and doctor PASSes with
-        # "0 file(s) verified" (measured 260807).
+        # "0 file(s) verified" (measured 2026-08-07).
         if any(part in ALWAYS_EXCLUDE_DIRS for part in rel_parts):
             continue
         rel = p.relative_to(ROOT).as_posix()
@@ -136,7 +136,7 @@ def untracked_entries(rels: list[str]) -> list[str] | None:
     # tracked_files() reads with `-z`. The default output renders non-ASCII
     # paths as quoted octal escapes like `"docs/06_\352\270..."`, and
     # comparing against that raw form would flag every Korean-named document
-    # as "not tracked" (measured 260807: 7 false positives on documents).
+    # as "not tracked" (measured 2026-08-07: 7 false positives on documents).
     # NUL-separated output has no such escaping.
     tracked = tracked_files()
     if tracked is None:

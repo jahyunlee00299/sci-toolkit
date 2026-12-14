@@ -26,7 +26,7 @@ moment on.
             names were removed, yet it shipped with them and the full
             cascade ODE intact, because doctor.py's SENTINEL scan never
             looked for that category in the first place. Those cases name
-            the unpublished work, so since 260925 they live in the gitignored
+            the unpublished work, so since 2026-09-25 they live in the gitignored
             config/research_markers.local.json ("feedback_must_flag") and
             are reported as SKIP on a public clone that lacks it.
 
@@ -90,7 +90,7 @@ MUST_FLAG = [
     # 🔴 The shape that actually got through the 260807 adversarial check.
     # An E-factor/yield-ratio value is a bare decimal with no unit and no
     # $/% sign, so a draft that only watched for currency/percentages let it
-    # through. One of the values leaked on 260706 has exactly this shape.
+    # through. One of the values leaked on 2026-07-06 has exactly this shape.
     ("context word + bare decimal (E-factor)",
      "E-factor 가 0.71 으로 나옵니다"),
     # 🔴 A bare **integer** must be caught too. An earlier draft excluded

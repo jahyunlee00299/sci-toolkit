@@ -3,12 +3,12 @@
 
 Run: python tests/test_credentials_divergence.py   (exit 0 = pass)
 
-[260810] Issue #3 (from a real installer's report): even after registering
+[2026-08-10] Issue #3 (from a real installer's report): even after registering
 a token in config/credentials.json, automation that reads the pre-existing
 shared secrets store never sees that value. doctor.py reported 11/11 OK and
 still missed this branch — this check exists specifically to catch that gap.
 
-[260822] The shared store moved from ~/.claude/secrets.json to
+[2026-08-22] The shared store moved from ~/.claude/secrets.json to
 ~/.secrets/secrets.json (C-66). This test originally **wrote to, deleted,
 and restored the user's actual secrets path directly** — it happened to
 avoid disaster only because that path was empty at the time; the design

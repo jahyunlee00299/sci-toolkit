@@ -114,7 +114,7 @@ CREDENTIAL_PATTERNS = [
 # 🔴 This MUST apply only to the **value side**. Checking the whole
 # assignment statement lets the `_key` in the key name `api_key` itself match
 # `_KEY\b`, misjudging a real key as a placeholder even when the value is
-# genuine — a hole measured on 260807 by this very test. doctor.py keeping a
+# genuine — a hole measured on 2026-08-07 by this very test. doctor.py keeping a
 # separate `_split_value()` exists for the same reason.
 _CREDENTIAL_PLACEHOLDER = re.compile(
     r"your|example|placeholder|changeme|dummy|fake|sample|여기|입력|발급"
@@ -157,7 +157,7 @@ RESEARCH_UNIT_RE = re.compile(
 # A dollar amount, a percentage, or a bare number is common on its own. It's
 # treated as an undisclosed research value only when a research-context word
 # accompanies it — that combination is the exact shape that actually leaked
-# on 260706.
+# on 2026-07-06.
 #
 # 🔴 The judgment is **the word that follows the number, not the number's
 # shape**. Measured 260807, comparing three approaches (24 cases):
@@ -235,7 +235,7 @@ PERSON_PATTERNS = [
     ("phone number", re.compile(r"\b01[0-9][-\s]?\d{3,4}[-\s]?\d{4}\b")),
     # 🔴 A particle attached after a title is the normal Korean form
     # ("○○○ 학생이 준" = "given by student ○○○"). A negative lookahead
-    # would fail the whole match on the particle — measured 260807:
+    # would fail the whole match on the particle — measured 2026-08-07:
     # `○○○ 선생님 데이터` (followed by a space) got caught, but
     # `○○○ 학생이` (followed by a particle) passed through. Instead,
     # explicitly allow the particles that can follow a title.
@@ -256,7 +256,7 @@ def _strip_particle(text: str) -> str:
     `담당교수님께` -> `담당교수`. A role word carrying `님` is normal
     honorific speech, not a person's name. Without stripping it, a common
     sentence like "제출할 담당교수님께" ("to the professor in charge, to be
-    submitted") gets falsely flagged as a real name (measured 260807).
+    submitted") gets falsely flagged as a real name (measured 2026-08-07).
     """
     stripped = _PARTICLE_RE.sub("", text.replace(" ", ""))
     # If only `님` remains (i.e. the title itself), don't strip it.

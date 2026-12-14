@@ -402,7 +402,7 @@ else:
 print("\n[6] Asana sanitize_html — newlines are preserved as real \\n (issue #4)")
 
 # The &#10; entity gets re-escaped by the Asana sanitizer into &amp;#10;,
-# which shows up as a literal on screen (measured 260816). Only a real LF
+# which shows up as a literal on screen (measured 2026-08-16). Only a real LF
 # byte renders as a line break, so the moment sanitize_html substitutes a
 # newline with an entity, this regression comes back.
 _asana = MODS.get("asana_connector")

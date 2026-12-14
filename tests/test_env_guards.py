@@ -97,7 +97,7 @@ CASES: dict[str, list[tuple[str, str, int]]] = {
          "content='''line1" + NL + "line2" + NL + "line3'''", WSL_ADVISORY_EXIT),
         # This guard's `python -c` check blocks **only when non-ASCII is
         # present**. Pure-ASCII multiline actually works fine on git-bash
-        # (measured 260801), so blocking it would be pure friction — same
+        # (measured 2026-08-01), so blocking it would be pure friction — same
         # result, more round trips.
         ("multiline -c containing non-ASCII text",
          'python -c "d={\'한글\':1}' + NL + 'print(d)"', WSL_ADVISORY_EXIT),

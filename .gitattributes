@@ -13,7 +13,7 @@
 # hash per platform**. SHA256SUMS verifies integrity by that hash, so under
 # that condition the check stops measuring "is this file intact" and starts
 # measuring "which OS are you on." The first CI run caught exactly this
-# (85 mismatches, 260807) — pinning only the executable files to LF wasn't
+# (85 mismatches, 2026-08-07) — pinning only the executable files to LF wasn't
 # enough.
 
 * text=auto eol=lf
@@ -45,7 +45,7 @@ SHA256SUMS text eol=lf
 
 # SnapGene vectors — binary, but without a declaration they were falling under
 # `* text=auto eol=lf`.
-# 260807: LF normalization folded a two-byte internal CRLF, and the feature
+# 2026-08-07: LF normalization folded a two-byte internal CRLF, and the feature
 # annotations on four vectors vanished entirely (19/15/16/18 -> 0). The
 # sequence itself stayed intact and the parser threw no exception, so primer
 # design silently failed to find the CDS.

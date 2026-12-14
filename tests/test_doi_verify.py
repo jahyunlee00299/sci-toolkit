@@ -319,7 +319,7 @@ result_ok_no_expected = doi_verify.grade_one(
     crossref_found,
     {**openalex_found, "is_retracted": False},
 )
-# [260807 contract change] Originally "existence confirmed with no expected
+# [2026-08-07 contract change] Originally "existence confirmed with no expected
 # title was still OK". That contract let a real incident through: the
 # fabricated 10.1016/j.biortech.2019.122211 doesn't exist, but 122213 (+2)
 # *is a real, unrelated paper* (chromium reduction), and passed the --doi

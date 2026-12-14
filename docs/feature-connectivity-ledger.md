@@ -1760,7 +1760,7 @@ wired-by: skills/primer-design/src/primer_design/cloning_report.py
 
 **Scope / layer** — new tool package `mailcheck/` (rules, voice profile, config, CLI), `docs/mailcheck.md`.
 
-**Why** — owner decision 261107 #8: lab members get the deterministic reply-style rules without the
+**Why** — owner decision 2026-11-07 #8: lab members get the deterministic reply-style rules without the
 maintainer's approval-inbox. The two copies will drift; the follow-up (deferred) is to make the approval-inbox
 read the same `mailcheck.toml`.
 

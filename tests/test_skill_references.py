@@ -61,7 +61,7 @@ BARE_SCRIPT_RE = re.compile(r"(?<![\w/.-])([a-z][a-z0-9_]{3,60}\.py)\b")
 # SKILL_REF_RE requires the word "skill"/"스킬" to follow, but in a list like
 # this the section heading already says "Skills," so individual items don't
 # repeat the word. That let 9 undistributed skills slip past the check
-# entirely (measured 260807: pydeseq2, scanpy, anndata, scientific-slides,
+# entirely (measured 2026-08-07: pydeseq2, scanpy, anndata, scientific-slides,
 # latex-posters, brand-guidelines, internal-comms, plus matplotlib and
 # seaborn, which aren't skills at all).
 #

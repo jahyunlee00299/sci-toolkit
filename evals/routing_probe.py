@@ -30,7 +30,7 @@ Model
 -----
 Default is `sonnet`. Haiku 4.5 broke the output contract (JSON only) in 3 of
 7 cases, which made the tool noisier than the thing being measured. Haiku 5.5
-(measured 261008, 3 runs) keeps the contract 21/21 at ~1/20-1/180 the cost,
+(measured 2026-10-08, 3 runs) keeps the contract 21/21 at ~1/20-1/180 the cost,
 but misroutes the "작동 안 함" row 2 of 3 times (record=False,
 route=debugging-loop) while sonnet passes 7/7. Use haiku for quick iteration,
 sonnet for the verdict.

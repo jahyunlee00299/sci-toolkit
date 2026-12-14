@@ -133,7 +133,7 @@ def main() -> int:
             # "systemexit" (the way the real github_connector.http() fails —
             # sys.exit() is a BaseException subclass, so a plain
             # `except Exception` doesn't catch it. This reproduces the real
-            # failure path found during adversarial verification on 260810).
+            # failure path found during adversarial verification on 2026-08-10).
             calls = []
 
             def fake_http(method, url, token, data=None):

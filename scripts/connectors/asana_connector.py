@@ -148,7 +148,7 @@ def sanitize_html(html):
     characters (\\n) as-is -- the &#10; entity gets re-escaped by Asana's
     sanitizer into &amp;#10; and shows up as a literal on screen (measured in
     issue #4) (4) the '->' arrow character is forbidden (XML parsing error).
-    (5) keep <table> to 5 columns or fewer (measured 260827). Asana pins
+    (5) keep <table> to 5 columns or fewer (measured 2026-08-27). Asana pins
     width="120" on every <td> regardless of content and never shrinks narrow
     columns, so a table with many short values overflows the comment pane.
     A series of short values under a single label (e.g. 8 temperatures, a

@@ -207,7 +207,7 @@ _NET_OK, _NET_WHY = _upstream_available()
 if _NET_OK:
     print("  network available — running the live API-call tests")
 
-    # OA paper on PMC: it actually has 3 supplementary files (measured 260807).
+    # OA paper on PMC: it actually has 3 supplementary files (measured 2026-08-07).
     res = si_fetch.discover_si("10.1186/s13321-015-0069-3")
     check("[network] PMC paper -> status=found",
           res.status == "found", f"got={res.status} note={res.note}")

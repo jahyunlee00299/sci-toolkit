@@ -523,7 +523,7 @@ class TestPdfDownloader:
         ezproxy_mock = MagicMock(spec=EZproxyPdfDownloader)
         ezproxy_dest = tmp_path / "Doe_2020_10.1234_test_ezproxy.pdf"
 
-        # ``expected`` was added to EZproxyPdfDownloader.download on 260730 so the
+        # ``expected`` was added to EZproxyPdfDownloader.download on 2026-07-30 so the
         # EZproxy path can run verify_pdf_identity like sources 1-3 do; the fake
         # has to accept it or it no longer stands in for the real method.
         def _fake_ez_download(doi, dest, rate_limiter=None, expected=None):
