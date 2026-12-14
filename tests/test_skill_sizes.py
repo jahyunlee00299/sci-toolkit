@@ -54,7 +54,6 @@ SOFT_MAX = 16 * 1024
 #   moved under `metadata:` (Agent Skills spec, tests/test_skill_contract.py);
 #   body untouched.
 GRANDFATHERED = {
-    "avoid-ai-writing": 93653,
     "literature-review": 25273,
 }
 

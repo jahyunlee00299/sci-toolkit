@@ -8,7 +8,7 @@ Korean (번역투, 종결어미 리듬, 형식명사, 경어법 일관성 등).
 Usage rules:
 - FLAG only — never auto-rewrite. When invoked for a deliverable (mail draft, report,
   manuscript-adjacent doc), this file operates under detect mode regardless of the
-  skill's default mode (user rule C-62).
+  skill's default mode (a standing rule of this skill).
 - Recipient/author learned voice always wins. If a flagged pattern matches a documented
   voice profile (honorifics, sign-off form, tone learned from Sent mail, or an explicit
   style choice), mark it "voice override" and treat it as informational, not actionable.
@@ -16,11 +16,11 @@ Usage rules:
 
 Source: [epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai)
 (`skills/humanize-korean/references/ai-tell-taxonomy.md`, Korean AI Tell Taxonomy v2.0,
-MIT License, fetched 2026-08-22). Categories A–J, 71 sub-patterns.
+MIT License, fetched 2026-08-22). Categories A–J, 71 upstream sub-patterns plus the local A-20.
 
 ---
 
-## A. 번역투 (Translation-ese) — 19 patterns
+## A. 번역투 (Translation-ese) — 20 patterns
 
 - A-1 "~에 대하여/대해서" 남발 [S1] — "AI 규제**에 대해** 논의할 필요가 있다"
 - A-2 "~를 통하여/통해" 남발 [S2] — "데이터 분석**을 통해** 인사이트를 얻는다"
@@ -41,6 +41,13 @@ MIT License, fetched 2026-08-22). Categories A–J, 71 sub-patterns.
 - A-17 (보류) 무정물·추상명사 '-들' 부착 [—] — upstream hold 상태(재평가 예정), informational only
 - A-18 관계대명사절 직역 — 긴 좌향 수식 [S2] — "**사고를 일으킨 화학물질을 생산한 회사에서 한때 일했던 한 남자를** 만났다."
 - A-19 이중 조사 결합 (-에서의·-에로의·-으로의 등) [S2] — "주점의 2층**에서의** 살림"
+- A-20 영어 연어 직역 (collocation calque) [S1] — 영어에서는 붙지만 한국어에서는 안 붙는
+  부사·형용사 + 용언 짝. "**단단하게** 재다"(measure solidly), "**강하게** 추천하다"(strongly
+  recommend), "**깊게** 들여다보다"(look deeply into), "**무겁게** 의존하다"(heavily rely on),
+  "**견고한** 근거"(solid evidence). 개별 단어는 모두 한국어지만 짝이 번역에서 왔다.
+  한국어는 다른 수식어를 쓰거나(반복을 늘려·적극 권하다) 문장을 다시 짠다.
+  주의: 어휘 목록으로는 안 걸린다. 쓰인 단어가 전부 평범한 고유어다.
+  용언과 수식어의 **결합**을 봐야 하며, 소리 내어 읽었을 때 어색하면 거의 이 패턴이다.
 
 ## B. 영어 인용·용어 과다 — 4 patterns
 

@@ -1,11 +1,10 @@
 """Check that a prose edit changed no code, link, inline code, table row or digit token.
 
-usage: python preserve_check.py REPO_ROOT FILE [FILE ...]   (FILE relative to REPO_ROOT)
-Compares the working-tree file against `git show HEAD:FILE`. Exit 1 on any difference.
-Also checks that every '#anchor' link in the file still matches a heading slug.
+usage: python preserve_check.py BEFORE AFTER [BEFORE AFTER ...]
+BEFORE is the unedited copy (e.g. `git show HEAD:FILE > FILE.before`), AFTER the edited file.
+Exit 1 on any difference. Also checks that every '#anchor' link in AFTER still matches a heading slug.
 """
 import re
-import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -29,14 +28,13 @@ def parts(text):
     }
 
 
-def main(root, files):
+def main(args):
+    if not args or len(args) % 2:
+        sys.exit("usage: preserve_check.py BEFORE AFTER [BEFORE AFTER ...]")
     bad = 0
-    for f in files:
-        new = (Path(root) / f).read_text(encoding="utf-8")
-        old = subprocess.run(
-            ["git", "-C", root, "show", f"HEAD:{f}"],
-            capture_output=True, encoding="utf-8", errors="replace",
-        ).stdout
+    for before, f in zip(args[::2], args[1::2]):
+        old = Path(before).read_text(encoding="utf-8", errors="replace")
+        new = Path(f).read_text(encoding="utf-8")
         po, pn = parts(old), parts(new)
         for k in po:
             if po[k] != pn[k]:
@@ -53,4 +51,4 @@ def main(root, files):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], sys.argv[2:]))
+    sys.exit(main(sys.argv[1:]))

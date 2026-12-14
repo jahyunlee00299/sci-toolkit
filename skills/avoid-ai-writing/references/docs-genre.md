@@ -4,7 +4,7 @@ Read this when the text under audit is a README, quickstart, install guide or tu
 that carries links, code blocks and tables, or a Korean/English pair of such guides.
 The general rules in `SKILL.md` still apply; this file says how to apply them to the
 parts that prose rules ignore, and what the measured targets are. Source: the sci-toolkit
-README and docs/00-14 (ko + en), edited 261017.
+README and the numbered docs (ko + en).
 
 ## 1. Calibrate against human docs, not the generic rules
 
@@ -56,8 +56,8 @@ list it in the report.
 
 ## 4. Mechanical gates
 
-`python scripts/preserve_check.py REPO_ROOT FILE...` compares each file with `git show HEAD:FILE`
-and reports any change in code fences, inline code, link targets, bare URLs, table rows and
+`python scripts/preserve_check.py BEFORE AFTER [BEFORE AFTER ...]` compares each edited file
+with its unedited copy (save it first: `git show HEAD:FILE > FILE.before`) and reports any change in code fences, inline code, link targets, bare URLs, table rows and
 digit tokens, plus any `#anchor` link that no longer matches a heading. A deliberate deletion
 (a summary section that held inline code) shows up as a DIFF: list those in the report instead
 of forcing the check green. Run it and the metrics script after editing, and report before and
