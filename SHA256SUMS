@@ -1,11 +1,11 @@
-9a352171368c7026bd641013a91a4856fcf8858b827dd00320bc9abdff8da05b *./.claude-plugin/plugin.json
+a579797f012fa46765a1d7c149b926fdcca56fdcf69703eb73840450efab5fa8 *./.claude-plugin/plugin.json
 ef07c727bd549d6bc73e09c31731f97d747c1b0bc2de15a629d7945c73cc2291 *./.distignore
 5acadef54ad427d9d0c2aa5805499526d3a0d8b03a3f4773fddf4419fa680d7d *./.gitattributes
 90a899404f1bf07d33e46088dd1e7e0e73176d07ae537eb35e0961ab74f7dcfe *./.github/workflows/doctor.yml
 3fa88f26692ab5741d4e9ae64b3f1a645009285ddbc1cd85a68288943eaa6ec6 *./.gitignore
 4e1c19a86d20205901114e01279fb60560ede5ceeb6feeb0af17cf56fb4d775a *./.gitleaks.toml
 bf85658b013a384435aceb801043aaa2efafee781b72d7b4ba19d8a72ea8fe98 *./AGENTS.md
-0727bf1cec87543af7f443123ff4362b299c0e0a4a481aa88e1e5691a076cb50 *./CHANGELOG.md
+72aa9c991393f9f8be54e8229d029aeae213f9619e21b7024a6f4bf96a792caf *./CHANGELOG.md
 2e4c91ac91b8920fc53a5a9ebb283ed00bc29419686676fa96bc09e312737e3f *./CLAUDE.md
 3c52b951825852dad204494c11094ddb0f9572d6cc9f836b383a0751ef5c65d7 *./CODEX.md
 4cd3925cb6692fe75cdd3d258a5eebee57218ac62b23b897be5510dba4d27f8f *./LICENSE
@@ -18,7 +18,7 @@ f2341cb7ab8a0570449fc8de076abc6076fc25a81970dda6c85cd33681d51cc3 *./config/autom
 4a00ecee8dc70d01eadf8960b50f0970f94abe00d485b80576f70f8e7a1b852c *./config/credentials.example.json
 c7a1cef8bb0352a84a3350d37573d555a8dc8625ffe3f15515845af3d8f91112 *./config/institutions.json
 cb73e7b1e9fb0467caa4a694ec310b1a8a2e791e3ca7f3625941f9e7ad3281ad *./config/research_markers.example.json
-cedc312a418117a641743b41eaa2dbd9ab2f2ca17ad3876fe7c457b5e30a099c *./config/skill-drift-intended.json
+d74c7dafb70696255d5a96c01e9452973acad03212060f0a5f1fcea61434ba54 *./config/skill-drift-intended.json
 b53f8115258f7cb727febdf33a2f5a3b05b7702865e23d9310f9d5ac5f2cfef2 *./config/skill-requirements.toml
 05dd4a9308c4bd1fd3ce577351295c1dd143a5474b635fffd7050f041bdfb560 *./docs/00_시작하기.md
 c837a9b5b14d379d31842016e560b2d8729c81c12bf6edc721d6fbc318937a8a *./docs/01_설치와_첫_명령.md
@@ -163,7 +163,7 @@ e8094089d516c4d6270a9af8e4a55ad546a804a218b6c371cd225371790e147f *./skills/acade
 3774ee74f5f8b706b60e13646b90bf9ba374faf337a53b5e4b409b80682c237a *./skills/academic-poster/scripts/qc_text.py
 26d8962e1926d065505bbe415a5c8daf7347ff4d3b383b5d67d83eabddbcc201 *./skills/academic-poster/scripts/render_preview.py
 e4addc25d92eaad2e10e309d1e66375022671e3b388b95754317391650569f1b *./skills/academic-poster/tests/fixtures.py
-7d3d557081506a07c12d0a868f4965c3f8a082511457b93c53c45bf404350676 *./skills/academic-poster/tests/test_academic_poster.py
+15f1a8f8fcb2224f392f22a44dacde4133bb68e2dedaae7b0e36595bf82deacd *./skills/academic-poster/tests/test_academic_poster.py
 9d1431668334f6e804b445e4663bdd9cc55734bdcc8c283eef536a2d97d073b0 *./skills/academic-term-rules/SKILL.md
 cd60e211aaa6d5727e6accab62dee98e783ae0b641947fef680676e28ac7970c *./skills/academic-term-rules/references/biological-nomenclature.md
 20c0ea78b25f335fb95b8f7005346b664dc4900d95ae22240d29985f5d775ab7 *./skills/academic-term-rules/references/citation-order-diagnosis.md

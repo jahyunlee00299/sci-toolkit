@@ -132,8 +132,10 @@ def test_f8_fig4_caption_round_trip(tmp_path):
 
 # ------------------------------------------------------ F9 no stray glyphs --
 def test_f9_no_chars_outside_arial_cmap(tmp_path):
+    if not HAVE_METRIC_FONTS:
+        pytest.skip("Arial font file not found: its character map is what this test reads")
     from fontTools.ttLib import TTFont
-    cmap = set(TTFont(r"C:/Windows/Fonts/arial.ttf").getBestCmap())
+    cmap = set(TTFont(str(_METRIC_FONTS[0])).getBestCmap())
     spec = fx.results_spec(tmp_path)
     p = edit_spec(spec, lambda d: d["sections"][0]["paragraphs"].__setitem__(0, "CO2 and H2O with NAD+ and Mg2+ at 0.5 h-1 and 3 mM-1 s-1 give 45 \u00b0C and \u00b1 2 values."))
     out = tmp_path / "chem.pptx"

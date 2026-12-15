@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.207] — 2026-12-15
+
+- academic-poster tests: skip the Arial character-map check when the font file is absent
+
 ## [1.2.206] — 2026-12-15
 
 - academic-poster tests: skip the builds when the Arial and Malgun Gothic font files they are sized against are absent

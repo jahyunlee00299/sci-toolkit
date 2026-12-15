@@ -106,7 +106,7 @@
     "manuscript-pipeline": {
       "reason": "The toolkit copy intentionally differs from the reference copy: it is English-only, uses textbook examples and a synthetic example paper profile in place of per-paper profiles, drops tooling that depends on scripts or document formats the toolkit does not ship, replaces incident narratives with plain rules, keeps SKILL.md under the size cap by moving detail into references/phase_rules.md and references/tooling.md, and keeps its own text-based body_typo_lint.py and Word helper scripts.",
       "toolkit_fp": "babbe46261bb4039",
-      "runtime_fp": "3b696ea49e281b2c",
+      "runtime_fp": "b06c62501b92d4d5",
       "declared": "2026-12-15"
     },
     "manuscript-scaffold": {
