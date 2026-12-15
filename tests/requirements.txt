@@ -71,3 +71,15 @@ xlrd
 # primer3 path was absent); with both installed they pass.
 primer3-py
 matplotlib
+# Three suites registered in doctor on 2026-12-15 need packages the list above lacked.
+# Measured on the first CI run after registration: skills/researcher-finder/tests
+# failed with ModuleNotFoundError: No module named 'bs4', and the academic-poster
+# and cascade-scheme-renderer suites importorskip their way to "no tests collected"
+# (pytest exit 5), which doctor reports as a failure. Installing these keeps all
+# three RUNNING in CI: beautifulsoup4 (faculty-page parsing), python-pptx, Pillow and
+# fonttools (posters are built, drawn and measured in code), rdkit (molecule drawing).
+beautifulsoup4
+python-pptx
+Pillow
+fonttools
+rdkit

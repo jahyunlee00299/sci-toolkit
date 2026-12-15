@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.205] — 2026-12-15
+
+- tests: install the packages the three newly registered skill suites need in CI
+
 ## [1.2.204] — 2026-12-15
 
 - skill_requirements: a module of a skill declared in the catalog requires is not a package to install; declare the sibling skills four new skills load
