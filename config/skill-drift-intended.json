@@ -10,7 +10,7 @@
     "academic-term-rules": {
       "reason": "The toolkit copy keeps its own reference file contents rather than a byte copy of the reference copy: examples are textbook (E. coli, malate/lactate dehydrogenase, glucose), incident tags and site-specific paths are removed, the NAD/NADP regex and file-extension whitelist stay in step with `manuscript-pipeline/scripts/body_typo_lint.py`, caption and citation-order script pointers target toolkit skills, and the runtime's `scripts/mslint/` linter is not shipped because it depends on skills the toolkit does not carry.",
       "toolkit_fp": "92114894174c1939",
-      "runtime_fp": "1c8f06b95c843e1d",
+      "runtime_fp": "17eebe1fb2871ae1",
       "declared": "2026-12-15"
     },
     "avoid-ai-visuals": {
@@ -106,7 +106,7 @@
     "manuscript-pipeline": {
       "reason": "The toolkit copy intentionally differs from the reference copy: it is English-only, uses textbook examples and a synthetic example paper profile in place of per-paper profiles, drops tooling that depends on scripts or document formats the toolkit does not ship, replaces incident narratives with plain rules, keeps SKILL.md under the size cap by moving detail into references/phase_rules.md and references/tooling.md, and keeps its own text-based body_typo_lint.py and Word helper scripts.",
       "toolkit_fp": "babbe46261bb4039",
-      "runtime_fp": "4f042f17cc03bb9f",
+      "runtime_fp": "3b696ea49e281b2c",
       "declared": "2026-12-15"
     },
     "manuscript-scaffold": {
