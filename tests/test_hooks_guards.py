@@ -202,6 +202,7 @@ def chained_timeout_section() -> None:
 # like a missing tool. Each must-allow row was blocked before the guard learned to
 # skip ssh options / ignore `name(`; the must-block rows pin that the same widening
 # did not open a hole.
+_ZIP_EXPECT = 0 if shutil.which("zip") else 2
 BASH_ENV_CASES: list[tuple[str, str, int]] = [
     ("ssh with -o option, remote python3 in quotes (must pass)",
      "ssh -o ConnectTimeout=8 labhost 'cd x && python3 y.py'", 0),
@@ -217,8 +218,11 @@ BASH_ENV_CASES: list[tuple[str, str, int]] = [
      "ssh -o ConnectTimeout=8 labhost 'ls' && python3 y.py", 2),
     ("python3 after ssh and ; is local (must block)",
      "ssh -p 22 labhost 'ls' ; python3 y.py", 2),
-    ("real shell zip (must block)", "zip -r out.zip dir", 2),
-    ("zip after && (must block)", "ls && zip out.zip f", 2),
+    # The guard blocks `zip` only where it is missing (Git Bash on Windows); on a box
+    # that has it (Linux CI) the same rows must pass. Measured on CI 2026-12-14/15:
+    # with a fixed 2 these two rows failed there while passing on the laptop.
+    ("real shell zip (blocked only where zip is missing)", "zip -r out.zip dir", _ZIP_EXPECT),
+    ("zip after && (blocked only where zip is missing)", "ls && zip out.zip f", _ZIP_EXPECT),
 ]
 
 

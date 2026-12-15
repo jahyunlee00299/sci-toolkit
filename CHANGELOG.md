@@ -4,6 +4,10 @@ This file records the version history of the sci-toolkit distribution.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning
 follows [Semantic Versioning (SemVer)](https://semver.org/).
 
+## [1.2.208] — 2026-12-15
+
+- test_hooks_guards: expect the zip rows to be blocked only where zip is missing
+
 ## [1.2.207] — 2026-12-15
 
 - academic-poster tests: skip the Arial character-map check when the font file is absent
